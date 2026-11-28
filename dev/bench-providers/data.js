@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795897869859,
+  "lastUpdate": 1795897872900,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -9926,6 +9926,42 @@ window.BENCHMARK_DATA = {
             "value": 28636448,
             "unit": "ns",
             "range": "± 1887119.7497935842"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "941816748e5a39e68f8c5642898eb47db3a103c8",
+          "message": "test(aot): add Tests.Aot, a Native AOT run of the serializer unit suites (#555)\n\ntests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Aot is a net10.0 Exe on\nxunit.v3.aot that links five Tests.Unit suites (ColumnValueWriter,\nPipeDelimitedEntityKeySerializer, StringAuditValueSerializer exact format,\nserializer edge cases, globalization invariance) plus TestKit's\nInMemoryAuditValueBuffer. PublishAot=true in the project, so the canonical\naot-smoke.yaml discovers, publishes and runs it on linux-x64 and linux-arm64.\nSuites that build an EF Core model, or derive from TestKit.Xunit (xUnit v2 +\nFsCheck), are not linked; the csproj records each exclusion and why.\n\nThe EF Core library gains InternalsVisibleTo for the new assembly because\nColumnValueWriter is internal.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-28T15:18:49-05:00",
+          "tree_id": "caa620bb77592d9e4af76dc3d40ac52277d57561",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/941816748e5a39e68f8c5642898eb47db3a103c8"
+        },
+        "date": 1795897871925,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7273364.833333333,
+            "unit": "ns",
+            "range": "± 232184.7215307961"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 31994314.666666668,
+            "unit": "ns",
+            "range": "± 480148.4264113893"
           }
         ]
       }
