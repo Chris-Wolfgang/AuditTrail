@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796158152246,
+  "lastUpdate": 1796158156198,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10466,6 +10466,42 @@ window.BENCHMARK_DATA = {
             "value": 93690209.33333333,
             "unit": "ns",
             "range": "± 8654333.333909513"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1e14423ac2de1c3119d2ba70798365c5f70ebeaf",
+          "message": "ci(build-pr): name Tests.Aot as the IsTestProject=false executable (#562)\n\nThe AotSmoke console apps are being deleted (#558); the comment now names the\nTests.Aot executable, which is what IsTestProject=false skips. Comment only.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T15:29:08-05:00",
+          "tree_id": "d3ee9f1da46d045565636d8d43124c930ee7567f",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/1e14423ac2de1c3119d2ba70798365c5f70ebeaf"
+        },
+        "date": 1796158154720,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 9152757.666666666,
+            "unit": "ns",
+            "range": "± 1203008.1586491147"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 45034972.666666664,
+            "unit": "ns",
+            "range": "± 5798713.704453457"
           }
         ]
       }
