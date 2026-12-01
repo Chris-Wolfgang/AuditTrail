@@ -216,7 +216,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         var options = BuildOptions();
         await using var context = await _fixture.CreateContextAsync(options);
 
-        await AuditSchemaMigrator.RunAsync(context);
+        await StubSchemaUpgrades.InstallVersionOneAsync(context);
 
         var headerId = Guid.NewGuid();
         context.Set<AuditHeader>().Add(new AuditHeader
@@ -263,6 +263,88 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
         Assert.Equal(2, version.Version);
+    }
+
+
+
+    /// <summary>
+    /// The shipping version 1 to 2 step, run by the shipping migrator against a
+    /// populated database in the shape version 1 installed. With custom names the
+    /// header table is 40 characters, which makes EF's conventional name for the
+    /// (TransactionId, Ordinal) index longer than MySQL's 64-character and
+    /// PostgreSQL's 63-character identifier limits.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RunAsync_upgrades_a_populated_version_1_database_to_the_current_schema(bool customNames)
+    {
+        var schema  = customNames ? _fixture.CustomSchema : null;
+        var header  = customNames ? "AuditHeader" + new string('X', 29) : "AuditHeader";
+        var detail  = customNames ? "CustomAuditDetail" : "AuditDetail";
+        var options = BuildOptions(schema, header, detail);
+        await using var context = await _fixture.CreateContextAsync(options);
+
+        await StubSchemaUpgrades.InstallVersionOneAsync(context);
+
+        var headerId = Guid.NewGuid();
+        context.Set<AuditHeader>().Add(new AuditHeader
+        {
+            HeaderId      = headerId,
+            TransactionId = Guid.NewGuid(),
+            Ordinal       = 7,
+            AuditedAtUtc  = new DateTime(2026, 9, 24, 12, 0, 0, DateTimeKind.Utc),
+            UserId        = "tester",
+            EntityType    = "Order",
+            EntityTable   = "Orders",
+            EntityKey     = "1",
+            Operation     = AuditOperation.Insert,
+            Details =
+            {
+                new AuditDetail
+                {
+                    ColumnName = "Total",
+                    ValueText  = "9.99",
+                    ValueType  = "System.Decimal",
+                },
+            },
+        });
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        await StubSchemaUpgrades.RevertToVersionOneShapeAsync(context);
+        Assert.DoesNotContain
+        (
+            nameof(AuditHeader.Ordinal),
+            await _fixture.ListColumnsAsync(schema, header),
+            StringComparer.Ordinal
+        );
+
+        await AuditSchemaMigrator.RunAsync(context);
+
+        Assert.Contains
+        (
+            nameof(AuditHeader.Ordinal),
+            await _fixture.ListColumnsAsync(schema, header),
+            StringComparer.Ordinal
+        );
+
+        context.ChangeTracker.Clear();
+
+        var row = await context.Set<AuditHeader>().AsNoTracking().SingleAsync();
+        Assert.Equal(headerId, row.HeaderId);
+        Assert.Equal("tester", row.UserId);
+        Assert.Equal(0, row.Ordinal);
+
+        var detailRow = await context.Set<AuditDetail>().AsNoTracking().SingleAsync();
+        Assert.Equal("Total", detailRow.ColumnName);
+        Assert.Equal(headerId, detailRow.HeaderId);
+
+        var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
+        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+
+        // Throws unless the upgrade created the index under the model's name.
+        await StubSchemaUpgrades.DropOrdinalIndexAsync(context);
     }
 
 
