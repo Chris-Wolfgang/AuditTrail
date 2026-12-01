@@ -1,6 +1,7 @@
 #if NET8_0_OR_GREATER
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
@@ -481,6 +482,51 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
 
 
+    /// <summary>
+    /// EF truncates an index name longer than the provider's identifier limit
+    /// (64 on MySQL), so a step that rebuilt the conventional name would ask for
+    /// a name the database rejects. A 40-character header table gives a
+    /// 65-character conventional name; the step must use the model's name.
+    /// </summary>
+    [Fact]
+    public void StepFrom_when_the_conventional_index_name_exceeds_the_identifier_limit_uses_the_model_name()
+    {
+        var header = new string('H', 40);
+        using var context = new IdentifierLimitContext(_connection, _options, header, maxIdentifierLength: 64);
+        var model = context.GetService<IDesignTimeModel>().Model;
+
+        var operations = AuditSchemaUpgrades.Instance.StepFrom(1, AuditSchemaUpgradeContext.FromModel(model));
+
+        var index = Assert.IsType<CreateIndexOperation>(operations[1]);
+        var expected = model.FindEntityType(typeof(AuditHeader))!
+            .GetIndexes()
+            .Single(i => i.Properties.Any(p => string.Equals(p.Name, nameof(AuditHeader.Ordinal), StringComparison.Ordinal)))
+            .GetDatabaseName();
+
+        Assert.Equal(expected, index.Name);
+        Assert.True
+        (
+            index.Name.Length <= 64,
+            $"Index name '{index.Name}' is {index.Name.Length} characters."
+        );
+    }
+
+
+
+    [Fact]
+    public void StepFrom_when_the_model_has_no_ordinal_index_throws()
+    {
+        using var context = new NoOrdinalIndexContext(_connection, _options);
+        var upgradeContext = AuditSchemaUpgradeContext.FromModel(context.GetService<IDesignTimeModel>().Model);
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => AuditSchemaUpgrades.Instance.StepFrom(1, upgradeContext));
+
+        Assert.Contains("(TransactionId, Ordinal)", exception.Message, StringComparison.Ordinal);
+    }
+
+
+
     [Fact]
     public void StepFrom_when_context_is_null_throws()
     {
@@ -690,6 +736,79 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
             modelBuilder.ApplyAuditing(_options);
             modelBuilder.Entity<AuditHeader>().ToTable((string?)null);
             modelBuilder.Entity<AuditDetail>().ToTable((string?)null);
+        }
+    }
+
+
+
+    /// <summary>The audit model with a provider identifier limit and a custom header table.</summary>
+    private sealed class IdentifierLimitContext : DbContext
+    {
+        private readonly SqliteConnection _connection;
+        private readonly AuditOptions _options;
+        private readonly int _maxIdentifierLength;
+
+
+
+        public IdentifierLimitContext(SqliteConnection connection, AuditOptions options, string headerTable, int maxIdentifierLength)
+        {
+            _connection          = connection;
+            _options             = new AuditOptions
+            {
+                HeaderTableName     = headerTable,
+                ValueSerializer     = options.ValueSerializer,
+                EntityKeySerializer = options.EntityKeySerializer,
+            };
+            _maxIdentifierLength = maxIdentifierLength;
+        }
+
+
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.UseSqlite(_connection);
+        }
+
+
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ApplyAuditing(_options);
+            modelBuilder.Model.SetMaxIdentifierLength(_maxIdentifierLength);
+        }
+    }
+
+
+
+    /// <summary>The audit model with its (TransactionId, Ordinal) index removed.</summary>
+    private sealed class NoOrdinalIndexContext : DbContext
+    {
+        private readonly SqliteConnection _connection;
+        private readonly AuditOptions _options;
+
+
+
+        public NoOrdinalIndexContext(SqliteConnection connection, AuditOptions options)
+        {
+            _connection = connection;
+            _options    = options;
+        }
+
+
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.UseSqlite(_connection);
+        }
+
+
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ApplyAuditing(_options);
+
+            var header = modelBuilder.Entity<AuditHeader>().Metadata;
+            header.RemoveIndex(header.GetIndexes().Single(i => i.Properties.Any(p => string.Equals(p.Name, nameof(AuditHeader.Ordinal), StringComparison.Ordinal))));
         }
     }
 

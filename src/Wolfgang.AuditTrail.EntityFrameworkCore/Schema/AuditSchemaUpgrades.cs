@@ -1,6 +1,8 @@
 #if NET8_0_OR_GREATER
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Wolfgang.AuditTrail.Entities;
 
@@ -86,13 +88,16 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
 
                 // Matches the model's (TransactionId, Ordinal) index so an upgraded
                 // database can replay a save in order without a sort, exactly as a
-                // fresh install can. The name follows EF's convention for the index
-                // this step creates, so the two paths agree.
+                // fresh install can. The name is read from the model rather than
+                // rebuilt from EF's convention: EF truncates a name longer than the
+                // provider's identifier limit (64 on MySQL, 63 on PostgreSQL), so a
+                // long header-table name would otherwise produce a name the database
+                // rejects, after the column above is already committed.
                 new CreateIndexOperation
                 {
                     Table   = context.HeaderTable,
                     Schema  = context.Schema,
-                    Name    = $"IX_{context.HeaderTable}_{nameof(AuditHeader.TransactionId)}_{nameof(AuditHeader.Ordinal)}",
+                    Name    = OrdinalIndexName(context),
                     Columns = new[] { nameof(AuditHeader.TransactionId), nameof(AuditHeader.Ordinal) },
                 },
             };
@@ -102,6 +107,29 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
         (
             $"No upgrade step is defined from audit schema version {fromVersion}. " +
             $"This build installs audit schema version {CurrentVersion}.");
+    }
+
+
+
+    /// <summary>
+    /// The provider-normalized database name of the model's
+    /// (<see cref="AuditHeader.TransactionId"/>, <see cref="AuditHeader.Ordinal"/>)
+    /// index: the same name a fresh install gives it.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">If the model does not declare that index.</exception>
+    private static string OrdinalIndexName(AuditSchemaUpgradeContext context)
+    {
+        var columns = new[] { nameof(AuditHeader.TransactionId), nameof(AuditHeader.Ordinal) };
+
+        var index = context.Model.FindEntityType(typeof(AuditHeader))?
+            .GetIndexes()
+            .FirstOrDefault(i => i.Properties.Select(p => p.Name).SequenceEqual(columns, StringComparer.Ordinal));
+
+        return index?.GetDatabaseName()
+            ?? throw new InvalidOperationException
+            (
+                "The audit migrations model declares no (TransactionId, Ordinal) index on AuditHeader. " +
+                "The model must be built through ApplyAuditing.");
     }
 }
 #endif
