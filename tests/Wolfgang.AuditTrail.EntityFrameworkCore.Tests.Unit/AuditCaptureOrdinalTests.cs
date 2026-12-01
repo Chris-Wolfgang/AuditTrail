@@ -121,9 +121,9 @@ public sealed class AuditCaptureOrdinalTests : IDisposable
 
 
 
-    private static async Task SaveAsync(TestDbContext context, bool async)
+    private static async Task SaveAsync(TestDbContext context, bool useAsync)
     {
-        if (async)
+        if (useAsync)
         {
             await context.SaveChangesAsync();
         }
@@ -138,7 +138,7 @@ public sealed class AuditCaptureOrdinalTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SaveChanges_numbers_headers_contiguously_in_change_tracker_order_skipping_unaudited_entities(bool async)
+    public async Task SaveChanges_numbers_headers_contiguously_in_change_tracker_order_skipping_unaudited_entities(bool useAsync)
     {
         var options = NewOptions(threshold: null);
 
@@ -148,7 +148,7 @@ public sealed class AuditCaptureOrdinalTests : IDisposable
             AddMixedBatch(context);
             var entries = AuditedEntries(context);
 
-            await SaveAsync(context, async);
+            await SaveAsync(context, useAsync);
 
             expected = Identities(entries);
         }
@@ -169,19 +169,19 @@ public sealed class AuditCaptureOrdinalTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SaveChanges_when_called_again_restarts_the_ordinal_at_zero(bool async)
+    public async Task SaveChanges_when_called_again_restarts_the_ordinal_at_zero(bool useAsync)
     {
         var options = NewOptions(threshold: null);
 
         await using (var context = CreateContext(options, bulkWriter: null))
         {
             AddMixedBatch(context);
-            await SaveAsync(context, async);
+            await SaveAsync(context, useAsync);
 
             var customer = await context.Customers.SingleAsync(c => c.Name == "A");
             customer.Email = "a2@x.com";
             context.OrderLines.Remove(await context.OrderLines.SingleAsync(o => o.LineNumber == 2));
-            await SaveAsync(context, async);
+            await SaveAsync(context, useAsync);
         }
 
         await using var verify = CreateContext(options, bulkWriter: null);
@@ -201,7 +201,7 @@ public sealed class AuditCaptureOrdinalTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task SaveChanges_on_the_bulk_path_hands_the_writer_contiguous_ordinals_in_change_tracker_order(bool async)
+    public async Task SaveChanges_on_the_bulk_path_hands_the_writer_contiguous_ordinals_in_change_tracker_order(bool useAsync)
     {
         var options = NewOptions(threshold: 1);
         var writer = new RecordingBulkWriter();
@@ -210,9 +210,9 @@ public sealed class AuditCaptureOrdinalTests : IDisposable
         AddMixedBatch(context);
         var entries = AuditedEntries(context);
 
-        await SaveAsync(context, async);
+        await SaveAsync(context, useAsync);
 
-        Assert.Equal(1, async ? writer.WriteAsyncCallCount : writer.WriteCallCount);
+        Assert.Equal(1, useAsync ? writer.WriteAsyncCallCount : writer.WriteCallCount);
         var headers = Assert.IsAssignableFrom<IReadOnlyList<AuditHeader>>(writer.LastHeaders);
 
         Assert.Equal
