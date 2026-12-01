@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796143096143,
+  "lastUpdate": 1796150010517,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -6972,6 +6972,78 @@ window.BENCHMARK_DATA = {
             "value": 59429334.166666664,
             "unit": "ns",
             "range": "± 7718834.119887169"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5d5b47d4edb4dcc3e81952769b13dcc3378893d9",
+          "message": "test(aot): delete the AotSmoke and AotSmoke.Setup harness (#558)\n\n* ci(aot): add the canonical aot-smoke.yaml beside the EF Core AOT consumer\n\nBridge step of the approved Tests.Aot conversion plan. The repository's\noriginal AOT workflow moves to aot-consumer.yaml and keeps its required\nlinux-x64 job name \"Publish & run Native AOT consumer\". Its arm64 job is\nrenamed so it no longer shares \"AOT smoke (linux-arm64)\" with the canonical\njob. aot-smoke.yaml is now repo-template's canonical copy, byte for byte.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci(release): skip projects whose IsTestProject is explicitly false\n\nThe release test loop ran `dotnet test` on every project under tests/. That\nis a no-op for the AotSmoke console apps, but a *.Tests.Aot project on\nxunit.v3.aot is a Microsoft.Testing.Platform app, and on the .NET 10 SDK the\nVSTest target fails it (\"Testing with VSTest target is no longer\nsupported\"). Skip a project when MSBuild evaluates IsTestProject to false,\nlike pr.yaml and build-pr.ps1 already do. An empty value still runs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(aot): add Tests.Aot, a Native AOT run of the serializer unit suites\n\ntests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Aot is a net10.0 Exe on\nxunit.v3.aot that links five Tests.Unit suites (ColumnValueWriter,\nPipeDelimitedEntityKeySerializer, StringAuditValueSerializer exact format,\nserializer edge cases, globalization invariance) plus TestKit's\nInMemoryAuditValueBuffer. PublishAot=true in the project, so the canonical\naot-smoke.yaml discovers, publishes and runs it on linux-x64 and linux-arm64.\nSuites that build an EF Core model, or derive from TestKit.Xunit (xUnit v2 +\nFsCheck), are not linked; the csproj records each exclusion and why.\n\nThe EF Core library gains InternalsVisibleTo for the new assembly because\nColumnValueWriter is internal.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci(aot): delete the EF Core AOT consumer workflow\n\nLast bridge step of the Tests.Aot conversion. The canonical aot-smoke.yaml\n(AOT smoke (linux-x64) / (linux-arm64)) now publishes and runs Tests.Aot.\nMerge only after the owner has swapped the main ruleset's required check\nfrom \"Publish & run Native AOT consumer\" to the canonical AOT smoke names;\notherwise every open PR waits on a check that never reports.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(aot): delete the AotSmoke and AotSmoke.Setup harness\n\nTests.Aot replaces the hand-written EF Core AOT consumer (fleet standard\naot-smoke.md: no *.AotSmoke kind). Nothing references the two projects\nonce aot-consumer.yaml is gone: they leave the solution, and README,\ncopilot-instructions and build-pr.ps1's comment now name Tests.Aot.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci(aot): add the canonical aot-smoke.yaml beside the EF Core AOT consumer\n\nBridge step of the approved Tests.Aot conversion plan. The repository's\noriginal AOT workflow moves to aot-consumer.yaml and keeps its required\nlinux-x64 job name \"Publish & run Native AOT consumer\". Its arm64 job is\nrenamed so it no longer shares \"AOT smoke (linux-arm64)\" with the canonical\njob. aot-smoke.yaml is now repo-template's canonical copy, byte for byte.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci(release): skip projects whose IsTestProject is explicitly false\n\nThe release test loop ran `dotnet test` on every project under tests/. That\nis a no-op for the AotSmoke console apps, but a *.Tests.Aot project on\nxunit.v3.aot is a Microsoft.Testing.Platform app, and on the .NET 10 SDK the\nVSTest target fails it (\"Testing with VSTest target is no longer\nsupported\"). Skip a project when MSBuild evaluates IsTestProject to false,\nlike pr.yaml and build-pr.ps1 already do. An empty value still runs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(aot): add Tests.Aot, a Native AOT run of the serializer unit suites\n\ntests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Aot is a net10.0 Exe on\nxunit.v3.aot that links five Tests.Unit suites (ColumnValueWriter,\nPipeDelimitedEntityKeySerializer, StringAuditValueSerializer exact format,\nserializer edge cases, globalization invariance) plus TestKit's\nInMemoryAuditValueBuffer. PublishAot=true in the project, so the canonical\naot-smoke.yaml discovers, publishes and runs it on linux-x64 and linux-arm64.\nSuites that build an EF Core model, or derive from TestKit.Xunit (xUnit v2 +\nFsCheck), are not linked; the csproj records each exclusion and why.\n\nThe EF Core library gains InternalsVisibleTo for the new assembly because\nColumnValueWriter is internal.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci(aot): delete the EF Core AOT consumer workflow\n\nLast bridge step of the Tests.Aot conversion. The canonical aot-smoke.yaml\n(AOT smoke (linux-x64) / (linux-arm64)) now publishes and runs Tests.Aot.\nMerge only after the owner has swapped the main ruleset's required check\nfrom \"Publish & run Native AOT consumer\" to the canonical AOT smoke names;\notherwise every open PR waits on a check that never reports.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci(aot): delete the EF Core AOT consumer workflow\n\nLast bridge step of the Tests.Aot conversion. The canonical aot-smoke.yaml\n(AOT smoke (linux-x64) / (linux-arm64)) now publishes and runs Tests.Aot.\nMerge only after the owner has swapped the main ruleset's required check\nfrom \"Publish & run Native AOT consumer\" to the canonical AOT smoke names;\notherwise every open PR waits on a check that never reports.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci(build-pr): keep main's build-pr.ps1; the comment update moved to #562\n\nscripts/build-pr.ps1 is protected, so changing it here alongside the harness\ndeletion failed the Protected Files Guard. The one-line comment change is in\nits own protected-only PR, #562.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T13:23:58-05:00",
+          "tree_id": "81fd77508d7fe9e7e73c653121bd38ec651c5a0f",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/5d5b47d4edb4dcc3e81952769b13dcc3378893d9"
+        },
+        "date": 1796150007858,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6633636.833333333,
+            "unit": "ns",
+            "range": "± 35634.381800914314"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 49895403.833333336,
+            "unit": "ns",
+            "range": "± 2385048.72679246"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6955956.166666667,
+            "unit": "ns",
+            "range": "± 212917.506566119"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 41852491.5,
+            "unit": "ns",
+            "range": "± 711907.1382287159"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12036844.166666666,
+            "unit": "ns",
+            "range": "± 7239857.148397496"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 50408752.333333336,
+            "unit": "ns",
+            "range": "± 1060206.598656287"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 26528832.333333332,
+            "unit": "ns",
+            "range": "± 2476599.793509709"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 298770813.8333333,
+            "unit": "ns",
+            "range": "± 142423959.7201516"
           }
         ]
       }
