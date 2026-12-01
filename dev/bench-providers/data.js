@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796153997637,
+  "lastUpdate": 1796158152246,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -7116,6 +7116,78 @@ window.BENCHMARK_DATA = {
             "value": 376197673.5,
             "unit": "ns",
             "range": "± 279374456.00920373"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1e14423ac2de1c3119d2ba70798365c5f70ebeaf",
+          "message": "ci(build-pr): name Tests.Aot as the IsTestProject=false executable (#562)\n\nThe AotSmoke console apps are being deleted (#558); the comment now names the\nTests.Aot executable, which is what IsTestProject=false skips. Comment only.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T15:29:08-05:00",
+          "tree_id": "d3ee9f1da46d045565636d8d43124c930ee7567f",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/1e14423ac2de1c3119d2ba70798365c5f70ebeaf"
+        },
+        "date": 1796158149005,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2935634,
+            "unit": "ns",
+            "range": "± 50318.11709513781"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16999530.833333332,
+            "unit": "ns",
+            "range": "± 943522.5657727182"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5474077.333333333,
+            "unit": "ns",
+            "range": "± 136374.2146900701"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 33210068.166666668,
+            "unit": "ns",
+            "range": "± 2786837.828150453"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8188401.333333333,
+            "unit": "ns",
+            "range": "± 5796780.210901939"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 31630604.666666668,
+            "unit": "ns",
+            "range": "± 501100.8321539023"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16975989.833333332,
+            "unit": "ns",
+            "range": "± 1891102.0597369496"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 79310902,
+            "unit": "ns",
+            "range": "± 6888296.457090316"
           }
         ]
       }
