@@ -23,7 +23,7 @@ namespace Wolfgang.AuditTrail.EntityFrameworkCore.Schema.Tests.Integration.TestS
 /// <c>INFORMATION_SCHEMA</c> queries: it already knows each provider's catalog,
 /// and it reports exactly the facets the migrator's DDL can get wrong on that
 /// provider -- store types with their lengths and precision, nullability,
-/// defaults, key and index names, and delete behaviour.
+/// collations, defaults, key and index names, and delete behaviour.
 /// </para>
 /// <para>
 /// Order-insensitive on purpose. Columns, indexes and keys are sorted by name
@@ -80,6 +80,7 @@ public static class DatabaseSchemaText
                 text.Append("  column ")
                     .Append(column.Name)
                     .Append(' ').Append(column.StoreType)
+                    .Append(" collation=").Append(column.Collation)
                     .Append(column.IsNullable ? " null" : " not null")
                     .Append(" default=").Append(column.DefaultValueSql ?? Invariant(column.DefaultValue))
                     .Append(" computed=").Append(column.ComputedColumnSql)

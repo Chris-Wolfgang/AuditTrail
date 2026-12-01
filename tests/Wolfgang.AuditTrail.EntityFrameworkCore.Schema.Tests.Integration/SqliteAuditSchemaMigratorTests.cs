@@ -42,4 +42,27 @@ public sealed class SqliteAuditSchemaMigratorTests
         // SQLite reports the constraint without a name, so assert on the columns.
         Assert.Matches(@"(?m)^  unique .*\(A, B\)\r?$", text);
     }
+
+
+
+    /// <summary>
+    /// A collation changes how a column's strings compare, but the store type
+    /// alone does not show it (SQLite reports <c>TEXT</c> for both columns
+    /// below). Pins that the schema comparison tells them apart.
+    /// </summary>
+    [Fact]
+    public async Task Describe_when_two_columns_differ_only_by_collation_renders_them_differently()
+    {
+        await using var binary = await _sqlite.CreateContextAsync(BuildOptions());
+        await binary.Database.ExecuteSqlRawAsync("CREATE TABLE Probe (A TEXT NOT NULL)");
+
+        await using var noCase = await _sqlite.CreateContextAsync(BuildOptions());
+        await noCase.Database.ExecuteSqlRawAsync("CREATE TABLE Probe (A TEXT NOT NULL COLLATE NOCASE)");
+
+        Assert.NotEqual
+        (
+            DatabaseSchemaText.Describe(binary, _sqlite.DesignTimeServices),
+            DatabaseSchemaText.Describe(noCase, _sqlite.DesignTimeServices)
+        );
+    }
 }
