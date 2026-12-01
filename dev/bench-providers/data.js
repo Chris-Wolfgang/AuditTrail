@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796158156198,
+  "lastUpdate": 1796162766444,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -7188,6 +7188,78 @@ window.BENCHMARK_DATA = {
             "value": 79310902,
             "unit": "ns",
             "range": "± 6888296.457090316"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "00d9a0749c9d382187ba8d2acb9fa51aaa7db479",
+          "message": "feat(schema): record a header's ordinal within its transaction (#480)\n\n* feat(schema): record a header's ordinal within its transaction\n\nCloses #344 once the test pass lands (see the PR; this commit is production\ncode only and 15 existing tests still pin the v1 shape).\n\nEvery header from one SaveChanges shares a TransactionId, but nothing recorded\nthe order the entities were changed in: AuditedAtUtc is captured once per save\nand is identical across the group, and HeaderId is a random Guid. A consumer\ngrouping by transaction could not show what happened first.\n\nAuditHeader.Ordinal is an int, zero-based, assigned in AuditCapture from the\norder ChangeTracker.Entries() reported the entities -- beside HeaderId, in the\nsame loop that already builds the headers.\n\nSchema version goes 1 -> 2, so this is also the first real exercise of the\nupgrade machinery from #364. The v1 -> v2 step is two operations:\n\n  AddColumnOperation    int, NOT NULL, DefaultValue 0 -- which also backfills\n                        every pre-existing row\n  CreateIndexOperation  (TransactionId, Ordinal), matching the model so an\n                        upgraded database can replay a save in order without a\n                        sort, exactly as a fresh install can\n\nThe column is deliberately NOT database-generated. A probe across SQL Server,\nPostgreSQL, MySQL and SQLite showed that marking it ValueGeneratedOnAdd is not\nportable: MySQL rejects a non-key AUTO_INCREMENT column even on a fresh CREATE\nTABLE, SQLite has no identity concept for a non-PK column so EF omits it from\nINSERTs expecting generation that never happens, and PostgreSQL backfills\nexisting rows out of insert order -- which would make history misstate the\nordering rather than merely lack it. Full matrix on #344.\n\nThe TransactionId-only index is kept rather than widened: dropping it on\nupgrade would mean reconstructing the name EF gave it at v1-install time, which\nderives from whichever header table name was configured then and is not\nrecoverable from the model now. Keeping both also means a fresh install and an\nupgrade agree.\n\nTwo things the analysers forced, both genuine:\n\n  - AuditCapture.BuildHeaders went over MA0051's 60-line limit, so the detail\n    loop moved into AddDetails. One logical step of the same loop, not a\n    reusable operation.\n  - CurrentSchemaVersion is a public const, so changing its value is an API\n    change: RS0016 + RS0017 until PublicAPI.Unshipped records the removal of\n    `= 1` and the addition of `= 2`. Worth noting that a const in a public\n    surface is inlined by downstream assemblies, so a consumer that compiled\n    against version 1 keeps seeing 1 until it recompiles. Arguably this should\n    be static readonly; not changing that here, since that is itself a binary\n    break.\n\n`dotnet build -c Release` is clean: 0 errors, 6 warnings (the pre-existing\nout-of-support net6.0 notices).\n\nCo-Authored-By: Claude Opus 5 <noreply@anthropic.com>\n\n* test(schema): bring the tests up to the version-2 schema\n\nThe v1 -> v2 step landed with CurrentSchemaVersion = 2, but the tests still\nassumed a fresh install is version 1, so they ran their synthetic upgrade steps\nagainst a database already at the current version.\n\n- Upgrade tests (unit and integration) now install version 1 through the real\n  migrator with the version pinned by the stub, instead of through the\n  shipping migrator.\n- Add a test pinning what the real v1 step emits (AddColumn + CreateIndex).\n- Header index test expects the fourth index (TransactionId, Ordinal).\n- Accept the two migration-script snapshots, whose only change is the Ordinal\n  column and its index.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n\n* test(npgsql): shift the COPY header column indexes for Ordinal\n\nNpgsqlCopyAuditBulkWriter now writes Ordinal after TransactionId, so the\nheader row indexes after it move up by one. Also asserts Ordinal at\nindex 2.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(schema): take the v2 Ordinal index name from the model\n\nThe upgrade step rebuilt EF's conventional index name, which EF truncates to\nthe provider identifier limit on a fresh install. A 40-character header table\ngave a 65-character name that MySQL rejects after the column is committed,\nleaving the database on version 1 with retries failing on the column. Read the\nprovider-normalized name from the model instead, as a fresh install does.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(schema): run the shipping v1-to-v2 upgrade against each provider\n\nInstalls, seeds, strips the database back to the version-1 shape (no Ordinal\ncolumn or index) with the provider's own generator, then runs the shipping\nmigrator. Asserts the column, the preserved rows with Ordinal 0, version 2, and\nthat the index exists under the model's name. The custom-names case uses a\n40-character header table and the provider's custom schema.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(capture): pin the header ordinal sequence on every save path\n\nContiguous 0-based ordinals in change-tracker order with a NotAudited entity\ninterleaved, a restart at 0 on the next save, and the same sequence handed to\nthe bulk writer; each for SaveChanges and SaveChangesAsync. All six fail if\nevery header is given ordinal 0.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: rename the async parameter to useAsync in AuditCaptureOrdinalTests\n\nResolves code-scanning alerts 577-580 (contextual keyword used as an identifier).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T16:57:32-05:00",
+          "tree_id": "866f555d5e7f42b74729da45b3b57ba6c0c21c90",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/00d9a0749c9d382187ba8d2acb9fa51aaa7db479"
+        },
+        "date": 1796162763540,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2898180.6666666665,
+            "unit": "ns",
+            "range": "± 33509.95428724625"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17483102.666666668,
+            "unit": "ns",
+            "range": "± 906990.5746436031"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5467119.166666667,
+            "unit": "ns",
+            "range": "± 80736.47208253115"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 50899511.166666664,
+            "unit": "ns",
+            "range": "± 7043067.014605379"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8420287.5,
+            "unit": "ns",
+            "range": "± 6096656.4812757"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 35785590.333333336,
+            "unit": "ns",
+            "range": "± 5243681.72379487"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 19989802.666666668,
+            "unit": "ns",
+            "range": "± 572795.4483690782"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 466224446.1666667,
+            "unit": "ns",
+            "range": "± 124515040.94072185"
           }
         ]
       }
