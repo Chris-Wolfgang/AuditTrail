@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796143092570,
+  "lastUpdate": 1796143096143,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10142,6 +10142,42 @@ window.BENCHMARK_DATA = {
             "value": 29824009.666666668,
             "unit": "ns",
             "range": "± 920158.7502145123"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7b582bb99553bdda930e4870e869271ae3165e26",
+          "message": "ci(aot): delete the EF Core AOT consumer workflow (#557)\n\nLast bridge step of the Tests.Aot conversion. The canonical aot-smoke.yaml\n(AOT smoke (linux-x64) / (linux-arm64)) now publishes and runs Tests.Aot.\nMerge only after the owner has swapped the main ruleset's required check\nfrom \"Publish & run Native AOT consumer\" to the canonical AOT smoke names;\notherwise every open PR waits on a check that never reports.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T11:27:39-05:00",
+          "tree_id": "1a062ada44a94c15ba43d6e05f438ab8e5f43062",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/7b582bb99553bdda930e4870e869271ae3165e26"
+        },
+        "date": 1796143094963,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 9234702.666666666,
+            "unit": "ns",
+            "range": "± 448020.25446327013"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 32390577.666666668,
+            "unit": "ns",
+            "range": "± 826010.0163232486"
           }
         ]
       }
