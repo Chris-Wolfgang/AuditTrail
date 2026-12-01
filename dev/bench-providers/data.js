@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795902504532,
+  "lastUpdate": 1796143092570,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -6900,6 +6900,78 @@ window.BENCHMARK_DATA = {
             "value": 54185785.666666664,
             "unit": "ns",
             "range": "± 3309233.343117607"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7b582bb99553bdda930e4870e869271ae3165e26",
+          "message": "ci(aot): delete the EF Core AOT consumer workflow (#557)\n\nLast bridge step of the Tests.Aot conversion. The canonical aot-smoke.yaml\n(AOT smoke (linux-x64) / (linux-arm64)) now publishes and runs Tests.Aot.\nMerge only after the owner has swapped the main ruleset's required check\nfrom \"Publish & run Native AOT consumer\" to the canonical AOT smoke names;\notherwise every open PR waits on a check that never reports.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T11:27:39-05:00",
+          "tree_id": "1a062ada44a94c15ba43d6e05f438ab8e5f43062",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/7b582bb99553bdda930e4870e869271ae3165e26"
+        },
+        "date": 1796143089841,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2359706.8333333335,
+            "unit": "ns",
+            "range": "± 46238.46295383675"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12226261.833333334,
+            "unit": "ns",
+            "range": "± 952688.3208596258"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5578102.833333333,
+            "unit": "ns",
+            "range": "± 302050.27065264044"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 38908783.333333336,
+            "unit": "ns",
+            "range": "± 9629638.823242351"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7430612.5,
+            "unit": "ns",
+            "range": "± 5623132.290680791"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 22066892.833333332,
+            "unit": "ns",
+            "range": "± 533319.7111567631"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 11988567.5,
+            "unit": "ns",
+            "range": "± 539346.673459659"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 59429334.166666664,
+            "unit": "ns",
+            "range": "± 7718834.119887169"
           }
         ]
       }
