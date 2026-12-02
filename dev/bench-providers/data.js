@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796173107271,
+  "lastUpdate": 1796173111009,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10682,6 +10682,42 @@ window.BENCHMARK_DATA = {
             "value": 46895703,
             "unit": "ns",
             "range": "± 7096341.746431256"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1740ae668b0b29de5ec810001c6450f845f2d207",
+          "message": "build(deps): bump reportgenerator 5.6.1, Meziantou 3.0.342, Sonar 10.37 (protected files from #561) (#565)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T19:49:25-05:00",
+          "tree_id": "719f683d551347234cf1f18e1b7636b88300288f",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/1740ae668b0b29de5ec810001c6450f845f2d207"
+        },
+        "date": 1796173109764,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12582238.666666666,
+            "unit": "ns",
+            "range": "± 549374.4130830389"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 57783592,
+            "unit": "ns",
+            "range": "± 1165959.4322736962"
           }
         ]
       }
