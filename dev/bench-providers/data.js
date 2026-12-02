@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796173111009,
+  "lastUpdate": 1796178831667,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -7332,6 +7332,78 @@ window.BENCHMARK_DATA = {
             "value": 344251352.3333333,
             "unit": "ns",
             "range": "± 223383841.24271083"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f3bae4d6c1c3bbeaf16e8832defbc5dd92316fe5",
+          "message": "build(deps): bump test packages, Npgsql and Serilog from #561; pin the net6.0 test slot (#564)\n\nTakes the non-protected half of Dependabot PR #561: Microsoft.NET.Test.Sdk\n17.13.0 -> 18.12.0, xunit.runner.visualstudio 3.0.2 -> 4.0.1, Npgsql 10.0.4,\nSerilog.Extensions.Hosting / Serilog.Settings.Configuration 11.0.0.\n\nTest.Sdk 18.x and runner 4.x drop net6.0, which failed every #561 test job\non Tests.Unit's net6.0 slot. That slot now keeps exact [17.13.0] / [3.0.2] pins.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T21:24:35-05:00",
+          "tree_id": "3494942fc24be22bd4a55b281359214e0616a8c9",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/f3bae4d6c1c3bbeaf16e8832defbc5dd92316fe5"
+        },
+        "date": 1796178828322,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3675703.3333333335,
+            "unit": "ns",
+            "range": "± 147721.6923959827"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 22320056,
+            "unit": "ns",
+            "range": "± 1494251.087253076"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4987138,
+            "unit": "ns",
+            "range": "± 631354.5287894908"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 44515617.333333336,
+            "unit": "ns",
+            "range": "± 6939389.713295927"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8050967,
+            "unit": "ns",
+            "range": "± 5542417.708908"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 30404159.166666668,
+            "unit": "ns",
+            "range": "± 119169.20515524693"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16654821.666666666,
+            "unit": "ns",
+            "range": "± 458938.5030244611"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 160530579.33333334,
+            "unit": "ns",
+            "range": "± 63130118.795163386"
           }
         ]
       }
