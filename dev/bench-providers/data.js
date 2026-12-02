@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796178831667,
+  "lastUpdate": 1796178835340,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10790,6 +10790,42 @@ window.BENCHMARK_DATA = {
             "value": 57783592,
             "unit": "ns",
             "range": "± 1165959.4322736962"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f3bae4d6c1c3bbeaf16e8832defbc5dd92316fe5",
+          "message": "build(deps): bump test packages, Npgsql and Serilog from #561; pin the net6.0 test slot (#564)\n\nTakes the non-protected half of Dependabot PR #561: Microsoft.NET.Test.Sdk\n17.13.0 -> 18.12.0, xunit.runner.visualstudio 3.0.2 -> 4.0.1, Npgsql 10.0.4,\nSerilog.Extensions.Hosting / Serilog.Settings.Configuration 11.0.0.\n\nTest.Sdk 18.x and runner 4.x drop net6.0, which failed every #561 test job\non Tests.Unit's net6.0 slot. That slot now keeps exact [17.13.0] / [3.0.2] pins.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-01T21:24:35-05:00",
+          "tree_id": "3494942fc24be22bd4a55b281359214e0616a8c9",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/f3bae4d6c1c3bbeaf16e8832defbc5dd92316fe5"
+        },
+        "date": 1796178834085,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 32707132.666666668,
+            "unit": "ns",
+            "range": "± 37413483.47340785"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 57981192.5,
+            "unit": "ns",
+            "range": "± 5334477.624439622"
           }
         ]
       }
