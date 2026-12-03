@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796178841101,
+  "lastUpdate": 1796329580187,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -18348,6 +18348,138 @@ window.BENCHMARK_DATA = {
             "value": 20635909.8,
             "unit": "ns",
             "range": "± 12801204.53271487"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b3e56327f00397e1a2df170263bada621f008fc4",
+          "message": "test(schema): freeze the version-1 install DDL per provider (#498)\n\n* test(schema): freeze the version-1 install DDL per provider\n\nContent of the former #486, rebuilt on test/422-test-suite-cleanup-v2-v3 without the draft #480 underneath.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n\n* test(schema): cover DatabaseSchemaText's unique-constraint rendering\n\nThe audit schema declares no unique constraint, so no shared fact reached the\nline that renders one and Stage 1's 100% test-assembly gate failed at 98% for\nSchema.Tests.Integration (line 97 of DatabaseSchemaText.cs). Add a SQLite fact\nthat describes a table with a UNIQUE constraint and asserts it is rendered.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n\n* test(schema): compare column collations in the schema text\n\nThe canonical text rendered only the store type, so SQLite columns declared\nTEXT and TEXT COLLATE NOCASE compared equal. Render DatabaseColumn.Collation\nand pin it with a regression case.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(schema): revert to the v1 shape on SQLite with a direct DROP COLUMN\n\n#480's RevertToVersionOneShapeAsync drops AuditHeader.Ordinal through EF's\nmigrations SQL generator. On SQLite that generator rebuilds the table from the\nmodel, which still has Ordinal, so the column survived and the shared upgrade\ntest failed once this branch added the SQLite fixture. SQLite 3.35+ drops a\ncolumn in place, so issue that statement directly there; other providers are\nunchanged.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-03T15:16:44-05:00",
+          "tree_id": "e04d86a48f31660b8767d4e7f12c5855a8636659",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/b3e56327f00397e1a2df170263bada621f008fc4"
+        },
+        "date": 1796329578692,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 560908.9090909091,
+            "unit": "ns",
+            "range": "± 38448.351891089755"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1081069.6333333333,
+            "unit": "ns",
+            "range": "± 32241.437829165654"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 755637.6989247312,
+            "unit": "ns",
+            "range": "± 78156.1055410462"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 1998030.9523809524,
+            "unit": "ns",
+            "range": "± 45863.57777090247"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 729601.5879120879,
+            "unit": "ns",
+            "range": "± 96403.70310864026"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1270409.9375,
+            "unit": "ns",
+            "range": "± 23788.454764076207"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1188486.49,
+            "unit": "ns",
+            "range": "± 172333.4605122029"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 6497867.918367347,
+            "unit": "ns",
+            "range": "± 910743.0742798175"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1600566.7,
+            "unit": "ns",
+            "range": "± 29738.777641322115"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 12992476.14,
+            "unit": "ns",
+            "range": "± 2889053.7956553707"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 1329275.2,
+            "unit": "ns",
+            "range": "± 23424.263934768886"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 9807415.247474747,
+            "unit": "ns",
+            "range": "± 1502282.5180465123"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 2649459.285714286,
+            "unit": "ns",
+            "range": "± 27712.70691169714"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 18171275.39,
+            "unit": "ns",
+            "range": "± 6780445.5065409"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 8400011.848484848,
+            "unit": "ns",
+            "range": "± 1068156.1984543728"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 17465314.98888889,
+            "unit": "ns",
+            "range": "± 10025457.737648658"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 4284063.357142857,
+            "unit": "ns",
+            "range": "± 17846.377843469192"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 18875328.24,
+            "unit": "ns",
+            "range": "± 11037869.667254807"
           }
         ]
       }
