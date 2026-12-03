@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796329508572,
+  "lastUpdate": 1796329512429,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10898,6 +10898,42 @@ window.BENCHMARK_DATA = {
             "value": 57981192.5,
             "unit": "ns",
             "range": "± 5334477.624439622"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b3e56327f00397e1a2df170263bada621f008fc4",
+          "message": "test(schema): freeze the version-1 install DDL per provider (#498)\n\n* test(schema): freeze the version-1 install DDL per provider\n\nContent of the former #486, rebuilt on test/422-test-suite-cleanup-v2-v3 without the draft #480 underneath.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n\n* test(schema): cover DatabaseSchemaText's unique-constraint rendering\n\nThe audit schema declares no unique constraint, so no shared fact reached the\nline that renders one and Stage 1's 100% test-assembly gate failed at 98% for\nSchema.Tests.Integration (line 97 of DatabaseSchemaText.cs). Add a SQLite fact\nthat describes a table with a UNIQUE constraint and asserts it is rendered.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n\n* test(schema): compare column collations in the schema text\n\nThe canonical text rendered only the store type, so SQLite columns declared\nTEXT and TEXT COLLATE NOCASE compared equal. Render DatabaseColumn.Collation\nand pin it with a regression case.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(schema): revert to the v1 shape on SQLite with a direct DROP COLUMN\n\n#480's RevertToVersionOneShapeAsync drops AuditHeader.Ordinal through EF's\nmigrations SQL generator. On SQLite that generator rebuilds the table from the\nmodel, which still has Ordinal, so the column survived and the shared upgrade\ntest failed once this branch added the SQLite fixture. SQLite 3.35+ drops a\ncolumn in place, so issue that statement directly there; other providers are\nunchanged.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-03T15:16:44-05:00",
+          "tree_id": "e04d86a48f31660b8767d4e7f12c5855a8636659",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/b3e56327f00397e1a2df170263bada621f008fc4"
+        },
+        "date": 1796329511192,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7089985.333333333,
+            "unit": "ns",
+            "range": "± 338912.3323107811"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 35061690.166666664,
+            "unit": "ns",
+            "range": "± 1523183.3503243572"
           }
         ]
       }
