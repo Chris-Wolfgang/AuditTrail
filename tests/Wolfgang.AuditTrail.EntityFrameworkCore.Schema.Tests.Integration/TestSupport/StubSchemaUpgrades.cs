@@ -79,33 +79,57 @@ internal sealed class StubSchemaUpgrades : IAuditSchemaUpgrades
     /// no (TransactionId, Ordinal) index. Rows already in the tables survive.
     /// Uses the provider's own migrations SQL generator, so SQL Server's default
     /// constraint and similar provider details are handled the way EF handles them.
+    /// SQLite is the exception for the column: EF's SQLite generator drops a column
+    /// by rebuilding the table from the model, and the model still has
+    /// <c>Ordinal</c>, so the rebuilt table would keep it. SQLite 3.35 and later
+    /// drop a column in place, so there the column goes with a direct statement.
     /// </summary>
-    public static Task RevertToVersionOneShapeAsync(AuditMigrationsDbContext context, CancellationToken cancellationToken = default)
+    public static async Task RevertToVersionOneShapeAsync(AuditMigrationsDbContext context, CancellationToken cancellationToken = default)
     {
         var model = context.GetService<IDesignTimeModel>().Model;
         var names = AuditSchemaUpgradeContext.FromModel(model);
 
-        return ExecuteAsync
+        var dropIndex = new DropIndexOperation
+        {
+            Name   = OrdinalIndexName(model),
+            Table  = names.HeaderTable,
+            Schema = names.Schema,
+        };
+
+        if (!string.Equals(context.Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal))
+        {
+            await ExecuteAsync
+            (
+                context,
+                model,
+                new MigrationOperation[]
+                {
+                    dropIndex,
+                    new DropColumnOperation
+                    {
+                        Name   = nameof(AuditHeader.Ordinal),
+                        Table  = names.HeaderTable,
+                        Schema = names.Schema,
+                    },
+                },
+                cancellationToken
+            );
+            return;
+        }
+
+        await ExecuteAsync
         (
             context,
             model,
-            new MigrationOperation[]
-            {
-                new DropIndexOperation
-                {
-                    Name   = OrdinalIndexName(model),
-                    Table  = names.HeaderTable,
-                    Schema = names.Schema,
-                },
-                new DropColumnOperation
-                {
-                    Name   = nameof(AuditHeader.Ordinal),
-                    Table  = names.HeaderTable,
-                    Schema = names.Schema,
-                },
-            },
+            new MigrationOperation[] { dropIndex },
             cancellationToken
         );
+
+        var sql = context.GetService<ISqlGenerationHelper>();
+        var dropColumn = "ALTER TABLE " + sql.DelimitIdentifier(names.HeaderTable, names.Schema)
+            + " DROP COLUMN " + sql.DelimitIdentifier(nameof(AuditHeader.Ordinal));
+
+        await context.Database.ExecuteSqlRawAsync(dropColumn, cancellationToken);
     }
 
 
