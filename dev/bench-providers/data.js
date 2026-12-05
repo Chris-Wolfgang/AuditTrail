@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796487468855,
+  "lastUpdate": 1796487472663,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11006,6 +11006,42 @@ window.BENCHMARK_DATA = {
             "value": 35061690.166666664,
             "unit": "ns",
             "range": "± 1523183.3503243572"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "22166e6c5126087d3debec350ec51660e18c6f2d",
+          "message": "build(deps): bump xunit.runner.visualstudio 4.0.1 -> 4.0.2 on the net8.0+ test slots (#572)\n\nDependabot can't offer this bump because the same projects also target\nolder frameworks. The net6.0 [3.0.2] pin is unchanged.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T11:08:03-05:00",
+          "tree_id": "f3e34cc2834e8b54f3ba9a313d2ea4a6b019d616",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/22166e6c5126087d3debec350ec51660e18c6f2d"
+        },
+        "date": 1796487471329,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17176941,
+            "unit": "ns",
+            "range": "± 527169.4572175061"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 81781351.16666667,
+            "unit": "ns",
+            "range": "± 2536839.9438940436"
           }
         ]
       }
