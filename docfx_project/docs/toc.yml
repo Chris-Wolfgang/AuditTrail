@@ -4,6 +4,8 @@
   href: introduction.md
 - name: Getting Started
   href: getting-started.md
+- name: Importing Audit Rows
+  href: importing-audit-rows.md
 - name: Project website
   href: 'https://github.com/Chris-Wolfgang/AuditTrail'
 
