@@ -1,6 +1,6 @@
 Summary
-  Generated on: 12/03/2026 - 20:17:41
-  Coverage date: 12/03/2026 - 20:17:38
+  Generated on: 12/05/2026 - 16:08:50
+  Coverage date: 12/05/2026 - 16:08:48
   Parser: Cobertura
   Assemblies: 3
   Classes: 32
@@ -18,7 +18,7 @@ Summary
   Covered methods: 196
   Fully covered methods: 190
   Total methods: 196
-  Tag: 805_47194227139
+  Tag: 808_47540214548
 
 Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.AuditOptions                                          100%
