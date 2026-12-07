@@ -1,6 +1,6 @@
 Summary
-  Generated on: 12/05/2026 - 17:47:39
-  Coverage date: 12/05/2026 - 17:47:36
+  Generated on: 12/07/2026 - 23:30:05
+  Coverage date: 12/07/2026 - 23:30:01
   Parser: Cobertura
   Assemblies: 3
   Classes: 32
@@ -10,15 +10,15 @@ Summary
   Uncovered lines: 7
   Coverable lines: 1053
   Total lines: 3962
-  Branch coverage: 89.6% (389 of 434)
-  Covered branches: 389
+  Branch coverage: 89.4% (388 of 434)
+  Covered branches: 388
   Total branches: 434
   Method coverage: 100% (196 of 196)
   Full method coverage: 96.9% (190 of 196)
   Covered methods: 196
   Fully covered methods: 190
   Total methods: 196
-  Tag: 810_47548067408
+  Tag: 814_47944820794
 
 Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.AuditOptions                                          100%
