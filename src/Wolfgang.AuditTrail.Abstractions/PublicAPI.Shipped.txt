@@ -97,3 +97,5 @@ Wolfgang.AuditTrail.IAuditValueWriter
 Wolfgang.AuditTrail.IAuditValueWriter.WriteText(string! columnName, string? value) -> void
 Wolfgang.AuditTrail.NotAuditedAttribute
 Wolfgang.AuditTrail.NotAuditedAttribute.NotAuditedAttribute() -> void
+Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal.get -> int
+Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal.set -> void

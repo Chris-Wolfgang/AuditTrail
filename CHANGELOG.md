@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+Minor release. `Abstractions`, `EntityFrameworkCore`, `TestKit.Xunit` and `Cli` move to
+0.5.0; `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` (versioned on its own) moves to 0.2.0
+for the `net11.0` build, the `Ordinal` column in its COPY writer and the Npgsql dependency refresh.
+Audit schema version is now 2: run `MigrateAuditSchemaAsync` (or `audittrail migrate`) after upgrading.
+
+### Breaking changes
+
+- `StringAuditValueSerializer` now writes `DateOnly`/`TimeOnly` in the round-trip `"o"` format and `Decode` returns `DateOnly`, `TimeOnly`, `TimeSpan` and `char` values as those types instead of `string`, while rows written in the old formats still decode (legacy `TimeOnly` rows at their stored minute precision). (#476)
+
+### Added
+
+- `AuditHeader` now carries an `Ordinal`: the zero-based position of the header within its transaction, in change-tracker order, so consumers can show what happened first inside a single `SaveChanges`. Indexed with `TransactionId`. Audit schema version is now 2; existing rows read `0` after the upgrade. (#480)
+- The packages now ship a `net11.0` build (it references the same EF Core 10 provider packages as `net10.0`). (#537)
+- `MigrateAuditSchemaAsync` (and `AuditSchemaMigrator.RunAsync`) now upgrade an existing audit schema version by version instead of only creating one from nothing, and throw rather than silently doing nothing when the database was written by a newer build of the library. (#365)
+
+### Fixed
+
+- The `audittrail` CLI no longer risks an `ObjectDisposedException` during shutdown when Ctrl+C arrives after a command has finished. (#355)
+- The `audittrail` CLI writes its log file under the per-user temp directory instead of a `logs/` folder in the current directory, exits with code 130 (and "Cancelled.") on Ctrl+C instead of reporting an error, and its `--provider` help no longer presents `mysql` as supported. (#496)
+- Pinned `System.Security.Cryptography.Pkcs` and `System.Security.Cryptography.Xml` to patched releases so restore no longer trips the `NU1902`/`NU1903` audit gate on five .NET denial-of-service advisories (CVE-2026-70162, CVE-2026-84008, CVE-2026-96958, CVE-2026-96959, CVE-2026-96960). Both packages arrived transitively; no audit behaviour changes. (#392)
+- When the interceptor's audit pass fails and rolling back its owned transaction also fails (or the save's token is already cancelled), the original exception now surfaces and the `ChangeTracker` is still cleared, instead of the rollback exception replacing it. (#493)
+- The NuGet packages no longer ask you to accept their MIT licence when you install them. (#495)
+- `AuditValueSerializerContractTests.DateTime_with_random_kind_round_trips` no longer fails intermittently on a local time inside a daylight-saving spring-forward gap, which never existed and cannot round-trip. (#477)
+- Trimmed and Native AOT apps no longer get trim-analysis warnings from AuditTrail's own code: `AddEfCoreAuditing<TUserProvider>` now declares the public-constructor requirement on `TUserProvider`, and the remaining warnings come only from EF Core's own annotations. (#478)
+
+### Documentation
+
+- XML docs and the interceptor's `acceptAllChangesOnSuccess: false` error message no longer claim `AuditingDbContext` supports `false` (neither integration model does); `IAuditBulkWriter`, `IAuditValueSerializer` and the schema-version docs now describe the shipped migrator and DI wiring. (#494)
+
+### Internal
+
+- `[NotAudited]` lookups on the save path are now cached per entity type and per property instead of reflecting (and allocating) on every `SaveChanges`. (#479)
+- The package and assembly copyright now reads `Copyright (c) 2026 Chris Wolfgang`, a literal year set once in `Directory.Build.props` so rebuilding a release tag in a later year gives identical metadata. (#529)
+- Dependency refresh: EF Core / Microsoft.Extensions 10.0.13, Testcontainers 4.16.0, FsCheck.Xunit 3.5.0 and DevSkim 1.0.100, plus `System.Security.Cryptography.Pkcs` 10.0.13 in the net10.0-only CLI and test projects. (#425)
+- Dependency refresh: Npgsql 10.0.4 (direct pin on the net10.0/net11.0 provider slots and in the CLI), Serilog.Extensions.Hosting and Serilog.Settings.Configuration 11.0.0 in the CLI, and Microsoft.NET.Test.Sdk 18.12.0 / xunit.runner.visualstudio 4.0.2 in the test projects, with exact `[17.13.0]` / `[3.0.2]` pins on the net6.0 unit-test slot, which the newer versions drop. (#561)
+- Multi-target projects no longer use implicit usings; every source file now declares the `using` directives it needs on each target framework. (#395)
+- The schema-version-1 install DDL is frozen per provider (SQL Server, PostgreSQL, MySQL, SQLite) as test fixtures, captured from the migrator's own dry run, so later schema versions can be upgrade-tested from a genuine version-1 database. (#498)
+- A per-provider convergence test now proves that a database installed at schema version 1 and upgraded step by step ends up with exactly the schema a fresh install produces, so a hand-written upgrade step that drifts from the model fails CI on SQL Server, PostgreSQL, MySQL and SQLite. (#498)
+- The security-alerts triage script now refreshes the weekly summary issue's body as well as commenting on it, so the issue's headline reflects the current alert list instead of the first run's. (#401)
+- `AuditValueSerializerContractTests` (TestKit.Xunit) now reports the decoded value when `Double_NaN_round_trips` fails, and `Enum_discriminator_includes_full_type_name` checks the full type name its name promises; member names are unchanged. (#497)
+- A Native AOT run of the serializer unit tests (`tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Aot`) now proves the value and key serializers work under trimming and Native AOT. (#555)
+- The schema-upgrade version-coverage guard is now exercised against a stub, which both proves it rejects a missing step and takes the unit test assembly to 100% line coverage. (#402)
+- Fixed an XML doc cref in the Db2 benchmark fixture that could not resolve `CancellationToken`, which produced two code-scanning alerts. (#396)
+
 ## [0.4.1] - 2026-09-15
 
 Patch release. Zero source or public-API changes — `Abstractions`,
@@ -291,7 +337,8 @@ source projects; tests cover net462 → net10.0 inclusive.
 
 ---
 
-[Unreleased]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.2.1...v0.3.0
