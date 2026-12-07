@@ -45,7 +45,7 @@ Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer.Decode(Wolfgang.Audit
 Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer.Encode(object? value, System.Type! clrType, Wolfgang.AuditTrail.IAuditValueWriter! writer) -> string!
 Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer.StringAuditValueSerializer() -> void
 Wolfgang.AuditTrail.ServiceCollectionExtensions
-const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion = 1 -> int
+const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion = 2 -> int
 const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.VersionTableName = "__AuditSchemaVersion" -> string!
 const Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer.ValueColumnName = "ValueText" -> string!
 override Wolfgang.AuditTrail.AuditingDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder! modelBuilder) -> void
