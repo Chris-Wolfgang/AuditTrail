@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796686606738,
+  "lastUpdate": 1796686610614,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11222,6 +11222,42 @@ window.BENCHMARK_DATA = {
             "value": 33500829.333333332,
             "unit": "ns",
             "range": "± 1705385.2427572876"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "085101bb46879253cff16197759cb1677d413272",
+          "message": "Release v0.5.0 — header ordinal, schema v2, net11.0, versioned schema upgrades (#574)\n\n* release: v0.5.0\n\nMinor bump per the 0.x policy (every 0.x release is a minor bump); the\ncycle also carries new surface (AuditHeader.Ordinal, schema v2, net11.0)\nand a serializer decode-type change.\n\n- Abstractions, EntityFrameworkCore, TestKit.Xunit, Cli: 0.4.1 -> 0.5.0\n  (lockstep family)\n- EntityFrameworkCore.Npgsql (versioned independently): 0.1.0 -> 0.2.0\n  (src changed since v0.4.1: net11.0, Ordinal in the COPY writer, deps)\n- PublicAPI.Unshipped folded into PublicAPI.Shipped\n- CHANGELOG assembled from 24 fragments\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the perf-impact-acknowledged label\n\nThe benchmark gate flagged different benchmarks on each run (4 on the first,\n1 other on the re-run) for a PR that changes only versions, PublicAPI text\nand the changelog: runner noise.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T18:29:12-05:00",
+          "tree_id": "b3c6a8b27a020ad9baa9f348cc37f708c82d990f",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/085101bb46879253cff16197759cb1677d413272"
+        },
+        "date": 1796686609331,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6293434.333333333,
+            "unit": "ns",
+            "range": "± 974661.5551012225"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 28844567.333333332,
+            "unit": "ns",
+            "range": "± 514032.98315802007"
           }
         ]
       }
