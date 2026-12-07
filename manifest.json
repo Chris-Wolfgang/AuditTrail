@@ -1,4 +1,5 @@
 {
+  "docfx_version": "2.82.0+313077c44426d596596696a799f0d672bf347920",
   "source_base_path": "D:/a/AuditTrail/AuditTrail/docfx_project",
   "xrefmap": "xrefmap.yml",
   "files": [
@@ -172,7 +173,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.IAuditBulkWriter",
-      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.IAuditBulkWriter.yml\" sourcestartlinenumber=\"1\">Optional provider-specific fast path for writing a large batch of audit rows,\nbypassing EF Core's per-entity tracked-entity insert. Register an implementation\nin DI as <xref href=\"Wolfgang.AuditTrail.IAuditBulkWriter\" data-throw-if-not-resolved=\"false\"></xref> (e.g. <code>services.AddSingleton&lt;IAuditBulkWriter, TWriter&gt;()</code>)\n— <code>UseAuditing</code> and <xref href=\"Wolfgang.AuditTrail.AuditingDbContext\" data-throw-if-not-resolved=\"false\"></xref>'s constructor both resolve\nit via <code>serviceProvider.GetService&lt;IAuditBulkWriter&gt;()</code> at registration\ntime and pass it through as an ordinary constructor parameter. Consulted only when\n<xref href=\"Wolfgang.AuditTrail.AuditOptions.BulkInsertRowThreshold\" data-throw-if-not-resolved=\"false\"></xref> is set and the pending header\ncount meets or exceeds it; the standard EF Core insert path is used otherwise,\nincluding whenever no writer is registered.</p>\n"
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.IAuditBulkWriter.yml\" sourcestartlinenumber=\"1\">Optional provider-specific fast path for writing a large batch of audit rows,\nbypassing EF Core's per-entity tracked-entity insert. Register an implementation\nin DI as <xref href=\"Wolfgang.AuditTrail.IAuditBulkWriter\" data-throw-if-not-resolved=\"false\"></xref> (e.g. <code>services.AddSingleton&lt;IAuditBulkWriter, TWriter&gt;()</code>)\n— <code>UseAuditing</code> resolves it via <code>serviceProvider.GetService&lt;IAuditBulkWriter&gt;()</code>\nat registration time; <xref href=\"Wolfgang.AuditTrail.AuditingDbContext\" data-throw-if-not-resolved=\"false\"></xref> never touches a service provider\nand instead takes the writer as an ordinary (optional) constructor parameter, which DI\nfills when the derived context's constructor declares it. Consulted only when\n<xref href=\"Wolfgang.AuditTrail.AuditOptions.BulkInsertRowThreshold\" data-throw-if-not-resolved=\"false\"></xref> is set and the pending header\ncount meets or exceeds it; the standard EF Core insert path is used otherwise,\nincluding whenever no writer is registered.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -549,6 +550,16 @@
       "output": {
         ".html": {
           "relative_path": "docs/getting-started.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "docs/importing-audit-rows.md",
+      "output": {
+        ".html": {
+          "relative_path": "docs/importing-audit-rows.html"
         }
       },
       "version": ""

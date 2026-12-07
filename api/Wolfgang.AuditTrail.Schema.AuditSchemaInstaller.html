@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.4.1/apiSpec/new?filename=Wolfgang_AuditTrail_Schema_AuditSchemaInstaller.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.Schema.AuditSchemaInstaller%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.5.0/apiSpec/new?filename=Wolfgang_AuditTrail_Schema_AuditSchemaInstaller.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.Schema.AuditSchemaInstaller%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,11 +81,12 @@
 
 
   <h1 id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller" class="text-break">
-Class AuditSchemaInstaller  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.4.1/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L17"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class AuditSchemaInstaller</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L22"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
-    <dl><dt>Namespace</dt><dd><a class="xref" href="Wolfgang.html">Wolfgang</a>.<a class="xref" href="Wolfgang.AuditTrail.html">AuditTrail</a>.<a class="xref" href="Wolfgang.AuditTrail.Schema.html">Schema</a></dd></dl>
+    <dl><dt>Namespace</dt><dd><span class="xref">Wolfgang</span>.<a class="xref" href="Wolfgang.AuditTrail.html">AuditTrail</a>.<a class="xref" href="Wolfgang.AuditTrail.Schema.html">Schema</a></dd></dl>
   <dl><dt>Assembly</dt><dd>Wolfgang.AuditTrail.EntityFrameworkCore.dll</dd></dl>
   </div>
 
@@ -132,11 +139,12 @@ Class AuditSchemaInstaller  <a class="header-action link-secondary" title="View 
 
   <h2 id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_remarks">Remarks</h2>
   <div class="markdown level0 remarks"><p>
-v1 uses EF Core's own model facilities — <code>Database.EnsureCreatedAsync</code>
-applied to a context that has the audit entities configured will produce the right
-DDL for any supported provider. For consumers using EF Core Migrations, an
-alternative is to let migrations own the audit tables; this helper is for the
-non-migration path (prototypes, self-contained desktop apps, tests).
+<a class="xref" href="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.html#Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_CreateTablesAsync_Microsoft_EntityFrameworkCore_DbContext_System_Threading_CancellationToken_">CreateTablesAsync(DbContext, CancellationToken)</a> is obsolete: it relies on <code>Database.EnsureCreatedAsync</code>,
+which creates every table in the context's model and cannot evolve an existing
+schema. Install and upgrade the audit tables with
+<code>AuditingDbContext.MigrateAuditSchemaAsync</code> (or <code>AuditSchemaMigrator.RunAsync</code>)
+instead. For consumers using EF Core Migrations, an alternative is to let
+migrations own the audit tables.
 </p>
 </div>
 
@@ -145,11 +153,11 @@ non-migration path (prototypes, self-contained desktop apps, tests).
 </h2>
 
 
-  <a id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller__ctor_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.#ctor*"></a>
+  <a id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller__ctor_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.#ctor*" data-overload></a>
 
   <h3 id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller__ctor_Wolfgang_AuditTrail_AuditOptions_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.#ctor(Wolfgang.AuditTrail.AuditOptions)">
-  AuditSchemaInstaller(AuditOptions)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.4.1/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L22"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AuditSchemaInstaller(AuditOptions)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L27"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Constructs an installer bound to the given options.</p>
@@ -181,11 +189,11 @@ non-migration path (prototypes, self-contained desktop apps, tests).
 </h2>
 
 
-  <a id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_CreateTablesAsync_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.CreateTablesAsync*"></a>
+  <a id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_CreateTablesAsync_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.CreateTablesAsync*" data-overload></a>
 
   <h3 id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_CreateTablesAsync_Microsoft_EntityFrameworkCore_DbContext_System_Threading_CancellationToken_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.CreateTablesAsync(Microsoft.EntityFrameworkCore.DbContext,System.Threading.CancellationToken)">
-  CreateTablesAsync(DbContext, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.4.1/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L48"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">CreateTablesAsync(DbContext, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L53"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Ensures the audit header and detail tables exist on the database backing the
@@ -239,11 +247,11 @@ let the consumer's migration pipeline handle the audit tables alongside its own.
 
 
 
-  <a id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_DropTablesAsync_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.DropTablesAsync*"></a>
+  <a id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_DropTablesAsync_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.DropTablesAsync*" data-overload></a>
 
   <h3 id="Wolfgang_AuditTrail_Schema_AuditSchemaInstaller_DropTablesAsync_Microsoft_EntityFrameworkCore_DbContext_System_Threading_CancellationToken_" data-uid="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller.DropTablesAsync(Microsoft.EntityFrameworkCore.DbContext,System.Threading.CancellationToken)">
-  DropTablesAsync(DbContext, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.4.1/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L63"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">DropTablesAsync(DbContext, CancellationToken)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L68"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Drops the audit tables, if present. Intended for tests; use with care in
@@ -295,7 +303,7 @@ production.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.4.1/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L17" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/Schema/AuditSchemaInstaller.cs/#L22" class="edit-link">Edit this page</a>
         </div>
 
 

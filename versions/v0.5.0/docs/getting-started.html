@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Getting Started | Wolfgang.AuditTrail Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Getting Started | Wolfgang.AuditTrail Documentation ">
+      
+      
+      <link rel="icon" href="../favicon.svg">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Wolfgang.AuditTrail">
+            Wolfgang.AuditTrail
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="getting-started">Getting Started</h1>
+
+<p>This guide will help you quickly get up and running with Wolfgang.AuditTrail.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>.NET 6, 8 or 10 (the library targets <code>net6.0</code>, <code>net8.0</code> and <code>net10.0</code>)</li>
+<li>EF Core 6 or later with a relational provider (SQL Server, PostgreSQL, SQLite, ...)</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<h3 id="via-net-cli">Via .NET CLI</h3>
+<pre><code class="lang-bash">dotnet add package Wolfgang.AuditTrail.EntityFrameworkCore
+</code></pre>
+<h3 id="via-package-manager-console">Via Package Manager Console</h3>
+<pre><code class="lang-powershell">Install-Package Wolfgang.AuditTrail.EntityFrameworkCore
+</code></pre>
+<h2 id="quick-start">Quick Start</h2>
+<p>There are two integration models. In both, existing <code>SaveChangesAsync</code> call sites stay exactly as they are.</p>
+<h3 id="model-1---auditingdbcontext-base-class-recommended">Model 1 - <code>AuditingDbContext</code> base class (recommended)</h3>
+<pre><code class="lang-csharp">using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Wolfgang.AuditTrail;
+
+// 1. Register the audit services and your DbContext.
+services.AddEfCoreAuditing&lt;MyUserProvider&gt;();
+services.AddDbContext&lt;AppDbContext&gt;(opts =&gt; opts.UseSqlServer(connStr));
+
+// 2. Derive your DbContext from AuditingDbContext.
+public class AppDbContext : AuditingDbContext
+{
+    public AppDbContext(
+        DbContextOptions&lt;AppDbContext&gt; options,
+        IAuditUserProvider userProvider,
+        AuditOptions auditOptions)
+        : base(options, userProvider, auditOptions) { }
+
+    public DbSet&lt;Customer&gt; Customers =&gt; Set&lt;Customer&gt;();
+}
+
+// 3. Save as usual. The audit rows are written in the same transaction.
+ctx.Customers.Add(new Customer { Name = &quot;Alice&quot; });
+await ctx.SaveChangesAsync();
+</code></pre>
+<h3 id="model-2---auto-transaction-interceptor">Model 2 - auto-transaction interceptor</h3>
+<p>For a context that already inherits from another base class, such as <code>IdentityDbContext&lt;TUser&gt;</code>:</p>
+<pre><code class="lang-csharp">services.AddEfCoreAuditing&lt;MyUserProvider&gt;();
+services.AddDbContext&lt;AppDbContext&gt;((sp, opts) =&gt; opts
+    .UseSqlServer(connStr)
+    .UseAuditing(sp));
+
+public class AppDbContext : IdentityDbContext&lt;AppUser&gt;
+{
+    private readonly AuditOptions _auditOptions;
+
+    public AppDbContext(DbContextOptions options, AuditOptions auditOptions)
+        : base(options) =&gt; _auditOptions = auditOptions;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyAuditing(_auditOptions);
+    }
+}
+</code></pre>
+<h3 id="which-one-should-i-pick">Which one should I pick?</h3>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New <code>DbContext</code>, or one that inherits from <code>DbContext</code> only</td>
+<td>Model 1 (<code>AuditingDbContext</code>)</td>
+</tr>
+<tr>
+<td>Context inherits from <code>IdentityDbContext&lt;TUser&gt;</code> or another base</td>
+<td>Model 2 (interceptor)</td>
+</tr>
+<tr>
+<td><code>EnableRetryOnFailure</code> is enabled on the connection</td>
+<td>Model 1 (the interceptor throws at runtime with retrying strategies)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-the-audit-tables">Create the audit tables</h3>
+<p>On .NET 8 and later, install (or upgrade) just the audit tables with:</p>
+<pre><code class="lang-csharp">await ctx.MigrateAuditSchemaAsync();
+</code></pre>
+<h2 id="next-steps">Next Steps</h2>
+<ul>
+<li>Explore the <a href="../api/index.html">API Reference</a> for detailed documentation</li>
+<li>Read the <a href="introduction.html">Introduction</a> to learn more about Wolfgang.AuditTrail</li>
+<li>Check out the example projects (Console, Web API, AdventureWorks) in the <a href="https://github.com/Chris-Wolfgang/AuditTrail/tree/main/examples">GitHub repository</a></li>
+</ul>
+<h2 id="additional-resources">Additional Resources</h2>
+<ul>
+<li><a href="https://github.com/Chris-Wolfgang/AuditTrail">GitHub Repository</a></li>
+<li><a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/main/CONTRIBUTING.md">Contributing Guidelines</a></li>
+<li><a href="https://github.com/Chris-Wolfgang/AuditTrail/issues">Report an Issue</a></li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Made with DocFX <script>(function(){var r='/';if(window.location.hostname.endsWith('.github.io')){var s=window.location.pathname.split('/').filter(Boolean);if(s.length)r='/'+s[0]+'/';}var t=document.createElement('script');t.src=r+'public/version-picker.js';t.async=true;document.head.appendChild(t);})();</script>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

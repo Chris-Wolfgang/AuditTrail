@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Importing audit rows from another store | Wolfgang.AuditTrail Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Importing audit rows from another store | Wolfgang.AuditTrail Documentation ">
+      
+      
+      <link rel="icon" href="../favicon.svg">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/importing-audit-rows.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Wolfgang.AuditTrail">
+            Wolfgang.AuditTrail
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="importing-audit-rows-from-another-store">Importing audit rows from another store</h1>
+
+<p>Sometimes the audit history already exists somewhere else, and you need to bring it into this store as it is:</p>
+<ul>
+<li>an offline client keeps its own local audit history and syncs it to the server,</li>
+<li>a backfill of history captured before auditing was switched on,</li>
+<li>a migration from a legacy system's audit tables,</li>
+<li>replication between two stores.</li>
+</ul>
+<p>The library already supports this. <code>ApplyAuditing(options)</code> is public, so any <code>DbContext</code> can map the audit
+tables and insert <code>AuditHeader</code> / <code>AuditDetail</code> rows directly. This page shows the recommended shape.</p>
+<h2 id="use-a-separate-non-auditing-context">Use a separate, non-auditing context</h2>
+<p>Do the import through a plain <code>DbContext</code>: not an <code>AuditingDbContext</code>, and without <code>UseAuditing(...)</code>. It maps
+your data entities and calls <code>ApplyAuditing(options)</code> to map the audit tables. It captures nothing itself.</p>
+<p>Why not the normal auditing context? It would audit the import's own data changes, so every imported change
+would be recorded twice: once by the source's rows, and again as a new &quot;import&quot; entry stamped with the
+importing user and time. The imported rows are already the record of what happened, so nothing else should be
+written. (Audit entities themselves are never captured, so inserting <code>AuditHeader</code> / <code>AuditDetail</code> rows through an
+auditing context does not audit <em>them</em>. The duplicates come from the data rows saved alongside them.)</p>
+<pre><code class="lang-csharp">using Microsoft.EntityFrameworkCore;
+using Wolfgang.AuditTrail;
+using Wolfgang.AuditTrail.Entities;
+
+public sealed class ImportDbContext : DbContext
+{
+    private readonly AuditOptions _auditOptions;
+
+    public ImportDbContext(DbContextOptions&lt;ImportDbContext&gt; options, AuditOptions auditOptions)
+        : base(options)
+    {
+        _auditOptions = auditOptions;
+    }
+
+    public DbSet&lt;Customer&gt; Customers =&gt; Set&lt;Customer&gt;();
+
+    public DbSet&lt;AuditHeader&gt; AuditHeaders =&gt; Set&lt;AuditHeader&gt;();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity&lt;Customer&gt;();
+
+        // Same AuditOptions as the auditing context: same schema and table names.
+        modelBuilder.ApplyAuditing(_auditOptions);
+    }
+}
+</code></pre>
+<p>Pass the same <code>AuditOptions</code> the rest of the application uses (<code>Schema</code>, <code>HeaderTableName</code>,
+<code>DetailTableName</code>), so the import writes to the tables the auditing context reads.</p>
+<h2 id="one-save-data-and-audit-rows-commit-together">One save: data and audit rows commit together</h2>
+<p>Add the data changes and their imported audit rows to the context, then call <code>SaveChangesAsync()</code> <strong>once</strong>.
+EF Core wraps a single save in one transaction, so the data and its history commit or roll back together. That is
+the same guarantee the auditing context gives (<a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/main/docs/adr/0002-same-transaction-atomicity.md">ADR 0002</a>).
+Don't save the data in one call and the audit rows in another.</p>
+<h2 id="make-a-retried-import-harmless">Make a retried import harmless</h2>
+<p>Keep the source's identities:</p>
+<ul>
+<li><code>HeaderId</code>: the key of <code>AuditHeader</code>. The library never generates it on insert (<code>ValueGeneratedNever</code>), so the
+source's value is stored as given.</li>
+<li><code>TransactionId</code> and <code>Ordinal</code>: they group a source save and keep its changes in order.</li>
+</ul>
+<p>Before adding a header, skip it if its <code>HeaderId</code> is already in the table. A retried or overlapping import then
+writes nothing twice.</p>
+<p><code>AuditDetail.DetailId</code> is the exception. It is a database-generated identity, so leave it at <code>0</code> on imported
+details and let this store assign it. Set <code>HeaderId</code> on each detail, or add the details to the header's
+<code>Details</code> collection, to link it to its header.</p>
+<h2 id="times">Times</h2>
+<p><code>AuditedAtUtc</code> is when the source captured the change. Keep the source's value, so the history reads in the order
+it happened rather than the order it arrived. A separate column for the source event time is proposed in
+<a href="https://github.com/Chris-Wolfgang/AuditTrail/issues/566">#566</a>. This page will describe it if that change ships.</p>
+<h2 id="treat-imported-rows-as-untrusted-input">Treat imported rows as untrusted input</h2>
+<p>An imported row says who changed what. Check it before you store it:</p>
+<ul>
+<li><code>UserId</code> / <code>OnBehalfOfUserId</code>: check them against the authenticated caller who sent the import (for example, a
+device may only import its own user's history).</li>
+<li><code>EntityType</code> / <code>EntityKey</code>: check that each header belongs to the data in this import, so a caller can't write
+history for records it doesn't own.</li>
+<li><code>ValueText</code> / <code>ValueType</code>: these are encoded by the source's <code>IAuditValueSerializer</code>, and <code>EntityKey</code> by its
+<code>IAuditEntityKeySerializer</code>. Both stores need the same serializers, or the rows won't decode here.</li>
+</ul>
+<h2 id="schema-ownership">Schema ownership</h2>
+<p>The import context maps the audit tables but never owns their schema. Install and upgrade the audit tables the
+usual way (<code>MigrateAuditSchemaAsync</code>, the <code>audittrail migrate</code> CLI, or your own EF Core migrations from the main
+context). Don't add migrations to the import context and don't call <code>Database.Migrate()</code> on it.</p>
+<h2 id="example">Example</h2>
+<pre><code class="lang-csharp">public static async Task ImportAsync(
+    ImportDbContext db,
+    IReadOnlyList&lt;Customer&gt; customers,
+    IReadOnlyList&lt;AuditHeader&gt; headers,
+    CancellationToken cancellationToken)
+{
+    // Validate customers and headers against the caller first (see above).
+
+    var incomingIds = headers.Select(h =&gt; h.HeaderId).ToList();
+    var existingIds = await db.AuditHeaders
+        .Where(h =&gt; incomingIds.Contains(h.HeaderId))
+        .Select(h =&gt; h.HeaderId)
+        .ToListAsync(cancellationToken);
+    var alreadyImported = existingIds.ToHashSet();
+
+    foreach (var header in headers.Where(h =&gt; !alreadyImported.Contains(h.HeaderId)))
+    {
+        foreach (var detail in header.Details)
+        {
+            detail.DetailId = 0;                // assigned by this store
+            detail.HeaderId = header.HeaderId;
+        }
+
+        db.AuditHeaders.Add(header);            // HeaderId, TransactionId, Ordinal, AuditedAtUtc kept
+    }
+
+    // Apply the data changes in the same unit of work. AddOrUpdate stands in for your own merge logic.
+    foreach (var customer in customers)
+    {
+        AddOrUpdate(db, customer);
+    }
+
+    // One save: the data and its history commit or roll back together.
+    await db.SaveChangesAsync(cancellationToken);
+}
+</code></pre>
+<p>For very large imports, split the work into batches. Each batch is one save, with its data and its audit rows
+together.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/importing-audit-rows.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Made with DocFX <script>(function(){var r='/';if(window.location.hostname.endsWith('.github.io')){var s=window.location.pathname.split('/').filter(Boolean);if(s.length)r='/'+s[0]+'/';}var t=document.createElement('script');t.src=r+'public/version-picker.js';t.async=true;document.head.appendChild(t);})();</script>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

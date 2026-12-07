@@ -683,6 +683,19 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.Entities.AuditHeader.Operation
   nameWithType: AuditHeader.Operation
+- uid: Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal
+  name: Ordinal
+  href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_Ordinal
+  commentId: P:Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal
+  fullName: Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal
+  nameWithType: AuditHeader.Ordinal
+- uid: Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal*
+  name: Ordinal
+  href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_Ordinal_
+  commentId: Overload:Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Entities.AuditHeader.Ordinal
+  nameWithType: AuditHeader.Ordinal
 - uid: Wolfgang.AuditTrail.Entities.AuditHeader.TransactionId
   name: TransactionId
   href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_TransactionId
@@ -1367,6 +1380,24 @@ references:
   fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Byte_round_trips
   nameWithType: AuditValueSerializerContractTests<TSut>.Byte_round_trips
   nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Byte_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Char_round_trips(System.Char)
+  name: Char_round_trips(char)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Char_round_trips_System_Char_
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Char_round_trips(System.Char)
+  name.vb: Char_round_trips(Char)
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Char_round_trips(char)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Char_round_trips(Char)
+  nameWithType: AuditValueSerializerContractTests<TSut>.Char_round_trips(char)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Char_round_trips(Char)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Char_round_trips*
+  name: Char_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Char_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Char_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Char_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Char_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Char_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Char_round_trips
 - uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Columns_returns_at_least_one_column
   name: Columns_returns_at_least_one_column()
   href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Columns_returns_at_least_one_column
@@ -1401,6 +1432,24 @@ references:
   fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).CreateSut
   nameWithType: AuditValueSerializerContractTests<TSut>.CreateSut
   nameWithType.vb: AuditValueSerializerContractTests(Of TSut).CreateSut
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.DateOnly_round_trips(System.DateTime)
+  name: DateOnly_round_trips(DateTime)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_DateOnly_round_trips_System_DateTime_
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.DateOnly_round_trips(System.DateTime)
+  name.vb: DateOnly_round_trips(Date)
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.DateOnly_round_trips(System.DateTime)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).DateOnly_round_trips(Date)
+  nameWithType: AuditValueSerializerContractTests<TSut>.DateOnly_round_trips(DateTime)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).DateOnly_round_trips(Date)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.DateOnly_round_trips*
+  name: DateOnly_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_DateOnly_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.DateOnly_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.DateOnly_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).DateOnly_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.DateOnly_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).DateOnly_round_trips
 - uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.DateTimeOffset_round_trips(System.DateTimeOffset)
   name: DateTimeOffset_round_trips(DateTimeOffset)
   href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_DateTimeOffset_round_trips_System_DateTimeOffset_
@@ -1885,6 +1934,41 @@ references:
   fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).String_with_embedded_null_round_trips
   nameWithType: AuditValueSerializerContractTests<TSut>.String_with_embedded_null_round_trips
   nameWithType.vb: AuditValueSerializerContractTests(Of TSut).String_with_embedded_null_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeOnly_round_trips(System.DateTime)
+  name: TimeOnly_round_trips(DateTime)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_TimeOnly_round_trips_System_DateTime_
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeOnly_round_trips(System.DateTime)
+  name.vb: TimeOnly_round_trips(Date)
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.TimeOnly_round_trips(System.DateTime)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).TimeOnly_round_trips(Date)
+  nameWithType: AuditValueSerializerContractTests<TSut>.TimeOnly_round_trips(DateTime)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).TimeOnly_round_trips(Date)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeOnly_round_trips*
+  name: TimeOnly_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_TimeOnly_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeOnly_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.TimeOnly_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).TimeOnly_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.TimeOnly_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).TimeOnly_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeSpan_round_trips(System.TimeSpan)
+  name: TimeSpan_round_trips(TimeSpan)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_TimeSpan_round_trips_System_TimeSpan_
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeSpan_round_trips(System.TimeSpan)
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.TimeSpan_round_trips(System.TimeSpan)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).TimeSpan_round_trips(System.TimeSpan)
+  nameWithType: AuditValueSerializerContractTests<TSut>.TimeSpan_round_trips(TimeSpan)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).TimeSpan_round_trips(TimeSpan)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeSpan_round_trips*
+  name: TimeSpan_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_TimeSpan_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.TimeSpan_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.TimeSpan_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).TimeSpan_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.TimeSpan_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).TimeSpan_round_trips
 - uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.UInt16_round_trips(System.UInt16)
   name: UInt16_round_trips(ushort)
   href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_UInt16_round_trips_System_UInt16_
