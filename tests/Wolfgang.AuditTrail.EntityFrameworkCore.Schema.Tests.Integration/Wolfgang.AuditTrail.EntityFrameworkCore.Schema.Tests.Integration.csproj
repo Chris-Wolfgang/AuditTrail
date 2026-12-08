@@ -68,7 +68,7 @@
     -->
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
     <PackageReference Include="Testcontainers.MySql" Version="4.17.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.20" ExcludeAssets="none" IncludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23" ExcludeAssets="none" IncludeAssets="all" PrivateAssets="all" />
 
     <Compile Remove="SqlServerAuditSchemaMigratorTests.cs" />
     <Compile Remove="PostgresAuditSchemaMigratorTests.cs" />
@@ -93,7 +93,7 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11" ExcludeAssets="none" IncludeAssets="all" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <!--
       Microsoft.Data.SqlClient pulls System.Security.Cryptography.Pkcs from the
       9.0.x line transitively, and versions up to 9.0.20 carry the CVE-2026-70162
