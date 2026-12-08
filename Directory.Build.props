@@ -79,15 +79,11 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
 
-    <!--
-      SourceLink — embeds source-fetch metadata into the .pdb so consumers can
-      step into our source from their debugger. GitHub host => GitHub source.
-      Marked PrivateAssets=All so the package doesn't show up as a transitive
-      dependency of our consumers.
-    -->
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <!-- SourceLink: the .NET SDK (8.0+) ships SourceLink for GitHub and enables it
+         by default, so no Microsoft.SourceLink.GitHub PackageReference is needed.
+         The 11.x package pulls in System.IO.Hashing 11.0.0, which warns on every
+         net8.0 build. The SourceLink build tasks now come with the SDK pinned in
+         global.json, so a fix for an advisory in Microsoft.Build.Tasks.Git arrives
+         with an SDK update. (repo-template #860) -->
   </ItemGroup>
 </Project>
