@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796700641678,
+  "lastUpdate": 1796763071276,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -19140,6 +19140,138 @@ window.BENCHMARK_DATA = {
             "value": 22295763,
             "unit": "ns",
             "range": "± 6734049.714287493"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b7609ee63c71e469583513ef704f541ff0793fed",
+          "message": "Bump the dotnet-dependencies group with 5 updates (#577)\n\nBumps dotnet-stryker from 5.1.0 to 5.2.0\nBumps Meziantou.Analyzer from 3.0.342 to 3.0.344\nBumps Microsoft.Data.SqlClient from 7.1.2 to 8.0.0\nBumps Microsoft.EntityFrameworkCore.Design from 9.0.20 to 9.0.23\nBumps Serilog from 4.4.0 to 4.4.1\n\n---\nupdated-dependencies:\n- dependency-name: dotnet-stryker\n  dependency-version: 5.2.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: dotnet-dependencies\n- dependency-name: Meziantou.Analyzer\n  dependency-version: 3.0.344\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n- dependency-name: Microsoft.Data.SqlClient\n  dependency-version: 8.0.0\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n  dependency-group: dotnet-dependencies\n- dependency-name: Microsoft.EntityFrameworkCore.Design\n  dependency-version: 9.0.23\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n- dependency-name: Serilog\n  dependency-version: 4.4.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-08T15:42:18-05:00",
+          "tree_id": "c71cdbcaf3f71bb6dcbe9aa51e06d71d3b9a277f",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/b7609ee63c71e469583513ef704f541ff0793fed"
+        },
+        "date": 1796763069946,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 340915.77777777775,
+            "unit": "ns",
+            "range": "± 11194.548608550786"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 760523.4375,
+            "unit": "ns",
+            "range": "± 14724.106883922253"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 527876.8488372093,
+            "unit": "ns",
+            "range": "± 58481.2187483685"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 1592379.5,
+            "unit": "ns",
+            "range": "± 25820.8429729421"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 496990.9673913043,
+            "unit": "ns",
+            "range": "± 41208.0307870999"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1171898.2951807228,
+            "unit": "ns",
+            "range": "± 135044.76029899725"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 607869.2666666667,
+            "unit": "ns",
+            "range": "± 17721.67840709135"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 4306854.570707071,
+            "unit": "ns",
+            "range": "± 971711.7569771173"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1033637.2857142857,
+            "unit": "ns",
+            "range": "± 8054.065484906665"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 9737121.895604396,
+            "unit": "ns",
+            "range": "± 796922.320270369"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 938449.6333333333,
+            "unit": "ns",
+            "range": "± 14598.975770662166"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 7136264.2191011235,
+            "unit": "ns",
+            "range": "± 574975.543814118"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 1870599.9285714286,
+            "unit": "ns",
+            "range": "± 14142.810240348466"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 16511550.43877551,
+            "unit": "ns",
+            "range": "± 5370113.48067487"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 4025883,
+            "unit": "ns",
+            "range": "± 31589.25388604364"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 19520876.59090909,
+            "unit": "ns",
+            "range": "± 10462049.362012811"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 2818144.1666666665,
+            "unit": "ns",
+            "range": "± 23801.558428095846"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 19048507.78787879,
+            "unit": "ns",
+            "range": "± 9055680.173971353"
           }
         ]
       }
