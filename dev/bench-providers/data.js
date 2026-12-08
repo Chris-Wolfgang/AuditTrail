@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796763060208,
+  "lastUpdate": 1796763064329,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11546,6 +11546,42 @@ window.BENCHMARK_DATA = {
             "value": 82880374.83333333,
             "unit": "ns",
             "range": "± 1510726.4796058661"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b7609ee63c71e469583513ef704f541ff0793fed",
+          "message": "Bump the dotnet-dependencies group with 5 updates (#577)\n\nBumps dotnet-stryker from 5.1.0 to 5.2.0\nBumps Meziantou.Analyzer from 3.0.342 to 3.0.344\nBumps Microsoft.Data.SqlClient from 7.1.2 to 8.0.0\nBumps Microsoft.EntityFrameworkCore.Design from 9.0.20 to 9.0.23\nBumps Serilog from 4.4.0 to 4.4.1\n\n---\nupdated-dependencies:\n- dependency-name: dotnet-stryker\n  dependency-version: 5.2.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: dotnet-dependencies\n- dependency-name: Meziantou.Analyzer\n  dependency-version: 3.0.344\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n- dependency-name: Microsoft.Data.SqlClient\n  dependency-version: 8.0.0\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n  dependency-group: dotnet-dependencies\n- dependency-name: Microsoft.EntityFrameworkCore.Design\n  dependency-version: 9.0.23\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n- dependency-name: Serilog\n  dependency-version: 4.4.1\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-08T15:42:18-05:00",
+          "tree_id": "c71cdbcaf3f71bb6dcbe9aa51e06d71d3b9a277f",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/b7609ee63c71e469583513ef704f541ff0793fed"
+        },
+        "date": 1796763063034,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5907815.833333333,
+            "unit": "ns",
+            "range": "± 616122.3477275706"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 30519745.166666668,
+            "unit": "ns",
+            "range": "± 1635323.0138004336"
           }
         ]
       }
