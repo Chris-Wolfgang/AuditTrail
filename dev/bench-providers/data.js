@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796686610614,
+  "lastUpdate": 1796694926426,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -7692,6 +7692,78 @@ window.BENCHMARK_DATA = {
             "value": 93932129.16666667,
             "unit": "ns",
             "range": "± 43816613.4018989"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "024c54d9309fad74f866155f7faa580a444130e3",
+          "message": "build(props): use the SDK's built-in SourceLink, drop Microsoft.SourceLink.GitHub (#575)\n\nThe 11.x package pulls in System.IO.Hashing 11.0.0, which warns on every\nnet8.0 build. The SDK pinned in global.json already provides SourceLink for\nGitHub. Same change as repo-template #860.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T20:33:43-05:00",
+          "tree_id": "41a0240f35fcb113f687b51e85be57cd78112064",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/024c54d9309fad74f866155f7faa580a444130e3"
+        },
+        "date": 1796694921324,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6528673.166666667,
+            "unit": "ns",
+            "range": "± 52822.97712485859"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 53557425.333333336,
+            "unit": "ns",
+            "range": "± 2241171.2168784277"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6500184,
+            "unit": "ns",
+            "range": "± 152835.43650279538"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 58727262.666666664,
+            "unit": "ns",
+            "range": "± 11929839.861250289"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12156173.666666666,
+            "unit": "ns",
+            "range": "± 7622417.738116452"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 48593719.166666664,
+            "unit": "ns",
+            "range": "± 906570.7689625412"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 383981002.3333333,
+            "unit": "ns",
+            "range": "± 145179565.810888"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 375969169.1666667,
+            "unit": "ns",
+            "range": "± 179308489.3099057"
           }
         ]
       }
