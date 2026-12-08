@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796695022501,
+  "lastUpdate": 1796700641678,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -19008,6 +19008,138 @@ window.BENCHMARK_DATA = {
             "value": 20566997.024096385,
             "unit": "ns",
             "range": "± 4509661.906294744"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e6107fc7b60d4ba5a7789301cff119692c796116",
+          "message": "chore(pack): advance PackageValidation baseline to 0.2.0/0.5.0 (#576)\n\n* chore(pack): advance PackageValidation baseline to 0.2.0/0.5.0\n\nThe release is on nuget.org, so the next release validates its API surface\nagainst what actually shipped.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* chore: re-run checks after perf-impact-acknowledged label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:21:14-05:00",
+          "tree_id": "bb1d8b3deb57440c42fe630af941e2f5a32afc62",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/e6107fc7b60d4ba5a7789301cff119692c796116"
+        },
+        "date": 1796700640272,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 608436.7586206896,
+            "unit": "ns",
+            "range": "± 17746.532521785717"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 2039503.5113636365,
+            "unit": "ns",
+            "range": "± 247181.93168530345"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 889023.6875,
+            "unit": "ns",
+            "range": "± 17037.43722402228"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 3188758.285714286,
+            "unit": "ns",
+            "range": "± 29974.265758450896"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 821605.4130434783,
+            "unit": "ns",
+            "range": "± 51027.28639059656"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 2772737.909090909,
+            "unit": "ns",
+            "range": "± 685124.4859812139"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1710000.3823529412,
+            "unit": "ns",
+            "range": "± 34096.691915936564"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 11225331.479166666,
+            "unit": "ns",
+            "range": "± 734427.8787391182"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 3550265.1428571427,
+            "unit": "ns",
+            "range": "± 42578.37922784672"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 18304142.22,
+            "unit": "ns",
+            "range": "± 5802094.576345868"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 2703215.6666666665,
+            "unit": "ns",
+            "range": "± 26229.41982002725"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 15724154.616161617,
+            "unit": "ns",
+            "range": "± 3779019.71733742"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 6985939.153846154,
+            "unit": "ns",
+            "range": "± 75778.13083694415"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 26883653.34,
+            "unit": "ns",
+            "range": "± 16486396.716274152"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 15459393.373737374,
+            "unit": "ns",
+            "range": "± 2624933.511348441"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 22592615.907407407,
+            "unit": "ns",
+            "range": "± 3683032.1824792908"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 13366856.307692308,
+            "unit": "ns",
+            "range": "± 147454.33509021509"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 22295763,
+            "unit": "ns",
+            "range": "± 6734049.714287493"
           }
         ]
       }
