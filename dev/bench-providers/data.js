@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796700630946,
+  "lastUpdate": 1796700635314,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11438,6 +11438,42 @@ window.BENCHMARK_DATA = {
             "value": 80452194.66666667,
             "unit": "ns",
             "range": "± 9536617.386978485"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e6107fc7b60d4ba5a7789301cff119692c796116",
+          "message": "chore(pack): advance PackageValidation baseline to 0.2.0/0.5.0 (#576)\n\n* chore(pack): advance PackageValidation baseline to 0.2.0/0.5.0\n\nThe release is on nuget.org, so the next release validates its API surface\nagainst what actually shipped.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* chore: re-run checks after perf-impact-acknowledged label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:21:14-05:00",
+          "tree_id": "bb1d8b3deb57440c42fe630af941e2f5a32afc62",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/e6107fc7b60d4ba5a7789301cff119692c796116"
+        },
+        "date": 1796700633901,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 18738460,
+            "unit": "ns",
+            "range": "± 893423.2647345825"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 82880374.83333333,
+            "unit": "ns",
+            "range": "± 1510726.4796058661"
           }
         ]
       }
