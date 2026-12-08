@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796694926426,
+  "lastUpdate": 1796694930469,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11330,6 +11330,42 @@ window.BENCHMARK_DATA = {
             "value": 28844567.333333332,
             "unit": "ns",
             "range": "± 514032.98315802007"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "024c54d9309fad74f866155f7faa580a444130e3",
+          "message": "build(props): use the SDK's built-in SourceLink, drop Microsoft.SourceLink.GitHub (#575)\n\nThe 11.x package pulls in System.IO.Hashing 11.0.0, which warns on every\nnet8.0 build. The SDK pinned in global.json already provides SourceLink for\nGitHub. Same change as repo-template #860.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T20:33:43-05:00",
+          "tree_id": "41a0240f35fcb113f687b51e85be57cd78112064",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/024c54d9309fad74f866155f7faa580a444130e3"
+        },
+        "date": 1796694928820,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 18502110.333333332,
+            "unit": "ns",
+            "range": "± 658299.9339786792"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 80452194.66666667,
+            "unit": "ns",
+            "range": "± 9536617.386978485"
           }
         ]
       }
