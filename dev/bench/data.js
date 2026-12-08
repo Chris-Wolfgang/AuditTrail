@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796686616514,
+  "lastUpdate": 1796695022501,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -18876,6 +18876,138 @@ window.BENCHMARK_DATA = {
             "value": 18292119.04,
             "unit": "ns",
             "range": "± 9219398.310472274"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "024c54d9309fad74f866155f7faa580a444130e3",
+          "message": "build(props): use the SDK's built-in SourceLink, drop Microsoft.SourceLink.GitHub (#575)\n\nThe 11.x package pulls in System.IO.Hashing 11.0.0, which warns on every\nnet8.0 build. The SDK pinned in global.json already provides SourceLink for\nGitHub. Same change as repo-template #860.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T20:33:43-05:00",
+          "tree_id": "41a0240f35fcb113f687b51e85be57cd78112064",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/024c54d9309fad74f866155f7faa580a444130e3"
+        },
+        "date": 1796695020801,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 530131,
+            "unit": "ns",
+            "range": "± 7520.059604919263"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1536963.9666666666,
+            "unit": "ns",
+            "range": "± 22653.05915912168"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 837935.3333333334,
+            "unit": "ns",
+            "range": "± 17088.934446009207"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 3048590.1428571427,
+            "unit": "ns",
+            "range": "± 36015.78836610227"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 712386.2777777778,
+            "unit": "ns",
+            "range": "± 14839.856412043393"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 2166022.1363636362,
+            "unit": "ns",
+            "range": "± 136554.5629322337"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1671097.619047619,
+            "unit": "ns",
+            "range": "± 37802.967028364576"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 9039978.5,
+            "unit": "ns",
+            "range": "± 103706.44351595166"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 3432003.1666666665,
+            "unit": "ns",
+            "range": "± 28127.224751796883"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 18075793.76804124,
+            "unit": "ns",
+            "range": "± 4300753.717820901"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 2611606.5714285714,
+            "unit": "ns",
+            "range": "± 22403.062186689105"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 16822609.863636363,
+            "unit": "ns",
+            "range": "± 531185.1992369173"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 7876076.051546392,
+            "unit": "ns",
+            "range": "± 600406.9454958128"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 24128333.2,
+            "unit": "ns",
+            "range": "± 12976494.937563123"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 17333403.804347824,
+            "unit": "ns",
+            "range": "± 658666.3777089994"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 21099278.35897436,
+            "unit": "ns",
+            "range": "± 3152841.714393758"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 11484918.49,
+            "unit": "ns",
+            "range": "± 3050784.3429899393"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 20566997.024096385,
+            "unit": "ns",
+            "range": "± 4509661.906294744"
           }
         ]
       }
