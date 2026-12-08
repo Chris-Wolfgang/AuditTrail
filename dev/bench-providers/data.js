@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796694930469,
+  "lastUpdate": 1796700630946,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -7764,6 +7764,78 @@ window.BENCHMARK_DATA = {
             "value": 375969169.1666667,
             "unit": "ns",
             "range": "± 179308489.3099057"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e6107fc7b60d4ba5a7789301cff119692c796116",
+          "message": "chore(pack): advance PackageValidation baseline to 0.2.0/0.5.0 (#576)\n\n* chore(pack): advance PackageValidation baseline to 0.2.0/0.5.0\n\nThe release is on nuget.org, so the next release validates its API surface\nagainst what actually shipped.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* chore: re-run checks after perf-impact-acknowledged label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:21:14-05:00",
+          "tree_id": "bb1d8b3deb57440c42fe630af941e2f5a32afc62",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/e6107fc7b60d4ba5a7789301cff119692c796116"
+        },
+        "date": 1796700627183,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7042522.833333333,
+            "unit": "ns",
+            "range": "± 199995.52213570516"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 41651171.666666664,
+            "unit": "ns",
+            "range": "± 2402782.4680491434"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7020338.333333333,
+            "unit": "ns",
+            "range": "± 214454.91474278067"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 59263198.333333336,
+            "unit": "ns",
+            "range": "± 7845252.519176444"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12964996,
+            "unit": "ns",
+            "range": "± 7753150.965884064"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 56558816.666666664,
+            "unit": "ns",
+            "range": "± 984246.936152881"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 50036662.666666664,
+            "unit": "ns",
+            "range": "± 6817804.304740151"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 594196883.3333334,
+            "unit": "ns",
+            "range": "± 255783651.8431022"
           }
         ]
       }
