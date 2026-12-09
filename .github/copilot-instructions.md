@@ -42,7 +42,7 @@ root/
 ## Build and Validation Instructions
 
 ### Prerequisites
-- .NET 10.0 SDK (the src projects multi-target up to `net10.0`; building every TFM requires the .NET 10 SDK)
+- .NET 11.0 SDK to build this repository (`global.json` pins 11.0.100 with `latestFeature` roll-forward). That is a build-tool requirement only: the packages ship for `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0` (per package, see the README), and a consumer's project can target any of them
 - Docker, for the Testcontainers-backed integration/schema-integration test projects (optional for a quick inner loop)
 
 ### Build

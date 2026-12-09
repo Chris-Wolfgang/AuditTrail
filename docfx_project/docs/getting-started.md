@@ -4,7 +4,7 @@ This guide will help you quickly get up and running with Wolfgang.AuditTrail.
 
 ## Prerequisites
 
-- .NET 6, 8 or 10 (the library targets `net6.0`, `net8.0` and `net10.0`)
+- A project targeting a framework the packages ship for: `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` or `net11.0` (per-package targets are in the README; the .NET 11 SDK is needed only to build this repository)
 - EF Core 6 or later with a relational provider (SQL Server, PostgreSQL, SQLite, ...)
 
 ## Installation
