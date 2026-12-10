@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796763064329,
+  "lastUpdate": 1796867879756,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -7908,6 +7908,78 @@ window.BENCHMARK_DATA = {
             "value": 82437516.66666667,
             "unit": "ns",
             "range": "± 6612697.765000025"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8560d2910f480c633765ef533d7ad0f2c5d5b2c5",
+          "message": "docs: say the .NET 11 SDK is a build requirement, not a consumer TFM limit (#579)\n\nSame rewording as ETL-SqlBulkCopy#745 (d6b4714).\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-09T20:49:11-05:00",
+          "tree_id": "ef613cbdf32d3002d658a0c134dbc627e691dcca",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/8560d2910f480c633765ef533d7ad0f2c5d5b2c5"
+        },
+        "date": 1796867875850,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3576714.3333333335,
+            "unit": "ns",
+            "range": "± 69080.23077793916"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 22307333.833333332,
+            "unit": "ns",
+            "range": "± 2116810.1461116755"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4603542.5,
+            "unit": "ns",
+            "range": "± 116857.51008386239"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 41847868.666666664,
+            "unit": "ns",
+            "range": "± 13053939.37028345"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8038715,
+            "unit": "ns",
+            "range": "± 5535440.661723238"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 30670007.333333332,
+            "unit": "ns",
+            "range": "± 559277.5004381397"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16295511,
+            "unit": "ns",
+            "range": "± 1006165.6279077516"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 227609265.5,
+            "unit": "ns",
+            "range": "± 178806183.35797584"
           }
         ]
       }
