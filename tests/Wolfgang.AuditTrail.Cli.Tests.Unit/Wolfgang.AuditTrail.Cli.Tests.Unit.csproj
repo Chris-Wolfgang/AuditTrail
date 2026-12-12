@@ -22,7 +22,7 @@
     <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <!--
       Inherited through the project reference to Wolfgang.AuditTrail.Cli: the
       same SqlClient dependency chain brings System.Security.Cryptography.Pkcs
