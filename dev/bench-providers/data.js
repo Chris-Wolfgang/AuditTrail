@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796867883676,
+  "lastUpdate": 1797096565580,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -7980,6 +7980,78 @@ window.BENCHMARK_DATA = {
             "value": 227609265.5,
             "unit": "ns",
             "range": "± 178806183.35797584"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "680aba4c8fc1a050f06beba3d056500110619c45",
+          "message": "fix(deps): bump Identity.EntityFrameworkCore to 10.0.16 (GHSA-47j5-f64q-w7xc) (#581)\n\n* fix(deps): bump Microsoft.AspNetCore.Identity.EntityFrameworkCore to 10.0.16 (GHSA-47j5-f64q-w7xc)\n\nResolves Dependabot alert 52 (medium) on the DocExamples test project.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(deps): bump CLI Microsoft.Extensions.Hosting to 11.0.1 (System.Text.Json advisories)\n\nHosting 11.0.0 pulls System.Text.Json 11.0.0, which now has two high-severity\nadvisories (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). With warnings as\nerrors, NU1903 fails restore of the CLI and its tests, failing Stage 1 and\nVerify SourceLink. The CLI unit tests' Logging.Abstractions pin moves to\n11.0.1 too, otherwise restore reports an NU1605 downgrade.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs(changelog): add fragment for the CLI Hosting 11.0.1 bump\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* fix(deps): pin Microsoft.Bcl.Cryptography 10.0.16 in Schema.Tests.Integration\n\nMicrosoft.Data.SqlClient 8.0.0 pulls Microsoft.Bcl.Cryptography 10.0.15 on\nnet10.0/net11.0, which carries GHSA-jhxf-6qff-p2jg. Stage 1 restores that\nproject with warnings as errors, so NU1903 failed the run. 10.0.16 is the\npatched release.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T12:19:56-05:00",
+          "tree_id": "75dfc137d3a96ddf938616255859dab3c3f91b5b",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/680aba4c8fc1a050f06beba3d056500110619c45"
+        },
+        "date": 1797096561487,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6885548.333333333,
+            "unit": "ns",
+            "range": "± 71455.88458156076"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 49246780.833333336,
+            "unit": "ns",
+            "range": "± 9910512.550267838"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7841201,
+            "unit": "ns",
+            "range": "± 137652.3085422108"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 65780174.666666664,
+            "unit": "ns",
+            "range": "± 16516363.81787881"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12886430,
+            "unit": "ns",
+            "range": "± 7398622.924021537"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 54585178.666666664,
+            "unit": "ns",
+            "range": "± 1526546.1396061154"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 370212178.3333333,
+            "unit": "ns",
+            "range": "± 519950074.8856768"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 197586664.5,
+            "unit": "ns",
+            "range": "± 87313937.5445589"
           }
         ]
       }
