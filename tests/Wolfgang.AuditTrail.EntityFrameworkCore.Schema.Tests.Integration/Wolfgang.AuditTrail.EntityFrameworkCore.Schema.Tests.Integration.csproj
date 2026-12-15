@@ -107,7 +107,7 @@
       which carries GHSA-jhxf-6qff-p2jg (NU1903, warning as error). Override to the patched 10.0.16.
       Drop this once a SqlClient release depends on 10.0.16 or later directly.
     -->
-    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.0" />
     <PackageReference Include="Npgsql" Version="10.0.4" />
 
     <PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
