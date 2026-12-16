@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797388990151,
+  "lastUpdate": 1797388993806,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11870,6 +11870,42 @@ window.BENCHMARK_DATA = {
             "value": 87380739,
             "unit": "ns",
             "range": "± 7373472.877821753"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "197a9080f34866a1bf3758f5e6af41124d686b47",
+          "message": "build(deps): Bump danielpalme/ReportGenerator-GitHub-Action (#582)\n\nBumps the github-actions group with 1 update: [danielpalme/ReportGenerator-GitHub-Action](https://github.com/danielpalme/reportgenerator-github-action).\n\n\nUpdates `danielpalme/ReportGenerator-GitHub-Action` from 5.6.1 to 5.6.3\n- [Release notes](https://github.com/danielpalme/reportgenerator-github-action/releases)\n- [Commits](https://github.com/danielpalme/reportgenerator-github-action/compare/70c37c4d588cff5bf9cf190830c6f01dfcfb884b...fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4)\n\n---\nupdated-dependencies:\n- dependency-name: danielpalme/ReportGenerator-GitHub-Action\n  dependency-version: 5.6.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: github-actions\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-15T21:33:17-05:00",
+          "tree_id": "5dcabd2a56a10fba6a04e686aefea68010e3a72b",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/197a9080f34866a1bf3758f5e6af41124d686b47"
+        },
+        "date": 1797388992469,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 13071267.833333334,
+            "unit": "ns",
+            "range": "± 920672.0045240505"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 62789058.666666664,
+            "unit": "ns",
+            "range": "± 8648615.36965313"
           }
         ]
       }
