@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797096569762,
+  "lastUpdate": 1797388990151,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -8052,6 +8052,78 @@ window.BENCHMARK_DATA = {
             "value": 197586664.5,
             "unit": "ns",
             "range": "± 87313937.5445589"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "197a9080f34866a1bf3758f5e6af41124d686b47",
+          "message": "build(deps): Bump danielpalme/ReportGenerator-GitHub-Action (#582)\n\nBumps the github-actions group with 1 update: [danielpalme/ReportGenerator-GitHub-Action](https://github.com/danielpalme/reportgenerator-github-action).\n\n\nUpdates `danielpalme/ReportGenerator-GitHub-Action` from 5.6.1 to 5.6.3\n- [Release notes](https://github.com/danielpalme/reportgenerator-github-action/releases)\n- [Commits](https://github.com/danielpalme/reportgenerator-github-action/compare/70c37c4d588cff5bf9cf190830c6f01dfcfb884b...fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4)\n\n---\nupdated-dependencies:\n- dependency-name: danielpalme/ReportGenerator-GitHub-Action\n  dependency-version: 5.6.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: github-actions\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-15T21:33:17-05:00",
+          "tree_id": "5dcabd2a56a10fba6a04e686aefea68010e3a72b",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/197a9080f34866a1bf3758f5e6af41124d686b47"
+        },
+        "date": 1797388986233,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3775842.1666666665,
+            "unit": "ns",
+            "range": "± 79545.40595995053"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 22295085.666666668,
+            "unit": "ns",
+            "range": "± 2170197.2236279203"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5163903.5,
+            "unit": "ns",
+            "range": "± 488447.4042115487"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 39442899,
+            "unit": "ns",
+            "range": "± 657333.7484101969"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 9847319.666666666,
+            "unit": "ns",
+            "range": "± 6832943.880268177"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 30178204.833333332,
+            "unit": "ns",
+            "range": "± 232027.70454480933"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 19643061,
+            "unit": "ns",
+            "range": "± 1120550.8683103146"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 380237187,
+            "unit": "ns",
+            "range": "± 384834370.3663126"
           }
         ]
       }
