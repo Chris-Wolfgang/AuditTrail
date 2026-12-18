@@ -28,14 +28,34 @@ namespace Wolfgang.AuditTrail.Npgsql;
 /// </remarks>
 public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
 {
-    private const string HeaderColumns =
-        "(\"HeaderId\", \"TransactionId\", \"Ordinal\", \"AuditedAtUtc\", \"UserId\", \"OnBehalfOfUserId\", " +
-        "\"EntityType\", \"EntityTable\", \"EntityKey\", \"Operation\")";
+    // Properties in the order WriteHeaderRow / WriteDetailRow write them. The column
+    // names are read from the context's EF model (GetCopyCommand), so a naming
+    // convention (e.g. UseSnakeCaseNamingConvention) or a HasColumnName override that
+    // the EF insert path honors is honored by COPY too.
+    private static readonly string[] HeaderProperties =
+    [
+        nameof(AuditHeader.HeaderId),
+        nameof(AuditHeader.TransactionId),
+        nameof(AuditHeader.Ordinal),
+        nameof(AuditHeader.AuditedAtUtc),
+        nameof(AuditHeader.UserId),
+        nameof(AuditHeader.OnBehalfOfUserId),
+        nameof(AuditHeader.EntityType),
+        nameof(AuditHeader.EntityTable),
+        nameof(AuditHeader.EntityKey),
+        nameof(AuditHeader.Operation),
+    ];
 
     // DetailId is intentionally excluded from the column list -- it's a DB-generated
     // identity column (ValueGeneratedOnAdd), and COPY leaves any column absent from
     // the target list to its default/identity generator.
-    private const string DetailColumns = "(\"HeaderId\", \"ColumnName\", \"ValueText\", \"ValueType\")";
+    private static readonly string[] DetailProperties =
+    [
+        nameof(AuditDetail.HeaderId),
+        nameof(AuditDetail.ColumnName),
+        nameof(AuditDetail.ValueText),
+        nameof(AuditDetail.ValueType),
+    ];
 
     private readonly INpgsqlBinaryImporterFactory _importerFactory;
 
@@ -83,7 +103,7 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
 
         var connection = (NpgsqlConnection)context.Database.GetDbConnection();
 
-        using (var writer = _importerFactory.BeginBinaryImport(connection, $"COPY {GetTableFqn<AuditHeader>(context)} {HeaderColumns} FROM STDIN (FORMAT BINARY)"))
+        using (var writer = _importerFactory.BeginBinaryImport(connection, GetCopyCommand<AuditHeader>(context, HeaderProperties)))
         {
             foreach (var header in headers)
             {
@@ -94,7 +114,7 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
             writer.Complete();
         }
 
-        using (var writer = _importerFactory.BeginBinaryImport(connection, $"COPY {GetTableFqn<AuditDetail>(context)} {DetailColumns} FROM STDIN (FORMAT BINARY)"))
+        using (var writer = _importerFactory.BeginBinaryImport(connection, GetCopyCommand<AuditDetail>(context, DetailProperties)))
         {
             foreach (var header in headers)
             {
@@ -129,7 +149,7 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
         // form so both the construction and the implicit DisposeAsync run without
         // resuming on the captured SynchronizationContext.
         var headerWriter = await _importerFactory.BeginBinaryImportAsync(
-            connection, $"COPY {GetTableFqn<AuditHeader>(context)} {HeaderColumns} FROM STDIN (FORMAT BINARY)", cancellationToken).ConfigureAwait(false);
+            connection, GetCopyCommand<AuditHeader>(context, HeaderProperties), cancellationToken).ConfigureAwait(false);
         await using (headerWriter.ConfigureAwait(false))
         {
             foreach (var header in headers)
@@ -142,7 +162,7 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
         }
 
         var detailWriter = await _importerFactory.BeginBinaryImportAsync(
-            connection, $"COPY {GetTableFqn<AuditDetail>(context)} {DetailColumns} FROM STDIN (FORMAT BINARY)", cancellationToken).ConfigureAwait(false);
+            connection, GetCopyCommand<AuditDetail>(context, DetailProperties), cancellationToken).ConfigureAwait(false);
         await using (detailWriter.ConfigureAwait(false))
         {
             foreach (var header in headers)
@@ -255,7 +275,11 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
 
     // IModel.FindEntityType(Type) carries EF's entity-type DynamicallyAccessedMembers
     // requirement; every caller passes AuditHeader or AuditDetail, which satisfies it (IL2087).
-    private static string GetTableFqn<[DynamicallyAccessedMembers(EntityTypeMembers)] TEntity>(DbContext context)
+    private static string GetCopyCommand<[DynamicallyAccessedMembers(EntityTypeMembers)] TEntity>
+    (
+        DbContext context,
+        string[] propertyNames
+    )
     {
         var entityType = context.Model.FindEntityType(typeof(TEntity))
             ?? throw new InvalidOperationException(
@@ -265,9 +289,25 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
         var table = entityType.GetTableName()
             ?? throw new InvalidOperationException($"{typeof(TEntity).Name} has no mapped table name.");
         var schema = entityType.GetSchema();
+        var storeObject = StoreObjectIdentifier.Table(table, schema);
 
-        return schema is null
-            ? $"\"{table}\""
-            : $"\"{schema}\".\"{table}\"";
+        var columns = new string[propertyNames.Length];
+        for (var i = 0; i < propertyNames.Length; i++)
+        {
+            // GetProperty throws when ApplyAuditing's mapping is missing the property.
+            var column = entityType.GetProperty(propertyNames[i]).GetColumnName(storeObject);
+
+            columns[i] = Quote(column ?? throw new InvalidOperationException($"{typeof(TEntity).Name}.{propertyNames[i]} has no column in table {table}."));
+        }
+
+        var tableFqn = schema is null
+            ? Quote(table)
+            : $"{Quote(schema)}.{Quote(table)}";
+
+        return $"COPY {tableFqn} ({string.Join(", ", columns)}) FROM STDIN (FORMAT BINARY)";
     }
+
+
+
+    private static string Quote(string identifier) => $"\"{identifier}\"";
 }
