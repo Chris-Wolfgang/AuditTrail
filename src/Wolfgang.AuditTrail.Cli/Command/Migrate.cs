@@ -1,3 +1,5 @@
+using System.Data.Common;
+using System.Globalization;
 using McMaster.Extensions.CommandLineUtils;
 using Microsoft.Extensions.Logging;
 using Wolfgang.AuditTrail.Cli.Framework;
@@ -196,35 +198,66 @@ internal class Migrate
 
 
 
+    private static readonly string[] SqliteFileExtensions = [".db", ".db3", ".sqlite", ".sqlite3"];
+
+
+
+    // Decides on the connection string's KEYS, not substrings of the whole string:
+    // a substring test matched `AttachDbFilename=` (SQL Server) as SQLite's
+    // `Filename=`, and `Database=orders.db;` as a SQLite file.
     private static DatabaseProvider DetectProvider(string connectionString)
     {
-        var lower = connectionString.ToLowerInvariant();
+        var builder = new DbConnectionStringBuilder();
+        try
+        {
+            builder.ConnectionString = connectionString;
+        }
+        catch (ArgumentException)
+        {
+            // Not key=value at all: accept a bare SQLite file path.
+            return IsSqliteFile(connectionString) ? DatabaseProvider.Sqlite : DatabaseProvider.Unknown;
+        }
 
-        if (lower.Contains("filename=", StringComparison.Ordinal)
-            || lower.Contains(".sqlite", StringComparison.Ordinal)
-            || lower.Contains(".db;", StringComparison.Ordinal)
-            || lower.EndsWith(".db", StringComparison.Ordinal))
+        var dataSource = Value(builder, "Data Source") ?? Value(builder, "DataSource");
+
+        if (builder.ContainsKey("AttachDbFilename"))
+        {
+            return DatabaseProvider.SqlServer;
+        }
+
+        if (builder.ContainsKey("Filename")
+            || string.Equals(dataSource, ":memory:", StringComparison.OrdinalIgnoreCase)
+            || (dataSource is not null && IsSqliteFile(dataSource)))
         {
             return DatabaseProvider.Sqlite;
         }
 
-        if (lower.Contains("host=", StringComparison.Ordinal)
-            && (lower.Contains("username=", StringComparison.Ordinal) || lower.Contains("user id=", StringComparison.Ordinal)))
+        if (builder.ContainsKey("Host") && (builder.ContainsKey("Username") || builder.ContainsKey("User Id")))
         {
             return DatabaseProvider.PostgreSql;
         }
 
-        if (lower.Contains("port=3306", StringComparison.Ordinal)
-            || (lower.Contains("server=", StringComparison.Ordinal) && lower.Contains("uid=", StringComparison.Ordinal)))
+        if (string.Equals(Value(builder, "Port"), "3306", StringComparison.Ordinal)
+            || (builder.ContainsKey("Server") && builder.ContainsKey("Uid")))
         {
             return DatabaseProvider.MySql;
         }
 
-        if (lower.Contains("server=", StringComparison.Ordinal) || lower.Contains("data source=", StringComparison.Ordinal))
+        if (builder.ContainsKey("Server") || dataSource is not null)
         {
             return DatabaseProvider.SqlServer;
         }
 
         return DatabaseProvider.Unknown;
     }
+
+
+
+    private static string? Value(DbConnectionStringBuilder builder, string key) =>
+        builder.TryGetValue(key, out var value) ? Convert.ToString(value, CultureInfo.InvariantCulture)?.Trim() : null;
+
+
+
+    private static bool IsSqliteFile(string path) =>
+        Array.Exists(SqliteFileExtensions, extension => path.Trim().EndsWith(extension, StringComparison.OrdinalIgnoreCase));
 }
