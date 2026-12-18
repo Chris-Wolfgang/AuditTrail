@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797608112490,
+  "lastUpdate": 1797608116029,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -12194,6 +12194,42 @@ window.BENCHMARK_DATA = {
             "value": 32646089.333333332,
             "unit": "ns",
             "range": "± 2205136.3308352013"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1b105c5a941f8c10b55a15654358c5fc6913a32a",
+          "message": "fix(efcore): roll back an owned transaction a previous save leaked (#653)\n\n* fix(efcore): roll back an owned transaction a previous save leaked\n\nAuditSaveChangesInterceptor opens its owned transaction in SavingChanges. When\nthe save then ends through a path none of its hooks sees (an interceptor\nregistered after it throws from SavingChanges; or, on the net6.0 asset running\nEF Core 7, a cancelled save, since SaveChangesCanceledAsync is compiled only for\nnet8+), the transaction stayed current on the context and the next save joined\nit and committed it in FinishAudit. BeginAudit / BeginAuditCoreAsync now roll\nback and dispose a leftover owned transaction before starting, and the class\ndocs describe the interceptor-ordering rule.\n\nCloses #598\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: drop the redundant onBehalfOfUserId argument (InspectCode)\n\nPassing null repeats the parameter's default value; code scanning flagged it\non the PR.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T10:26:42-05:00",
+          "tree_id": "8f5195607b235458ee6dec1211e841f71d9a483d",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/1b105c5a941f8c10b55a15654358c5fc6913a32a"
+        },
+        "date": 1797608114843,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6963845,
+            "unit": "ns",
+            "range": "± 913077.2935513181"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 35372840,
+            "unit": "ns",
+            "range": "± 3752584.6065080264"
           }
         ]
       }
