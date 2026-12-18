@@ -21,8 +21,10 @@
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <Deterministic>true</Deterministic>
-    <!-- ContinuousIntegrationBuild gets set automatically by GitHub Actions
-         via the matching env var; setting it here would clobber that. -->
+    <!-- ContinuousIntegrationBuild is NOT set here and nothing sets it automatically
+         (the SDK does not read GITHUB_ACTIONS or CI for it). Builds that ship or prove
+         reproducibility pass -p:ContinuousIntegrationBuild=true explicitly: release.yaml,
+         reproducible-build.yaml, sourcelink.yaml and docs/REPRODUCIBLE-BUILD.md. -->
 
     <!-- Modern .snupkg symbol packages, not legacy .symbols.nupkg. -->
     <IncludeSymbols>true</IncludeSymbols>
