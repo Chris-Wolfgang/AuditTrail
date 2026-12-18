@@ -309,5 +309,8 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
 
 
 
-    private static string Quote(string identifier) => $"\"{identifier}\"";
+    // A PostgreSQL quoted identifier escapes an embedded double quote by doubling it,
+    // as EF's own SQL generation does; without that a schema or table name containing
+    // one produces a malformed COPY statement.
+    private static string Quote(string identifier) => $"\"{identifier.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
 }
