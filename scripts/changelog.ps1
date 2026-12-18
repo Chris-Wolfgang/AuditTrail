@@ -227,10 +227,12 @@ function Invoke-Assemble
     $insertAt = $lines.Count
     for ($i = $unreleased + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^## \[') { $insertAt = $i; break } }
 
-    $block = @($section -split "`n") + @('')
+    # StringBuilder.AppendLine writes Environment.NewLine (CRLF on Windows), so split
+    # on CRLF or LF; and write the file's final newline ourselves rather than with
+    # Add-Content, which also appends the platform newline. CHANGELOG.md stays LF.
+    $block = @($section -split "\r?\n") + @('')
     $lines.InsertRange($insertAt, [string[]]$block)
-    Set-Content -Path $ChangelogPath -Value ($lines -join "`n") -NoNewline
-    Add-Content -Path $ChangelogPath -Value ''
+    Set-Content -Path $ChangelogPath -Value (($lines -join "`n") + "`n") -NoNewline
 
     foreach ($f in $fragments) { Remove-Item $f.Path -Force }
     Write-Host "✅ Wrote [$Version] to $ChangelogPath from $($fragments.Count) fragment(s) (previous: $current) and removed them"
