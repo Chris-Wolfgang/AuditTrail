@@ -924,11 +924,16 @@ jobs:
 
           $threshold = if ($env:CODECOV_MINIMUM) { [int]$env:CODECOV_MINIMUM } else { 95 }
           $failedProjects = @()
+          $matched = 0
 
           foreach ($line in (Get-Content "CoverageReport/Summary.txt")) {
-            if ($line -match '^\s*(\S+)\s+(\d+(?:\.\d+)?)%\s*$' -and $line -notmatch '^\s*Summary') {
+            # Anchor on `^(\S+)`, as Stage 1 and build-pr.ps1 do. ReportGenerator
+            # indents per-class rows two spaces beneath their assembly row; a
+            # leading `\s*` would gate each class as if it were a project.
+            if ($line -match '^(\S+)\s+(\d+(?:\.\d+)?)%\s*$' -and $line -notmatch '^Summary') {
               $module  = $Matches[1]
               $percent = [int][math]::Floor([double]$Matches[2])
+              $matched++
 
               Write-Host "Checking module: '$module' - Coverage: ${percent}%"
 
@@ -939,6 +944,13 @@ jobs:
                 Write-Host "  ✅ PASS: Meets ${threshold}% threshold" -ForegroundColor Green
               }
             }
+          }
+
+          # Fail loudly when 0 modules matched, as Stage 1 does: the regex or the
+          # Summary.txt format is out of sync and the gate measured nothing.
+          if ($matched -eq 0) {
+            Write-Host "❌ Coverage parser matched 0 modules in Summary.txt - regex or report format is out of sync. Refusing to silently pass the gate." -ForegroundColor Red
+            exit 1
           }
 
           if ($failedProjects.Count -gt 0) {
