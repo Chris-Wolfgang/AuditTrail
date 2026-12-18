@@ -4,10 +4,10 @@
 
 **Wolfgang.AuditTrail** is a real, released .NET library that adds atomic audit-row capture to EF Core `SaveChanges`/`SaveChangesAsync`. It intercepts the change tracker, writes a header row plus per-changed-column detail rows into the **same transaction** as the user's save, and ships as a family of NuGet packages plus a companion CLI tool.
 
-**Repository Type**: Library (released, versioned — currently `v0.4.1` on NuGet.org; the Npgsql add-on is at `v0.1.0`)
-**Target Platforms**: `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` depending on project (see per-project TFMs below); test projects additionally span `net462`–`net481`
+**Repository Type**: Library (released, versioned — the current version is each src csproj's `<Version>`: `v0.5.0` on NuGet.org at the time of writing; the Npgsql add-on is at `v0.2.0`)
+**Target Platforms**: `netstandard2.0`, `net6.0`, `net8.0`, `net10.0`, `net11.0` depending on project (see per-project TFMs below); test projects additionally span `net462`–`net481`
 **Primary Language**: C#
-**Size**: 5 src projects (4 NuGet packages + the CLI), 12 test projects, 1 benchmarks project, 3 example projects, 1 sample, ~35 documentation files
+**Size**: 5 src projects (4 NuGet packages + the CLI), 11 test projects, 1 benchmarks project, 3 example projects, 1 sample, ~35 documentation files
 
 ## Project Layout and Architecture
 
@@ -73,7 +73,7 @@ pwsh ./scripts/format.ps1           # apply fixes
 
 ## Continuous Integration Pipeline
 
-`pr.yaml` is the main gate — a 3-stage matrix (Linux → Windows → macOS) covering every TFM the src projects ship, plus a coverage gate (`CODECOV_MINIMUM` 95% on `src` assemblies, `CODECOV_TEST_MINIMUM` 100% on test assemblies), gitleaks/DevSkim security scanning, and CodeQL. `pr-benchmarks.yaml` adds a per-PR performance regression gate (delta vs. the PR's merge-base) for changes touching `src/`/`benchmarks/`. `release.yaml` triggers on a published GitHub Release and runs validate → pack → publish (NuGet.org via Trusted Publishing/OIDC, no long-lived API key) → docs deploy → artifact attestation. See `docs/RELEASE-WORKFLOW-SETUP.md` for the full release-process breakdown and `docs/WORKFLOW_SECURITY.md` for the security posture of the workflow files themselves.
+`pr.yaml` is the main gate — a staged matrix (Linux → Windows → macOS, plus Linux and Windows ARM64) covering every TFM the src projects ship, plus a coverage gate (`CODECOV_MINIMUM` 95% on `src` assemblies, `CODECOV_TEST_MINIMUM` 100% on test assemblies) and gitleaks/DevSkim security scanning. CodeQL runs from `codeql.yaml`. `pr-benchmarks.yaml` adds a per-PR performance regression gate (delta vs. the PR's merge-base) for changes touching `src/`/`benchmarks/`. `release.yaml` triggers on a published GitHub Release and runs validate → pack → publish (NuGet.org via Trusted Publishing/OIDC, no long-lived API key) → docs deploy → artifact attestation. See `docs/RELEASE-WORKFLOW-SETUP.md` for the full release-process breakdown and `docs/WORKFLOW_SECURITY.md` for the security posture of the workflow files themselves.
 
 ## Agent Guidelines
 
