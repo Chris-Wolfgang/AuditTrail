@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797395927824,
+  "lastUpdate": 1797608112490,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -8268,6 +8268,78 @@ window.BENCHMARK_DATA = {
             "value": 77043031.5,
             "unit": "ns",
             "range": "± 13609540.361603584"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1b105c5a941f8c10b55a15654358c5fc6913a32a",
+          "message": "fix(efcore): roll back an owned transaction a previous save leaked (#653)\n\n* fix(efcore): roll back an owned transaction a previous save leaked\n\nAuditSaveChangesInterceptor opens its owned transaction in SavingChanges. When\nthe save then ends through a path none of its hooks sees (an interceptor\nregistered after it throws from SavingChanges; or, on the net6.0 asset running\nEF Core 7, a cancelled save, since SaveChangesCanceledAsync is compiled only for\nnet8+), the transaction stayed current on the context and the next save joined\nit and committed it in FinishAudit. BeginAudit / BeginAuditCoreAsync now roll\nback and dispose a leftover owned transaction before starting, and the class\ndocs describe the interceptor-ordering rule.\n\nCloses #598\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: drop the redundant onBehalfOfUserId argument (InspectCode)\n\nPassing null repeats the parameter's default value; code scanning flagged it\non the PR.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T10:26:42-05:00",
+          "tree_id": "8f5195607b235458ee6dec1211e841f71d9a483d",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/1b105c5a941f8c10b55a15654358c5fc6913a32a"
+        },
+        "date": 1797608109342,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2255881.1666666665,
+            "unit": "ns",
+            "range": "± 51414.90726757497"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 13813292.666666666,
+            "unit": "ns",
+            "range": "± 1938689.7593762476"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5066899,
+            "unit": "ns",
+            "range": "± 149525.2685367928"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 30664206.166666668,
+            "unit": "ns",
+            "range": "± 4787859.576289214"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7763288.333333333,
+            "unit": "ns",
+            "range": "± 6091690.737509114"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 26646649.5,
+            "unit": "ns",
+            "range": "± 429415.91039107996"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17776535,
+            "unit": "ns",
+            "range": "± 1405348.4028211653"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 67060930,
+            "unit": "ns",
+            "range": "± 8112823.437969977"
           }
         ]
       }
