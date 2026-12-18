@@ -109,6 +109,7 @@ jobs:
       # ordering bias flips), and fails only if the re-run alerts too. The first
       # attempt's reports are kept as *-attempt1.json in the artifact.
       - name: Compare against baseline (re-measure once on alert)
+        id: compare
         env:
           ITERATIONS: ${{ github.event.inputs.iterations || '200' }}
           LATENCY_THRESHOLD_PCT: ${{ github.event.inputs['latency-threshold-pct'] || '20' }}
@@ -189,21 +190,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMPARE_OUTCOME: ${{ steps.compare.outcome }}
         run: |
-          gh label create shadow-regression --color B60205 \
-            --description "A scheduled shadow-workload run found a performance/allocation regression" 2>/dev/null || true
-
-          open_count="$(gh issue list --label shadow-regression --state open --json number --jq 'length')"
-          if [ "${open_count:-0}" -gt 0 ]; then
-            echo "An open shadow-regression issue already exists — not filing another."
-            exit 0
-          fi
-
-          gh issue create \
-            --title "Shadow workload found a performance/allocation regression" \
-            --label shadow-regression \
-            --body "The scheduled shadow-workload run found the current commit regressing beyond threshold vs. the last-published release baseline.
+          # `if: failure()` fires for any failed step. Only a failed comparison is a
+          # regression; an earlier failure (restore, build, a workload run) gets its
+          # own title so the issue does not claim a regression nobody measured.
+          # Same filing pattern as benchmarks.yaml: label-create stderr stays
+          # visible, dedup by TITLE, and retry without the label if filing with it
+          # fails, so a labeling problem never swallows the notification.
+          if [ "$COMPARE_OUTCOME" = "failure" ]; then
+            title="Shadow workload found a performance/allocation regression"
+            body="The scheduled shadow-workload run found the current commit regressing beyond threshold vs. the last-published release baseline (or the comparison step itself failed; the run log says which).
 
           Download the \`shadow-results\` artifact from the run for the full current/baseline reports and the specific regressions found.
 
           Run: ${RUN_URL}"
+          else
+            title="Shadow workload run failed before the comparison"
+            body="The scheduled shadow-workload run failed before it compared against the baseline (restore, build or a workload run failed), so no regression was measured. Check the run log for the failing step.
+
+          Run: ${RUN_URL}"
+          fi
+
+          gh label create shadow-regression --color B60205 \
+            --description "A scheduled shadow-workload run found a performance/allocation regression, or the run failed" || true
+
+          open_count="$(gh issue list --state open --search "in:title \"${title}\"" --json number --jq 'length' 2>/dev/null || echo 0)"
+          if [ "${open_count:-0}" -gt 0 ]; then
+            echo "An open issue titled '${title}' already exists — not filing another."
+            exit 0
+          fi
+
+          if ! gh issue create --title "$title" --label shadow-regression --body "$body"; then
+            echo "::warning::Filing with the shadow-regression label failed -- retrying without a label so the notification isn't lost."
+            gh issue create --title "$title" --body "$body"
+          fi
