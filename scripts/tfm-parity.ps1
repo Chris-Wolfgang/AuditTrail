@@ -7,8 +7,9 @@
     Guard 3 of the test-matrix regression guards. Walks the ProjectReference
     graph from every test project the way the build does: for each test TFM,
     the referenced src project contributes the single asset NuGet/MSBuild would
-    select for that consumer (exact TFM match, else the nearest netstandard the
-    consumer can load), and that selected TFM is what carries on to the src
+    select for that consumer (exact TFM match, else the nearest lower TFM of the
+    same family, else the nearest netstandard the consumer can load), and that
+    selected TFM is what carries on to the src
     project's own references. A src TFM that is never the selected asset for
     any test TFM is reported - it is built and shipped but never loaded by a
     test.
@@ -63,11 +64,38 @@ function Get-ReferencedProjects([string]$Project, [string]$Tfm) {
     return @($items | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $dir $_.Identity)) })
 }
 
+# Family and version of a TFM for nearest-match selection: .NETCoreApp
+# (netcoreappX.Y and net5.0+) or .NETFramework (net4xy). Anything else
+# (netstandard, platform-suffixed TFMs) returns $null.
+function Get-TfmFamilyVersion([string]$Tfm) {
+    if ($Tfm -match '^net(\d+)\.(\d+)$' -or $Tfm -match '^netcoreapp(\d+)\.(\d+)$') {
+        return @('core', [version]"$($Matches[1]).$($Matches[2])")
+    }
+    if ($Tfm -match '^net(\d)(\d)(\d?)$') {
+        $patch = if ($Matches[3]) { $Matches[3] } else { '0' }
+        return @('fx', [version]"$($Matches[1]).$($Matches[2]).$patch")
+    }
+    return $null
+}
+
 # Which asset of a multi-targeted project a consumer built for $ConsumerTfm
-# loads: the exact TFM if the project has it, otherwise the newest netstandard
-# the consumer can reference. Returns $null when nothing is compatible.
+# loads, in NuGet's order: the exact TFM if the project has it, otherwise the
+# nearest lower TFM of the same family (a net9.0 consumer of net8.0;net10.0
+# loads net8.0), otherwise the newest netstandard the consumer can reference.
+# Returns $null when nothing is compatible.
 function Select-Asset([string]$ConsumerTfm, [string[]]$CandidateTfms) {
     if ($CandidateTfms -contains $ConsumerTfm) { return $ConsumerTfm }
+    $consumer = Get-TfmFamilyVersion $ConsumerTfm
+    if ($consumer) {
+        $nearest = $null
+        $nearestVersion = $null
+        foreach ($candidate in $CandidateTfms) {
+            $c = Get-TfmFamilyVersion $candidate
+            if (-not $c -or $c[0] -ne $consumer[0] -or $c[1] -gt $consumer[1]) { continue }
+            if (-not $nearestVersion -or $c[1] -gt $nearestVersion) { $nearest = $candidate; $nearestVersion = $c[1] }
+        }
+        if ($nearest) { return $nearest }
+    }
     $canLoad21 = $ConsumerTfm -match '^(netcoreapp3\.\d|net[5-9]\.0|net[1-9]\d\.0|netstandard2\.1)'
     $canLoad20 = $canLoad21 -or $ConsumerTfm -match '^(net4(6[1-9]|[7-9]\d*)|netcoreapp2\.\d|netstandard2\.0)'
     if ($canLoad21 -and $CandidateTfms -contains 'netstandard2.1') { return 'netstandard2.1' }
