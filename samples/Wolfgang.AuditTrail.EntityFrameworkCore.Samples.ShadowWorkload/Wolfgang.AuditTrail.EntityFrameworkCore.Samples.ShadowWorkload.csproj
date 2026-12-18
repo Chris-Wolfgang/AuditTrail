@@ -27,7 +27,7 @@
       invisible against the larger delta.
     -->
     <UseBaselinePackage Condition="'$(UseBaselinePackage)' == ''">false</UseBaselinePackage>
-    <BaselineVersion Condition="'$(BaselineVersion)' == ''">0.4.1</BaselineVersion>
+    <BaselineVersion Condition="'$(BaselineVersion)' == ''">0.5.0</BaselineVersion>
 
     <!--
       Example/demo-style code: relax the strict-library analyzers that don't
