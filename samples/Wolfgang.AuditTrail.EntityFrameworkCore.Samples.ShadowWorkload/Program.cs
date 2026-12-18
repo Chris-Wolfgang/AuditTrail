@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -45,69 +46,99 @@ return 0;
 
 
 
-static async Task<ScenarioResult> MeasureAsync(string name, int iterationCount, Func<Task> operation)
+// The database is created once per scenario, outside the timed region, so each
+// measured iteration is the scenario's own saves (and the context they need),
+// not EnsureCreated plus a file delete. Rows accumulate across iterations.
+// Timing uses Stopwatch, not DateTime.UtcNow (coarse and not monotonic).
+// Allocations use GC.GetTotalAllocatedBytes: the awaits below may resume on
+// another thread, which makes a per-thread counter delta meaningless.
+static async Task<ScenarioResult> MeasureAsync(string name, int iterationCount, Func<string, Task> operation)
 {
-    for (var i = 0; i < WarmupIterations; i++)
+    var dbPath = await NewDatabaseAsync().ConfigureAwait(false);
+    try
     {
-        await operation().ConfigureAwait(false);
+        for (var i = 0; i < WarmupIterations; i++)
+        {
+            await operation(dbPath).ConfigureAwait(false);
+        }
+
+        var elapsedMs = new double[iterationCount];
+        var allocatedBytes = new long[iterationCount];
+
+        for (var i = 0; i < iterationCount; i++)
+        {
+            var allocatedBefore = GC.GetTotalAllocatedBytes(precise: false);
+            var startedAt = Stopwatch.GetTimestamp();
+
+            await operation(dbPath).ConfigureAwait(false);
+
+            elapsedMs[i] = Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
+            allocatedBytes[i] = GC.GetTotalAllocatedBytes(precise: false) - allocatedBefore;
+        }
+
+        Console.WriteLine($"{name}: {iterationCount} iterations done.");
+        return new ScenarioResult(iterationCount, elapsedMs.Average(), allocatedBytes.Average());
     }
-
-    var elapsedMs = new double[iterationCount];
-    var allocatedBytes = new long[iterationCount];
-
-    for (var i = 0; i < iterationCount; i++)
+    finally
     {
-        var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
-        var startedAt = DateTime.UtcNow;
-
-        await operation().ConfigureAwait(false);
-
-        elapsedMs[i] = (DateTime.UtcNow - startedAt).TotalMilliseconds;
-        allocatedBytes[i] = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+        DeleteDatabase(dbPath);
     }
-
-    Console.WriteLine($"{name}: {iterationCount} iterations done.");
-    return new ScenarioResult(iterationCount, elapsedMs.Average(), allocatedBytes.Average());
 }
 
 
 
-// GC.GetAllocatedBytesForCurrentThread() is per-thread; once work fans out
-// across Task.WhenAll (with no ConfigureAwait(false) guarantee of staying on
-// one thread), attributing allocations to "the operation" stops being
-// meaningful. Concurrent scenarios report wall-clock latency only.
+// Each concurrent caller gets its own database, created once before timing
+// (callers sharing one SQLite file would measure lock contention, not the
+// library). Concurrent scenarios report wall-clock latency only: a process-wide
+// allocation counter cannot attribute bytes to one caller.
 static async Task<ScenarioResult> MeasureConcurrentAsync
 (
     string name,
     int iterationCount,
     int concurrentCallers,
-    Func<Task> operation
+    Func<string, Task> operation
 )
 {
-    for (var i = 0; i < WarmupIterations; i++)
+    var dbPaths = new string[concurrentCallers];
+    for (var c = 0; c < concurrentCallers; c++)
     {
-        await operation().ConfigureAwait(false);
+        dbPaths[c] = await NewDatabaseAsync().ConfigureAwait(false);
     }
 
-    var elapsedMs = new double[iterationCount];
-
-    for (var i = 0; i < iterationCount; i++)
+    try
     {
-        var startedAt = DateTime.UtcNow;
-
-        var tasks = new Task[concurrentCallers];
-        for (var c = 0; c < concurrentCallers; c++)
+        for (var i = 0; i < WarmupIterations; i++)
         {
-            tasks[c] = operation();
+            await operation(dbPaths[0]).ConfigureAwait(false);
         }
 
-        await Task.WhenAll(tasks).ConfigureAwait(false);
+        var elapsedMs = new double[iterationCount];
 
-        elapsedMs[i] = (DateTime.UtcNow - startedAt).TotalMilliseconds;
+        for (var i = 0; i < iterationCount; i++)
+        {
+            var startedAt = Stopwatch.GetTimestamp();
+
+            var tasks = new Task[concurrentCallers];
+            for (var c = 0; c < concurrentCallers; c++)
+            {
+                tasks[c] = operation(dbPaths[c]);
+            }
+
+            await Task.WhenAll(tasks).ConfigureAwait(false);
+
+            elapsedMs[i] = Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
+        }
+
+        Console.WriteLine($"{name}: {iterationCount} iterations of {concurrentCallers} concurrent callers done.");
+        return new ScenarioResult(iterationCount, elapsedMs.Average(), AllocatedBytesMean: null);
     }
-
-    Console.WriteLine($"{name}: {iterationCount} iterations of {concurrentCallers} concurrent callers done.");
-    return new ScenarioResult(iterationCount, elapsedMs.Average(), AllocatedBytesMean: null);
+    finally
+    {
+        foreach (var dbPath in dbPaths)
+        {
+            DeleteDatabase(dbPath);
+        }
+    }
 }
 
 
@@ -153,95 +184,65 @@ static void DeleteDatabase(string dbPath)
 
 
 
-static async Task SingleInsertAsync()
+static async Task SingleInsertAsync(string dbPath)
 {
-    var dbPath = await NewDatabaseAsync().ConfigureAwait(false);
-    try
+    await using var ctx = OpenContext(dbPath);
+    ctx.Products.Add(new Product { Name = "Widget", Price = 9.99m });
+    await ctx.SaveChangesAsync().ConfigureAwait(false);
+}
+
+
+
+static async Task BatchInsert50Async(string dbPath)
+{
+    await using var ctx = OpenContext(dbPath);
+    for (var i = 0; i < 50; i++)
     {
-        await using var ctx = OpenContext(dbPath);
-        ctx.Products.Add(new Product { Name = "Widget", Price = 9.99m });
+        ctx.Products.Add(new Product { Name = $"Widget {i.ToString(CultureInfo.InvariantCulture)}", Price = 9.99m + i });
+    }
+
+    await ctx.SaveChangesAsync().ConfigureAwait(false);
+}
+
+
+
+static async Task UpdateThenDeleteAsync(string dbPath)
+{
+    int productId;
+    await using (var ctx = OpenContext(dbPath))
+    {
+        var widget = new Product { Name = "Widget", Price = 9.99m };
+        ctx.Products.Add(widget);
+        await ctx.SaveChangesAsync().ConfigureAwait(false);
+        productId = widget.ProductId;
+    }
+
+    await using (var ctx = OpenContext(dbPath))
+    {
+        var widget = await ctx.Products.SingleAsync(p => p.ProductId == productId).ConfigureAwait(false);
+        widget.Price = 12.49m;
+        await ctx.SaveChangesAsync().ConfigureAwait(false);
+
+        ctx.Products.Remove(widget);
         await ctx.SaveChangesAsync().ConfigureAwait(false);
     }
-    finally
-    {
-        DeleteDatabase(dbPath);
-    }
 }
 
 
 
-static async Task BatchInsert50Async()
+static Task SyncSaveAsync(string dbPath)
 {
-    var dbPath = await NewDatabaseAsync().ConfigureAwait(false);
-    try
-    {
-        await using var ctx = OpenContext(dbPath);
-        for (var i = 0; i < 50; i++)
-        {
-            ctx.Products.Add(new Product { Name = $"Widget {i.ToString(CultureInfo.InvariantCulture)}", Price = 9.99m + i });
-        }
+    // Only the save itself exercises the synchronous SaveChanges() API path,
+    // which is the point of this scenario. It returns a Task so it fits the
+    // same measuring loop as the other scenarios.
+    using var ctx = OpenContext(dbPath);
+    ctx.Products.Add(new Product { Name = "Widget", Price = 9.99m });
 
-        await ctx.SaveChangesAsync().ConfigureAwait(false);
-    }
-    finally
-    {
-        DeleteDatabase(dbPath);
-    }
-}
-
-
-
-static async Task UpdateThenDeleteAsync()
-{
-    var dbPath = await NewDatabaseAsync().ConfigureAwait(false);
-    try
-    {
-        int productId;
-        await using (var ctx = OpenContext(dbPath))
-        {
-            var widget = new Product { Name = "Widget", Price = 9.99m };
-            ctx.Products.Add(widget);
-            await ctx.SaveChangesAsync().ConfigureAwait(false);
-            productId = widget.ProductId;
-        }
-
-        await using (var ctx = OpenContext(dbPath))
-        {
-            var widget = await ctx.Products.SingleAsync(p => p.ProductId == productId).ConfigureAwait(false);
-            widget.Price = 12.49m;
-            await ctx.SaveChangesAsync().ConfigureAwait(false);
-
-            ctx.Products.Remove(widget);
-            await ctx.SaveChangesAsync().ConfigureAwait(false);
-        }
-    }
-    finally
-    {
-        DeleteDatabase(dbPath);
-    }
-}
-
-
-
-static async Task SyncSaveAsync()
-{
-    // Setup/teardown stay async (matching every other scenario's measured
-    // unit of work); only the save itself exercises the synchronous
-    // SaveChanges() API path, which is the point of this scenario.
-    var dbPath = await NewDatabaseAsync().ConfigureAwait(false);
-    try
-    {
-        using var ctx = OpenContext(dbPath);
-        ctx.Products.Add(new Product { Name = "Widget", Price = 9.99m });
-
-        // CA1849/S6966: this scenario's entire point is measuring the synchronous
-        // SaveChanges() API path, not a bug to fix.
+    // CA1849/S6966: this scenario's entire point is measuring the synchronous
+    // SaveChanges() API path, not a bug to fix.
 #pragma warning disable CA1849, S6966
-        ctx.SaveChanges();
+    ctx.SaveChanges();
 #pragma warning restore CA1849, S6966
-    }
-    finally
-    {
-        DeleteDatabase(dbPath);
-    }
+
+    return Task.CompletedTask;
 }
