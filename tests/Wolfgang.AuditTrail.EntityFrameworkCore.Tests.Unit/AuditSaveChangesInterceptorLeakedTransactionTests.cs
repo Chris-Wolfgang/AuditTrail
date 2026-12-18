@@ -37,7 +37,7 @@ public sealed class AuditSaveChangesInterceptorLeakedTransactionTests : IDisposa
 
     public AuditSaveChangesInterceptorLeakedTransactionTests()
     {
-        _audit = new AuditSaveChangesInterceptor(new StaticAuditUserProvider("test-user", null), _options);
+        _audit = new AuditSaveChangesInterceptor(new StaticAuditUserProvider("test-user"), _options);
         _connection.Open();
 
         using var seed = CreateContext();
