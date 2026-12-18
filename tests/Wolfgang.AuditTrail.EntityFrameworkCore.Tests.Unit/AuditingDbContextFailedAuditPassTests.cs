@@ -95,7 +95,7 @@ public sealed class AuditingDbContextFailedAuditPassTests : IDisposable
             .UseSqlite(_connection)
             .AddInterceptors(_interceptor);
 
-        return new TestDbContext(builder.Options, new StaticAuditUserProvider("test-user", null), _options);
+        return new TestDbContext(builder.Options, new StaticAuditUserProvider("test-user"), _options);
     }
 
 
