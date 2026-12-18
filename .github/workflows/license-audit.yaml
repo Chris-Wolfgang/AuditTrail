@@ -7,12 +7,10 @@ name: License audit
 # run if a runtime dependency carries a license outside the allowlist.
 
 on:
+  # No `paths:` filter, and DO NOT ADD ONE: "License audit" is a required check
+  # on the main ruleset, and a path-skipped workflow reports nothing, which
+  # would leave every PR that doesn't touch a csproj waiting on it forever.
   pull_request:
-    paths:
-      - '**/*.csproj'
-      - 'Directory.Build.props'
-      - '.github/license/**'
-      - '.github/workflows/license-audit.yaml'
   push:
     branches: [ main ]
   schedule:
@@ -23,11 +21,15 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Only a superseded pull_request run is cancelled. A push to main is never cancelled:
+  # with cancel-in-progress on every event, two merges a few minutes apart left the
+  # earlier merge commit with a cancelled run and no result for it on main.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   license-audit:
-    name: Audit dependency licenses
+    # The fleet's required-check name (repo-template, D20-Dice).
+    name: License audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
