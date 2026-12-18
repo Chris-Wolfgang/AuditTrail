@@ -18,8 +18,8 @@ SourceLink, framework shims) is excluded — it is never distributed.
 
  | Reference                                             | Version | License Type | License                        | 
  | ----------------------------------------------------- | ------- | ------------ | ------------------------------ | 
- | Microsoft.Bcl.AsyncInterfaces                         | 10.0.12 | MIT          | https://licenses.nuget.org/MIT | 
- | Microsoft.Bcl.TimeProvider                            | 10.0.12 | MIT          | https://licenses.nuget.org/MIT | 
+ | Microsoft.Bcl.AsyncInterfaces                         | 8.0.0   | MIT          | https://licenses.nuget.org/MIT | 
+ | Microsoft.Bcl.TimeProvider                            | 8.0.1   | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.EntityFrameworkCore                         | 10.0.0  | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.EntityFrameworkCore                         | 6.0.36  | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.EntityFrameworkCore                         | 8.0.11  | MIT          | https://licenses.nuget.org/MIT | 
@@ -44,7 +44,8 @@ SourceLink, framework shims) is excluded — it is never distributed.
  | Microsoft.Extensions.DependencyInjection              | 10.0.0  | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.Extensions.DependencyInjection              | 6.0.2   | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.Extensions.DependencyInjection              | 8.0.1   | MIT          | https://licenses.nuget.org/MIT | 
- | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.12 | MIT          | https://licenses.nuget.org/MIT | 
+ | Microsoft.Extensions.DependencyInjection.Abstractions | 11.0.0  | MIT          | https://licenses.nuget.org/MIT | 
+ | Microsoft.Extensions.DependencyInjection.Abstractions | 8.0.2   | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.Extensions.Logging                          | 10.0.0  | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.Extensions.Logging                          | 6.0.1   | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.Extensions.Logging                          | 8.0.1   | MIT          | https://licenses.nuget.org/MIT | 
@@ -99,7 +100,8 @@ SourceLink, framework shims) is excluded — it is never distributed.
  | Microsoft.Extensions.Configuration.Abstractions       | 9.0.1   | MIT          | https://licenses.nuget.org/MIT        | 
  | Microsoft.Extensions.DependencyInjection              | 10.0.0  | MIT          | https://licenses.nuget.org/MIT        | 
  | Microsoft.Extensions.DependencyInjection              | 9.0.1   | MIT          | https://licenses.nuget.org/MIT        | 
- | Microsoft.Extensions.DependencyInjection.Abstractions | 10.0.12 | MIT          | https://licenses.nuget.org/MIT        | 
+ | Microsoft.Extensions.DependencyInjection.Abstractions | 11.0.0  | MIT          | https://licenses.nuget.org/MIT        | 
+ | Microsoft.Extensions.DependencyInjection.Abstractions | 9.0.1   | MIT          | https://licenses.nuget.org/MIT        | 
  | Microsoft.Extensions.Logging                          | 10.0.0  | MIT          | https://licenses.nuget.org/MIT        | 
  | Microsoft.Extensions.Logging                          | 9.0.1   | MIT          | https://licenses.nuget.org/MIT        | 
  | Microsoft.Extensions.Logging.Abstractions             | 10.0.10 | MIT          | https://licenses.nuget.org/MIT        | 

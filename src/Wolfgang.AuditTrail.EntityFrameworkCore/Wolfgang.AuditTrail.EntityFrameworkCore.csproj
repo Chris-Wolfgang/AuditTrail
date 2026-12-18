@@ -69,7 +69,12 @@
       6.0.x versions transitively pull a vulnerable Microsoft.Extensions.Caching.Memory.
     -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="6.0.36" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <!--
+      net6.0 / net8.0 stay on the 8.0.x line of Microsoft.Extensions.* / Microsoft.Bcl.*:
+      the 9.0+ packages drop those frameworks and their buildTransitive targets warn
+      "doesn't support net6.0/net8.0" in every consumer's build (#588).
+    -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
     <!--
       System.TimeProvider ships in the BCL starting net8.0; net6.0 needs this
       forward-compat package for the same type (not a polyfill class, the
@@ -77,12 +82,12 @@
       AuditSaveChangesInterceptor time-injection seam is source-identical
       across every TFM.
     -->
-    <PackageReference Include="Microsoft.Bcl.TimeProvider" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Bcl.TimeProvider" Version="8.0.1" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.11" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' Or '$(TargetFramework)' == 'net11.0'">
