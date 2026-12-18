@@ -65,6 +65,6 @@ First run takes ~60–90 sec because it pulls the SQL Server image and restores 
 
 ## What this does NOT demonstrate (intentionally)
 
-- The auto-transaction interceptor model (the `AdventureWorksContext` derives from `AuditingDbContext` for simplicity). For an interceptor example see [the WebApi example](../Wolfgang.AuditTrail.EntityFrameworkCore.Example.WebApi).
+- The auto-transaction interceptor model (the `AdventureWorksContext` derives from `AuditingDbContext` for simplicity). None of the examples uses the interceptor; the root README shows how to register it with `UseAuditing(sp)`.
 - `[NotAudited]` opt-out — the [Console example](../Wolfgang.AuditTrail.EntityFrameworkCore.Example.Console) shows it on `Product.InternalNotes`.
 - The `on-behalf-of` pattern — the [WebApi example](../Wolfgang.AuditTrail.EntityFrameworkCore.Example.WebApi) covers that.
