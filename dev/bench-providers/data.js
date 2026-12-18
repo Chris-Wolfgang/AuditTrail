@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797631203529,
+  "lastUpdate": 1797631207595,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -12518,6 +12518,42 @@ window.BENCHMARK_DATA = {
             "value": 58584492.333333336,
             "unit": "ns",
             "range": "± 2750532.7337272926"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "82efb9c074e77591ac702130eedf14b55619874e",
+          "message": "build: drop the leftover ImplicitUsings in Abstractions and TestKit.Xunit (#681)\n\n#395 removed implicit usings from the multi-target projects, but these\ntwo still enabled them on every TFM except netstandard2.0. The code\nalready carries explicit usings for the netstandard2.0 slot, so remove\nthe property.\n\nVerified: Release build of Abstractions, TestKit.Xunit and\nEntityFrameworkCore on every TFM, 0 warnings.\n\nRefs #608 (the decimal key scale and enum ValueType format change\nstored data; AuditUser validation needs a choice of where and which\nexception; left for the owner).\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T16:49:42-05:00",
+          "tree_id": "07ba68ebb5e67fdf22b923529a2b881eff92c3dd",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/82efb9c074e77591ac702130eedf14b55619874e"
+        },
+        "date": 1797631206386,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 27367216.666666668,
+            "unit": "ns",
+            "range": "± 15119225.0283217"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 88362394.83333333,
+            "unit": "ns",
+            "range": "± 51470700.97838581"
           }
         ]
       }
