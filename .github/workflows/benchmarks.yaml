@@ -90,9 +90,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Do not persist the GITHUB_TOKEN into the checkout's git config.
-          # The PR job runs arbitrary contributor code via `dotnet run`; a
-          # persisted token would be readable from that code. The push job
-          # below uses peaceiris/actions-gh-pages, which receives the token
+          # This job runs the benchmark code via `dotnet run` (main only; PR
+          # benchmarks live in pr-benchmarks.yaml), and a persisted token would
+          # be readable from that code. The gh-pages publish receives the token
           # explicitly — it doesn't need the persisted credential either.
           persist-credentials: false
 

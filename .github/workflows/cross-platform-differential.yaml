@@ -66,11 +66,11 @@ jobs:
         shell: pwsh
         run: |
           # --framework net10.0 pins to a single TFM -- Tests.Unit multi-targets
-          # net6.0/net8.0/net10.0, `dotnet test` runs every built TFM by
-          # default, and this runner only has .NET 10 installed
-          # (setup-dotnet above doesn't provision 6.0). This differential is
-          # about OS/arch behavior, not TFM availability -- pr.yaml's
-          # per-TFM matrix already covers that separately.
+          # net6.0/net8.0/net10.0/net11.0, `dotnet test` runs every built TFM by
+          # default, and setup-dotnet above provisions only 10.0.x and 11.0.x
+          # (11.0.x for the SDK global.json pins; no 6.0/8.0 runtimes). This
+          # differential is about OS/arch behavior, not TFM availability --
+          # pr.yaml's per-TFM matrix already covers that separately.
           dotnet test tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit.csproj `
             -c Release `
             --framework net10.0 `
