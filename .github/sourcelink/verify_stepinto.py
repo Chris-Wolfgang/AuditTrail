@@ -3,10 +3,15 @@
 
 Sets a breakpoint in the consumer, runs to it, issues a step-into, and inspects
 the resulting stack frame. Succeeds (exit 0) only if the step landed in the
-expected library source file with the library's symbols loaded — i.e. a debugger
-resolves real library source, not a decompiled placeholder. If SourceLink or the
-symbol package were broken, the step would land with no source mapping and this
-fails.
+expected library source file AND the frame's document path is under the
+deterministic source root `/_/` — the root that the PDB's SourceLink map
+translates to GitHub raw URLs. A build without deterministic source paths
+(ContinuousIntegrationBuild not applied) reports the runner's local path and
+fails here.
+
+What this does NOT prove: that the SourceLink map itself is present or resolves.
+The document name comes from the PDB's sequence points either way; the URL
+resolution is checked by sourcelink.yaml (`dotnet sourcelink test`).
 
 Usage:
     verify_stepinto.py <netcoredbg> <consumer.dll> <Program.cs:LINE> <expected-src.cs>
@@ -104,9 +109,16 @@ for _ in range(4):
 if not resolved:
     fail("did-not-step-into-" + expected_src)
 
+source_file, fullname, stop = resolved
+
+# A file-name match alone also passes for a plain local PDB. The SourceLink map
+# only covers documents under the deterministic root, so require it.
+if not fullname.startswith("/_/"):
+    print("RESOLVED_FULLNAME=" + fullname, flush=True)
+    fail("source-path-not-deterministic")
+
 send("-gdb-exit")
 
-source_file, fullname, stop = resolved
 line_match = re.search(r'line="(\d+)"', stop)
 print("RESOLVED_FILE=" + source_file, flush=True)
 print("RESOLVED_FULLNAME=" + fullname, flush=True)

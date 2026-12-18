@@ -20,9 +20,12 @@ SourceLink map in the PDB → source-file resolution → GitHub raw-URL fetch.
 2. Run [`verify_stepinto.py`](verify_stepinto.py) — it drives
    [netcoredbg](https://github.com/Samsung/netcoredbg) over its MI interface to
    break in the consumer, step into `PipeDelimitedEntityKeySerializer.Serialize`,
-   and assert the resulting frame is the library's SourceLink-mapped source file
-   with symbols loaded. If SourceLink or the sequence points were broken the step
-   would land with no source and the script exits non-zero.
+   and assert the resulting frame is the library's source file under the
+   deterministic `/_/` root that the SourceLink map covers. If the sequence points
+   were broken the step would land with no source; if the paths were not
+   deterministic the frame would show the runner's local path; either way the
+   script exits non-zero. Whether the SourceLink map itself resolves to GitHub is
+   checked by `sourcelink.yaml`, not here.
 
 ## Why a ProjectReference, not the packed NuGet
 
