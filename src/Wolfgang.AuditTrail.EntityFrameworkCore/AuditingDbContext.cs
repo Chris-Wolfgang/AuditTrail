@@ -272,11 +272,22 @@ public abstract class AuditingDbContext : DbContext
     {
         var result = base.SaveChanges(acceptAllChangesOnSuccess);
 
-        AuditCapture.AddAuditEntities(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider);
+        try
+        {
+            AuditCapture.AddAuditEntities(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider);
 
-        _isAuditingSave = true;
-        try     { base.SaveChanges(acceptAllChangesOnSuccess); }
-        finally { _isAuditingSave = false; }
+            _isAuditingSave = true;
+            base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch
+        {
+            DetachUnsavedAuditEntities();
+            throw;
+        }
+        finally
+        {
+            _isAuditingSave = false;
+        }
 
         return result;
     }
@@ -295,16 +306,21 @@ public abstract class AuditingDbContext : DbContext
             .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
             .ConfigureAwait(false);
 
-        await AuditCapture
-            .AddAuditEntitiesAsync(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider, cancellationToken)
-            .ConfigureAwait(false);
-
-        _isAuditingSave = true;
         try
         {
+            await AuditCapture
+                .AddAuditEntitiesAsync(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider, cancellationToken)
+                .ConfigureAwait(false);
+
+            _isAuditingSave = true;
             await base
                 .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
                 .ConfigureAwait(false);
+        }
+        catch
+        {
+            DetachUnsavedAuditEntities();
+            throw;
         }
         finally
         {
@@ -312,6 +328,28 @@ public abstract class AuditingDbContext : DbContext
         }
 
         return result;
+    }
+
+
+
+    /// <summary>
+    /// Stops the audit rows of a failed audit pass from outliving it. The user pass has
+    /// already saved and accepted its entries, so every <see cref="AuditHeader"/> /
+    /// <see cref="AuditDetail"/> still <see cref="EntityState.Added"/> here was added by
+    /// this audit pass. Left tracked, a later <c>SaveChanges</c> on the same context would
+    /// insert them for a change whose transaction rolled back.
+    /// </summary>
+    private void DetachUnsavedAuditEntities()
+    {
+        var unsaved = ChangeTracker
+            .Entries()
+            .Where(static e => e.State == EntityState.Added && (e.Entity is AuditHeader or AuditDetail))
+            .ToList();
+
+        foreach (var entry in unsaved)
+        {
+            entry.State = EntityState.Detached;
+        }
     }
 
 
