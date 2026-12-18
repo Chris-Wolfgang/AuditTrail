@@ -22,11 +22,9 @@ on:
   pull_request:
     branches:
       - main
-      - initial-dev
   push:
     branches:
       - main
-      - initial-dev
   workflow_dispatch:
 
 # Default least-privilege; per-job permissions override below.
@@ -92,7 +90,11 @@ jobs:
   # Push-to-main runs: same generation, then publish to gh-pages/dev/coverage.
   # ---------------------------------------------------------------------------
   coverage-publish:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    # main only, for both events (same condition as benchmarks.yaml): a dispatch on a
+    # feature branch must not overwrite the published report and badges (#622).
+    if: |
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     name: Coverage report + publish to gh-pages
     runs-on: ubuntu-latest
     timeout-minutes: 15
