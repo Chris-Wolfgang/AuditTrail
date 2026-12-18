@@ -21,8 +21,9 @@ time-dependent inputs from the compiled output:
 - `<Deterministic>true</Deterministic>` — no timestamps / random GUIDs in the assembly.
 - `ContinuousIntegrationBuild=true` — set automatically in CI; normalizes embedded
   source paths. Pass it explicitly when rebuilding locally (see below).
-- `<EmbedUntrackedSources>true</EmbedUntrackedSources>` + `Microsoft.SourceLink.GitHub`
-  — source references resolve to the exact commit rather than local paths.
+- `<EmbedUntrackedSources>true</EmbedUntrackedSources>` + the .NET SDK's built-in
+  SourceLink (no `Microsoft.SourceLink.GitHub` package is referenced) — source
+  references resolve to the exact commit rather than local paths.
 
 `Directory.Build.targets` removes the last OS-dependent input: the SDK writes its
 generated sources (`<Project>.AssemblyInfo.cs`, `*.AssemblyAttributes.cs`,
@@ -52,13 +53,14 @@ to the SDK's bundled runtime when comparing.
 
 | Tool | Version |
 | --- | --- |
-| .NET SDK | 10.0.x (latest patch — the released packages are packed with the 10.0 SDK) |
+| .NET SDK | The major that the tag's `global.json` pins (11.0 for v0.5.0), latest patch |
 | OS | Any (Linux/macOS/Windows). `.dll` / `.pdb` match cross-OS; see [What is guaranteed](#what-is-guaranteed). |
 
-`global.json` pins the SDK to the 10.0 major (`"version": "10.0.100"`,
+`global.json` pins the SDK major (v0.5.0 and `main`: `"version": "11.0.100"`,
 `"rollForward": "latestFeature"`), so `dotnet` refuses to build the repo with any
-other major. The Roslyn compiler ships with the SDK, so a different SDK *major* can
-change the emitted IL. The pin landed after v0.4.1 (#517); for v0.4.1 and earlier
+other major. Read the version from `global.json` in your clone of the tag. The Roslyn
+compiler ships with the SDK, so a different SDK *major* can change the emitted IL.
+The pin landed after v0.4.1 (#517); for v0.4.1 and earlier
 tags there is no `global.json` in the clone, so install the latest **.NET 10** SDK
 yourself. Run `dotnet --version` in the clone before packing and record it.
 

@@ -38,12 +38,20 @@ Ensure the following settings are enabled:
   - **Single developer repos:** 0 approvals (default)
   - **Multi-developer repos:** 1+ approvals (recommended)
 - ✅ **Require status checks to pass before merging**
-  - Required checks should include the following status check contexts:
+  - Required checks should include the following status check contexts (the set the
+    `main` ruleset requires; `scripts/Setup-BranchRuleset.ps1` creates it):
+    - "Detect .NET Projects"
     - "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate"
     - "Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)"
     - "Stage 3: macOS Tests (.NET 6.0-10.0)"
+    - "Stage 4: Linux ARM64 Tests"
+    - "Stage 5: Windows ARM64 Tests"
     - "Security Scan (DevSkim)"
-    - "Security Scan (CodeQL)"
+    - "Security Scan (CodeQL) (csharp)"
+    - "Secrets Scan (gitleaks)"
+    - "Protected Files Guard"
+    - "AOT smoke (linux-x64)"
+    - "AOT smoke (linux-arm64)"
 - ✅ **Require branches to be up to date before merging**
 - ✅ **Require conversation resolution before merging**
 - ✅ **Do not allow bypassing the above settings** (recommended, even for admins)
@@ -147,7 +155,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 - [ ] Code coverage meets the gate (`CODECOV_MINIMUM` / `CODECOV_TEST_MINIMUM` in the workflow `env:`)
 - [ ] Security scan shows no critical issues
 - [ ] Version numbers updated in `.csproj` files
-- [ ] `CHANGELOG.md` updated with release notes (if applicable)
+- [ ] Changelog fragments under `changelog/unreleased/` assembled into `CHANGELOG.md` with `scripts/changelog.ps1` (see `changelog/unreleased/README.md`); do not hand-edit `CHANGELOG.md`
 - [ ] All PRs merged to `main` branch
 - [ ] Local build succeeds: `dotnet build --configuration Release`
 - [ ] Local tests pass: `dotnet test --configuration Release`
