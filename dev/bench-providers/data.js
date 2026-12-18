@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797631207595,
+  "lastUpdate": 1797636533738,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -8556,6 +8556,78 @@ window.BENCHMARK_DATA = {
             "value": 531409778.1666667,
             "unit": "ns",
             "range": "± 668467025.1105908"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f9b2ebe0deaf435fb586ce0b14aa189ee4f4ce8d",
+          "message": "ci(scorecard): sync scorecard.yaml with repo-template (#685)\n\nAuditTrail's copy had drifted from the fleet's. The material difference is the\nSARIF filter: the template drops CodeReviewID, BranchProtectionID and\nCIIBestPracticesID (solo-maintainer / external-registration findings) and the\nrestore-only PinnedDependenciesID/nugetCommand rows before upload; this repo's\ncopy dropped only CodeReviewID, so the BranchProtectionID finding (alert #393,\ntracked in #338 and #369) stayed open here while D20-Dice and others suppress\nit. Also picks up the template's job timeouts, its push-safe concurrency, and\nits workflow_dispatch trigger.\n\nThe file is now byte-identical to repo-template's .github/workflows/scorecard.yaml.\nVerified: actionlint passes.\n\nRefs #338\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T18:19:29-05:00",
+          "tree_id": "180be9f7834f4ac69a5d5cb43dd43689711e1185",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/f9b2ebe0deaf435fb586ce0b14aa189ee4f4ce8d"
+        },
+        "date": 1797636529802,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6806992,
+            "unit": "ns",
+            "range": "± 164893.43204930876"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 46950759.833333336,
+            "unit": "ns",
+            "range": "± 8974875.794987712"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6700041,
+            "unit": "ns",
+            "range": "± 374514.3675334766"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 62682274,
+            "unit": "ns",
+            "range": "± 7237999.253895236"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12065683.666666666,
+            "unit": "ns",
+            "range": "± 7541337.07816819"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 49718529.333333336,
+            "unit": "ns",
+            "range": "± 1579486.016805889"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 48942204.666666664,
+            "unit": "ns",
+            "range": "± 7982674.566146007"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 556716415.3333334,
+            "unit": "ns",
+            "range": "± 687052547.2440305"
           }
         ]
       }
