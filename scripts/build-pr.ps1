@@ -228,16 +228,17 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
     $coverageFiles = Get-ChildItem -Path TestResults -Recurse -Filter coverage.cobertura.xml -ErrorAction SilentlyContinue
 
     if (-not $coverageFiles) {
-        Write-Host "No coverage files found — skipping"
+        # pr.yaml fails when tests ran but collected no coverage; so does this.
+        Write-Fail "No coverage files found under TestResults — the tests ran but collected no coverage (is coverlet.collector referenced?)."
+        $failed += "Coverage"
+    }
+    # ReportGenerator is pinned in .config/dotnet-tools.json and this script runs it
+    # as a local tool: no global install, no PATH dependency, so
+    # it works from any shell or account that has `dotnet` on PATH.
+    elseif (-not (Restore-LocalTools)) {
+        $failed += "Coverage"
     }
     else {
-        # ReportGenerator is pinned in .config/dotnet-tools.json and this script runs it
-        # as a local tool: no global install, no PATH dependency, so
-        # it works from any shell or account that has `dotnet` on PATH.
-        if (-not (Restore-LocalTools)) {
-            $failed += "Coverage"
-        }
-
         dotnet reportgenerator `
             -reports:"TestResults/**/coverage.cobertura.xml" `
             -targetdir:"CoverageReport" `
@@ -368,11 +369,32 @@ if (-not $SkipSecurity) {
 if (-not $SkipSecurity) {
     Write-Step "Step 5: Gitleaks Secrets Scan"
 
+    # The version comes from GITLEAKS_VERSION in .github/workflows/pr.yaml, so the
+    # local scan runs the same gitleaks as the CI gate. A gitleaks already on PATH
+    # is used only when it is that version.
+    $prYaml = Join-Path $PSScriptRoot '../.github/workflows/pr.yaml'
+    $versionMatch = [regex]::Match((Get-Content -Raw $prYaml), 'GITLEAKS_VERSION="([^"]+)"')
+    if (-not $versionMatch.Success) {
+        throw "GITLEAKS_VERSION not found in $prYaml"
+    }
+    $version = $versionMatch.Groups[1].Value
+
+    # Verifies a downloaded archive against the release's own checksums file.
+    function Assert-GitleaksChecksum([string]$Path, [string]$Archive) {
+        $sums = (Invoke-WebRequest -Uri "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_checksums.txt" -UseBasicParsing).Content
+        if ($sums -is [byte[]]) { $sums = [System.Text.Encoding]::UTF8.GetString($sums) }
+        $line = @($sums -split "`n" | Where-Object { $_ -match "\s$([regex]::Escape($Archive))\s*$" }) | Select-Object -First 1
+        if (-not $line) { throw "No checksum for $Archive in the gitleaks $version checksums file" }
+        $expected = ($line -split '\s+')[0].Trim().ToLowerInvariant()
+        $actual = (Get-FileHash -Algorithm SHA256 -Path $Path).Hash.ToLowerInvariant()
+        if ($actual -ne $expected) { throw "Checksum verification failed for $Archive (expected $expected, got $actual)" }
+    }
+
     $gitleaks = Get-Command gitleaks -ErrorAction SilentlyContinue
-    if (-not $gitleaks) {
-        Write-Host "gitleaks not found — installing..."
-        # Keep in step with GITLEAKS_VERSION in .github/workflows/pr.yaml.
-        $version = "8.30.1"
+    $installedVersion = if ($gitleaks) { ("$(& gitleaks version 2>$null)".Trim()) -replace '^v', '' } else { $null }
+    if ($installedVersion -ne $version) {
+        if ($gitleaks) { Write-Host "gitleaks $installedVersion on PATH, CI uses $version — installing $version..." }
+        else { Write-Host "gitleaks not found — installing $version..." }
         if ($IsWindows -or $env:OS -match 'Windows') {
             $archive = "gitleaks_${version}_windows_x64.zip"
             $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
@@ -383,6 +405,7 @@ if (-not $SkipSecurity) {
             # default parser uses the IE engine and throws on stock/minimal
             # Windows installs. PowerShell 7+ accepts it as a no-op.
             Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+            Assert-GitleaksChecksum $zip $archive
             Expand-Archive -Path $zip -DestinationPath $dest -Force
             Remove-Item $zip -ErrorAction SilentlyContinue
             $env:PATH = "$dest;$env:PATH"
@@ -409,19 +432,23 @@ if (-not $SkipSecurity) {
             # is on PATH by default on most Linux distros and macOS; if not, prepend it.
             $localBin = Join-Path $HOME ".local/bin"
             New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-            # Use 'tar -f -' so extraction reads the gitleaks archive from
-            # stdin. GNU tar without '-f' defaults to /dev/tape (or another
-            # default depending on the TAPE env var), which can hang silently
-            # in CI / fresh shells.
-            curl -sSfL $url | tar -xz -f - -C $localBin gitleaks
+            # Download to a file so it can be checksummed, then extract with an
+            # explicit '-f': GNU tar without '-f' defaults to /dev/tape (or the
+            # TAPE env var), which can hang silently in CI / fresh shells.
+            $tarball = Join-Path ([IO.Path]::GetTempPath()) $archive
+            curl -sSfL -o $tarball $url
+            if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
+            Assert-GitleaksChecksum $tarball $archive
+            tar -xz -f $tarball -C $localBin gitleaks
+            Remove-Item $tarball -ErrorAction SilentlyContinue
             if (-not ($env:PATH -split [IO.Path]::PathSeparator | Where-Object { $_ -eq $localBin })) {
                 $env:PATH = "$localBin$([IO.Path]::PathSeparator)$env:PATH"
             }
         }
     }
 
-    # `gitleaks git` (8.19+) replaces the deprecated `detect --source`.
-    gitleaks git --verbose --redact .
+    # The same command pr.yaml runs.
+    gitleaks detect --source . --verbose --redact
     if ($LASTEXITCODE -ne 0) {
         Write-Fail "Gitleaks found secrets"
         $failed += "Gitleaks"
