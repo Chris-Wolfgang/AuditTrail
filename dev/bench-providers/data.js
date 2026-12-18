@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797623035626,
+  "lastUpdate": 1797623039922,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -12410,6 +12410,42 @@ window.BENCHMARK_DATA = {
             "value": 85573908.16666667,
             "unit": "ns",
             "range": "± 10383772.997691173"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "38a7b426fbf123e45c37bf3830a277c79e217d7e",
+          "message": "ci(release): deploy versioned docs only after the NuGet publish (#670)\n\ntrigger-docs needed only validate-release, so a failed pack or NuGet\npush still added the version to the docs site and pointed \"latest\" at\na version that is not on NuGet. Wait for pack-and-validate and\npublish-nuget; a skipped publish (nothing to pack) still deploys.\n\nCloses #642\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T14:34:44-05:00",
+          "tree_id": "3b2eabba73658d3ed151e02b652b27d5b0fe4105",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/38a7b426fbf123e45c37bf3830a277c79e217d7e"
+        },
+        "date": 1797623038387,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16035858.833333334,
+            "unit": "ns",
+            "range": "± 1079765.104618747"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 58584492.333333336,
+            "unit": "ns",
+            "range": "± 2750532.7337272926"
           }
         ]
       }
