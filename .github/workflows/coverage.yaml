@@ -1,6 +1,6 @@
 # Code-coverage trend chart published to gh-pages/dev/coverage.
 #
-# Mirrors the security model used by benchmarks.yaml:
+# Security model (the split benchmarks.yaml and pr-benchmarks.yaml use):
 #   - PR runs: read-only on contents; the workflow only generates the
 #     coverage report for the PR's own CI summary. It does NOT push.
 #   - Push-to-main runs: contents:write so the generated HTML report

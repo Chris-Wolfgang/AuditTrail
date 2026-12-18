@@ -1,8 +1,8 @@
 # Integration tests against real database engines via Testcontainers.
 #
 # Runs on Linux only — GitHub-hosted ubuntu runners come with Docker pre-installed,
-# which Testcontainers uses to spin up SQL Server, PostgreSQL, and MySQL containers
-# per test class. Windows / macOS runners don't have Docker out of the box, so this
+# which Testcontainers uses to spin up SQL Server, PostgreSQL, MySQL, Oracle and Db2
+# containers per test class. Windows / macOS runners don't have Docker out of the box, so this
 # workflow doesn't try to run there. The unit suite in pr.yaml covers the
 # cross-platform invariants.
 #
@@ -51,14 +51,15 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          # Both SDKs are needed because the provider set straddles two EF Core
+          # Several SDKs are needed because the provider set straddles EF Core
           # majors. Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Integration and
-          # Wolfgang.AuditTrail.EntityFrameworkCore.Schema.Tests.Integration each
-          # carry MySQL on a net8.0 slot (Pomelo.EntityFrameworkCore.MySql lags EF
-          # Core by one major; bump those TFMs + this SDK list together when it
-          # ships a stable 10.x) and the rest on net10.0. The Npgsql-only
+          # Wolfgang.AuditTrail.EntityFrameworkCore.Schema.Tests.Integration target
+          # net8.0;net10.0;net11.0 and carry MySQL only on the net8.0 slot
+          # (Pomelo.EntityFrameworkCore.MySql lags EF Core by one major; bump those
+          # TFMs + this SDK list together when it ships a stable 10.x); the other
+          # providers run on net10.0 and net11.0. The Npgsql-only
           # Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Integration has no
-          # such constraint and targets net10.0.
+          # such constraint and targets net10.0. 11.0.x is also the SDK global.json pins.
           dotnet-version: |
             8.0.x
             10.0.x

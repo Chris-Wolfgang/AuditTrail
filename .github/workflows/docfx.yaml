@@ -228,7 +228,7 @@ jobs:
       - name: Generate versions.json
         # Produces versions.json consumed by the DocFX version-switcher dropdown.
         # Site layout:
-        #   /<repo>/               ← version-picker index.html (deployed to root)
+        #   /<repo>/               ← index.html redirecting to versions/latest/ (deployed to root)
         #   /<repo>/versions/latest/  ← latest docs (alias under versions/)
         #   /<repo>/versions/v1.2.3/  ← versioned docs (under versions/)
         # versions.json format expected by the dropdown:
@@ -483,7 +483,7 @@ jobs:
         # Layout written to gh-pages in one commit:
         #   versions/<version>/   – versioned docs (real DocFX index.html)
         #   versions/latest/      – latest alias   (real DocFX index.html) [deploy_as_latest only]
-        #   /                     – version-picker index.html + shared assets [deploy_as_latest only]
+        #   /                     – redirect index.html + shared assets [deploy_as_latest only]
         #
         # Stale root files from the previous build are removed before copying new content,
         # so outdated DocFX assets do not linger.  The versions/ folder is always preserved
@@ -556,7 +556,7 @@ jobs:
             # ('dev' is where benchmark-action/github-action-benchmark stores its
             # chart + accumulated data.js — wiping it loses chart history on every release.)
             # Gated on DEPLOY_AS_LATEST=true because the root is only repopulated
-            # (version-picker index.html, root versions.json, shared assets) in that
+            # (redirect index.html, root versions.json, shared assets) in that
             # branch below — a rebuild of an older version (deploy_as_latest=false)
             # would otherwise strip the root and leave only /versions/<x>/ paths.
             if ($env:DEPLOY_AS_LATEST -eq 'true') {
