@@ -444,9 +444,13 @@ jobs:
             11.0.x
 
       - name: Restore and build
+        # ContinuousIntegrationBuild=true turns on DeterministicSourcePaths, so the shipped
+        # assemblies and PDBs are built the same way reproducible-build.yaml and
+        # docs/REPRODUCIBLE-BUILD.md build them. Nothing sets it automatically: the SDK
+        # does not read GITHUB_ACTIONS/CI for it, so it has to be passed here (#634).
         run: |
           dotnet restore
-          dotnet build --no-restore --configuration Release
+          dotnet build --no-restore --configuration Release -p:ContinuousIntegrationBuild=true
 
       - name: Pack NuGet packages
         id: check-packages
