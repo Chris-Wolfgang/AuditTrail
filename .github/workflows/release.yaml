@@ -653,6 +653,11 @@ jobs:
             return
           }
 
+          # Every project must get its SBOM. This job gates publish-nuget, and the
+          # release-asset upload after it globs *.bom.json, so a missing SBOM would
+          # otherwise ship the release without it (or fail after NuGet already has
+          # the packages). Try every project, then fail if any is missing.
+          $failedSboms = @()
           foreach ($proj in $srcProjects) {
             $sbomName = "$($proj.BaseName).bom.json"
             $sbomPath = Join-Path $sbomDir $sbomName
@@ -660,11 +665,17 @@ jobs:
             Write-Host "📋 Generating SBOM for $($proj.Name)" -ForegroundColor Cyan
             dotnet CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
 
-            if ($LASTEXITCODE -ne 0) {
-              Write-Warning "⚠️ SBOM generation failed for $($proj.Name) - continuing"
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $sbomPath)) {
+              Write-Host "::error::SBOM generation failed for $($proj.Name)"
+              $failedSboms += $proj.Name
             } else {
               Write-Host "✅ SBOM generated: $sbomName" -ForegroundColor Green
             }
+          }
+
+          if ($failedSboms.Count -gt 0) {
+            Write-Host "::error::No SBOM for $($failedSboms.Count) of $($srcProjects.Count) project(s): $($failedSboms -join ', '). Refusing to publish a release without them."
+            exit 1
           }
 
 
