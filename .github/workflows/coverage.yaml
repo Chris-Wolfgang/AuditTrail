@@ -68,6 +68,7 @@ jobs:
             --configuration Release \
             --framework net10.0 \
             --collect:"XPlat Code Coverage" \
+            --settings coverlet.runsettings \
             --logger "console;verbosity=minimal" \
             --results-directory ./TestResults
 
@@ -121,16 +122,39 @@ jobs:
             --configuration Release \
             --framework net10.0 \
             --collect:"XPlat Code Coverage" \
+            --settings coverlet.runsettings \
             --logger "console;verbosity=minimal" \
             --results-directory ./TestResults
+
+      # The trend chart needs the earlier runs' history files. They live under the
+      # published folder (dev/coverage/history on gh-pages), so restore them before
+      # generating; each run then adds one point and republishes the whole set.
+      # Best-effort, as in docfx.yaml: no gh-pages branch or no history yet just
+      # yields a one-point chart.
+      - name: Restore prior coverage history from gh-pages
+        run: |
+          mkdir -p coverage-report/history
+          if git fetch --no-tags --depth=1 origin gh-pages; then
+            count=0
+            while IFS= read -r path; do
+              [ -z "$path" ] && continue
+              git show "FETCH_HEAD:$path" > "coverage-report/history/$(basename "$path")"
+              count=$((count + 1))
+            done < <(git ls-tree -r --name-only FETCH_HEAD -- dev/coverage/history/)
+            echo "Restored ${count} prior coverage-history snapshot(s)."
+          else
+            echo "::notice::Could not fetch gh-pages - starting the coverage history fresh."
+          fi
+        shell: bash
 
       - name: Generate HTML coverage report
         uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # v5.6.3
         with:
           reports: '**/coverage.cobertura.xml'
           targetdir: 'coverage-report'
-          # History accumulates trend points so consecutive runs show a chart.
-          historydir: 'coverage-history'
+          # Inside the published folder, so the history reaches gh-pages and the
+          # next run's restore step finds it.
+          historydir: 'coverage-report/history'
           reporttypes: 'Html;TextSummary;Badges'
           assemblyfilters: '+Wolfgang.AuditTrail.*;-*.Tests.*;-*.Benchmarks*'
 
