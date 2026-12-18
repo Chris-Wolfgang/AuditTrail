@@ -468,7 +468,9 @@ jobs:
 
       - name: Install ReportGenerator
         if: steps.check-coverage.outputs.has-coverage == 'true'
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+        # Version from .config/dotnet-tools.json (Dependabot keeps it current), so a
+        # new ReportGenerator release cannot change the Summary.txt layout the gate parses.
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool --version "$(jq -r '.tools["dotnet-reportgenerator-globaltool"].version' .config/dotnet-tools.json)"
 
       - name: Generate coverage report
         if: steps.check-coverage.outputs.has-coverage == 'true'
@@ -878,7 +880,9 @@ jobs:
 
       - name: Install ReportGenerator
         if: steps.check-coverage.outputs.has-coverage == 'true'
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+        # Version from .config/dotnet-tools.json (Dependabot keeps it current), so a
+        # new ReportGenerator release cannot change the Summary.txt layout the gate parses.
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool --version ((Get-Content .config/dotnet-tools.json -Raw | ConvertFrom-Json).tools.'dotnet-reportgenerator-globaltool'.version)
 
       - name: Generate coverage report
         if: steps.check-coverage.outputs.has-coverage == 'true'
@@ -1262,7 +1266,9 @@ jobs:
           done
 
       - name: Install ReportGenerator
-        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+        # Version from .config/dotnet-tools.json (Dependabot keeps it current), so a
+        # new ReportGenerator release cannot change the Summary.txt layout the gate parses.
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool --version "$(jq -r '.tools["dotnet-reportgenerator-globaltool"].version' .config/dotnet-tools.json)"
 
       - name: Generate coverage report
         run: |
@@ -2101,7 +2107,9 @@ jobs:
           persist-credentials: false
       
       - name: Install DevSkim CLI
-        run: dotnet tool install --global Microsoft.CST.DevSkim.CLI
+        # Version from .config/dotnet-tools.json, the same one scripts/build-pr.ps1 restores,
+        # so a new DevSkim rule set cannot change the verdict without a commit.
+        run: dotnet tool install --global Microsoft.CST.DevSkim.CLI --version "$(jq -r '.tools["microsoft.cst.devskim.cli"].version' .config/dotnet-tools.json)"
 
       - name: Run DevSkim security scan
         run: |

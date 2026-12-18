@@ -327,7 +327,8 @@ jobs:
             exit 1
           }
           
-          dotnet tool install -g dotnet-reportgenerator-globaltool
+          # Version from .config/dotnet-tools.json, as in pr.yaml.
+          dotnet tool install -g dotnet-reportgenerator-globaltool --version ((Get-Content .config/dotnet-tools.json -Raw | ConvertFrom-Json).tools.'dotnet-reportgenerator-globaltool'.version)
           
           reportgenerator `
             -reports:"TestResults/**/coverage.cobertura.xml" `
