@@ -1,44 +1,38 @@
 name: OSSF Scorecard
 
-# Automated security-posture scoring (OpenSSF Scorecard). Runs on a weekly
-# schedule and on pushes to main, publishing results to the GitHub Security tab
-# (SARIF) and to the public OpenSSF results store. Read-only; advisory only —
-# this does not gate PRs.
+# Automated security-posture scoring via the OpenSSF Scorecard (#184).
+#
+# Scorecard evaluates the repo against supply-chain / security best practices
+# (branch protection, pinned dependencies, token permissions, dangerous
+# workflow patterns, ...) and uploads findings to Code Scanning. Runs on a
+# weekly schedule and on branch-protection changes; not per-PR (it scores the
+# repository, not a diff).
 
 on:
   branch_protection_rule:
   schedule:
-    - cron: '24 5 * * 1'   # Mondays 05:24 UTC
+    - cron: '31 6 * * 1'   # Mondays at 06:31 UTC
   push:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
 
-# read-all is broader than this repo's usual contents:read top-level default
-# (it also grants read on issues/PRs/actions/etc.) -- required by the
-# upstream Scorecard action itself, which inspects those signals to compute
-# several checks (e.g. Branch-Protection, Code-Review). The analysis job
-# below only widens what it additionally needs to WRITE.
 permissions: read-all
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: scorecard-${{ github.ref }}
+  # Only a superseded pull_request run is cancelled. A push to main is never cancelled:
+  # with cancel-in-progress on every event, two merges a few minutes apart left the
+  # earlier merge commit with a cancelled run and no result for it on main.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Only `uses:` steps, and only from scorecard.dev's allow-list. The webapp
-  # verifies this job before accepting `publish_results: true`, and rejects it
-  # with HTTP 400 ("scorecard job must only have steps with `uses`") if it finds
-  # a `run:` step. scorecard-action downgrades that to a warning, so the run
-  # stays green while nothing is ever published and the README badge serves a
-  # stale score. Post-processing therefore lives in the `upload` job below;
-  # keep this job free of `run:`.
   analysis:
     name: Scorecard analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
-      # No security-events: write here -- the SARIF is uploaded by the job
-      # below. Job-level permissions replace the workflow-level read-all, so
-      # contents: read has to be restated for checkout.
-      id-token: write          # publish results to the OpenSSF store
+      security-events: write   # upload the SARIF results
+      id-token: write          # publish results to the OpenSSF API
       contents: read
     steps:
       - name: Checkout code
@@ -46,16 +40,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Run analysis
-        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5  # v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
-          # Publish so the repo earns an OpenSSF Scorecard badge and the score
-          # is visible at https://securityscorecards.dev.
           publish_results: true
 
-      - name: Upload artifact
+      # The scorecard.dev webapp verifies this job before accepting published
+      # results: every step must be a `uses:` of an allow-listed action, and a
+      # `run:` step here makes it reject the publish with a 400 ("scorecard job
+      # must only have steps with `uses`"). The action only logs a warning for
+      # that, so the run stays green while the README badge reports "invalid
+      # repo path". The SARIF filter therefore runs in the separate job below.
+      - name: Upload SARIF artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: scorecard-sarif
@@ -66,97 +64,123 @@ jobs:
     name: Filter and upload SARIF
     needs: analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      security-events: write   # upload SARIF to the Security tab
+      security-events: write   # upload the SARIF results
       contents: read
     steps:
-      # Checked out before the download, and first in the job: checkout cleans
-      # the workspace, so downloading the artifact ahead of it would delete the
-      # SARIF. The working tree is needed so upload-sarif computes the same
-      # source fingerprints it did when this ran in the analysis job; without
-      # it, fingerprints drift and existing alerts reappear under new IDs.
+      # Checked out so upload-sarif can compute the same source fingerprints
+      # it did when this ran in the analysis job; without the files, alert
+      # fingerprints drift and existing alerts reappear under new IDs.
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Download artifact
+      - name: Download SARIF artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: scorecard-sarif
 
-      # Suppress Scorecard findings that are known won't-fix for this repo,
-      # BEFORE the SARIF reaches code-scanning. Doing it here (rather than
-      # dismissing individual alerts) makes the suppression durable across
-      # weekly re-runs — Scorecard emits a fresh SARIF each run, and
-      # fingerprint drift means dismissals do not always survive.
+      # Drop Scorecard findings that are known won't-fix for this repository
+      # BEFORE the SARIF reaches Code Scanning. Filtering here (rather than
+      # dismissing alerts one by one) is durable: Scorecard emits a fresh SARIF
+      # every run and fingerprint drift means per-alert dismissals come back
+      # under new alert IDs.
       #
-      # Suppressed PinnedDependenciesID sub-check (partial rule):
-      #   nugetCommand — `dotnet restore` is not hash-pinned. Every csproj in
-      #                  this repo already uses explicit PackageReference
-      #                  Versions (no floating ranges), and Dependabot's
-      #                  `nuget` ecosystem bumps transitives. No repo in the
-      #                  fleet ships packages.lock.json; adopting
-      #                  `--locked-mode` is a separate fleet-wide decision.
+      # The published scorecard.dev score (README badge) is unaffected — this
+      # only trims the Code Scanning tab and the issues security-alerts.yml
+      # opens from it. Every rule NOT listed here (TokenPermissionsID,
+      # gitHubAction pins, ...) still fires.
       #
-      # Suppressed whole rule:
-      #   CodeReviewID — a solo-maintainer repository. The check counts changesets
-      #                  approved by someone else ("Found 0/23 approved changesets"),
-      #                  so it can only ever score 0 here. Satisfying it would mean
-      #                  recruiting a second maintainer, or requiring approvals and
-      #                  then admin-bypassing every PR — which waives every other
-      #                  rule in the ruleset, not just this one. The rule has no
-      #                  sub-case worth keeping live, so the whole rule goes.
+      # Suppressed whole rules:
+      #   (DangerousWorkflowID is NOT suppressed: pr.yaml runs on pull_request
+      #                          and the only pull_request_target workflow,
+      #                          protected-files.yaml, never checks out PR code
+      #                          - so the finding is fixed, and a regression to
+      #                          the old shape must fire.)
+      #   CodeReviewID         — solo-maintainer repository; requiring a second
+      #                          approver would force admin-bypass on every PR.
+      #   BranchProtectionID   — same reason. main IS protected (the
+      #                          "Protect main branch" ruleset), but the
+      #                          remaining points need required approvers,
+      #                          code-owner review and last-push approval, which
+      #                          a solo maintainer can only meet with an admin
+      #                          bypass, and that waives every rule.
+      #   CIIBestPracticesID   — bestpractices.dev badge is an external
+      #                          registration, not something CI can earn.
+      #   PinnedDependenciesID / nugetCommand, RESTORE commands only —
+      #                          `dotnet restore` / `nuget restore` /
+      #                          `msbuild /t:restore` without --locked-mode.
+      #                          Decided 2026-09-16 (D20-Dice): every csproj
+      #                          pins exact versions and nuget.org is immutable,
+      #                          so packages.lock.json only adds a content hash
+      #                          — and because the SDK injects
+      #                          Microsoft.NET.ILLink.Tasks at whatever version
+      #                          it bundles, RestoreLockedMode broke every PR
+      #                          on each SDK patch. Not worth the point.
+      #                          Scorecard reports the same message for an
+      #                          unversioned `dotnet add package` / `nuget
+      #                          install`, so the filter also checks the SARIF
+      #                          snippet and keeps those (a real regression).
+      #                          (`dotnet tool install` is not something
+      #                          Scorecard inspects at all.)
       #
-      # Nothing else is suppressed. `gitHubAction not pinned` rows stay live so
-      # any regression to an @vN action ref without a SHA pin still fires, and
-      # the other Scorecard rules (DangerousWorkflowID, BranchProtectionID,
-      # CIIBestPracticesID) continue to report.
-      #
-      # BranchProtectionID is deliberately NOT suppressed, even though its current
-      # warnings are the same solo-maintainer story (no required approvers, no
-      # codeowners review, last-push approval off). It scores 4, not 0, because the
-      # rest of the protection IS in place — so the rule still reports real
-      # regressions, such as the ruleset being deleted or force-pushes being
-      # allowed. Suppressing it would trade those away. Tracked in #338.
-      #
-      # The scorecard.dev score published to the transparency log (README
-      # badge) still counts every check; this only trims code-scanning noise.
+      # Template-only entries — this repository has no csproj, so nothing can
+      # satisfy them. They are applied ONLY when the workflow runs in
+      # repo-template itself (`github.repository` guard on the env below), so a
+      # repository generated from this template gets the real findings without
+      # anyone having to remember to edit this list:
+      #   FuzzingID            — no code to fuzz here. (Scorecard also has no
+      #                          .NET fuzzing detector, so downstream repos with
+      #                          CsCheck/SharpFuzz tests hit it too — decide
+      #                          per repo.)
+      #   SASTID               — codeql.yaml skips analysis when no C# exists,
+      #                          so no commit here ever carries a CodeQL check
+      #                          run. Downstream repos with code pass this.
+      #   (pipCommand is NOT suppressed: zizmor/semgrep are hash-pinned via
+      #   .github/requirements/*.txt and any regression should fire.)
       - name: Filter suppressed findings from SARIF
         shell: bash
         env:
-          # Whole rules dropped regardless of message. Space-separated.
-          SUPPRESSED_RULES: 'CodeReviewID'
-          # Substrings matched against each PinnedDependenciesID result's
-          # message text. Order-independent; a single match suppresses.
+          SUPPRESSED_RULES: 'CodeReviewID BranchProtectionID CIIBestPracticesID'
+          # PinnedDependenciesID message substrings suppressed everywhere, but
+          # only when the finding's snippet is a restore command (see the
+          # comment block above).
           SUPPRESSED_PIN_KINDS: 'nugetCommand not pinned'
+          SUPPRESSED_PIN_SNIPPET: '(^|[^A-Za-z0-9_.-])(dotnet(\.exe)?[[:space:]]+restore|nuget(\.exe)?[[:space:]]+restore|msbuild(\.exe)?[[:space:]].*/t:restore)'
+          # Template-only rules (see the comment block above). Empty everywhere
+          # except in repo-template itself, so downstream repositories never
+          # inherit them.
+          TEMPLATE_ONLY_RULES: ${{ github.repository == 'Chris-Wolfgang/repo-template' && 'FuzzingID SASTID' || '' }}
         run: |
-          # pipefail matters for the rules_json pipeline below: the implicit shell is
-          # `bash -e` without it, so a jq failure mid-pipe would pass an empty list
-          # through and silently suppress nothing.
           set -euo pipefail
           if ! command -v jq >/dev/null 2>&1; then
             echo "::error::jq not available on the runner; cannot filter SARIF."
             exit 1
           fi
-          # Word-splitting is intentional: one rule per line for the jq -R/-s pipeline.
+          # Word-split the rule lists intentionally — one rule per line for
+          # the jq -R/-s pipeline.
           # shellcheck disable=SC2086
-          rules_json=$(printf '%s\n' $SUPPRESSED_RULES | jq -R . | jq -s .)
-          echo "Suppressed rules: $SUPPRESSED_RULES"
+          rules_json=$(printf '%s\n' $SUPPRESSED_RULES $TEMPLATE_ONLY_RULES | jq -R . | jq -s .)
+          echo "Suppressed rules: $SUPPRESSED_RULES $TEMPLATE_ONLY_RULES"
+          echo "Suppressed PinnedDependenciesID kinds: '${SUPPRESSED_PIN_KINDS}' when the snippet matches '${SUPPRESSED_PIN_SNIPPET}'"
+          # Bind ruleId/message to variables before the boolean expression:
+          # inside `$suppressed | index(.ruleId)` the `.ruleId` would be applied
+          # to the array, not the result (jq 1.8 errors, older versions
+          # silently keep everything).
           jq \
             --argjson suppressed "$rules_json" \
             --arg pinKinds "$SUPPRESSED_PIN_KINDS" \
+            --arg pinSnippet "$SUPPRESSED_PIN_SNIPPET" \
             '
               .runs |= map(
                 .results |= map(select(
                   (.ruleId // "") as $r
                   | (.message.text // "") as $t
-                  # $r is bound before use on purpose: inside
-                  # `$suppressed | index(.ruleId)` the path would apply to the array
-                  # rather than the result -- jq 1.8 errors, older jq silently keeps
-                  # everything, which fails open.
+                  | ([.locations[]?.physicalLocation.region.snippet.text // ""] | join(" ")) as $s
                   | (($suppressed | index($r)) == null)
-                    and ((($r == "PinnedDependenciesID") and ($t | test($pinKinds))) | not)
+                    and (($pinKinds != "" and $r == "PinnedDependenciesID" and ($t | test($pinKinds)) and ($s | test($pinSnippet; "i"))) | not)
                 ))
               )
             ' results.sarif > results.filtered.sarif
@@ -165,18 +189,7 @@ jobs:
           echo "Scorecard SARIF results: $before -> $after after suppression"
           mv results.filtered.sarif results.sarif
 
-      - name: Upload to code-scanning
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        env:
-          # Pin the analysis key to what it was before this split. The action derives
-          # it from "<workflow path>:<GITHUB_JOB>" (api-client.ts getAnalysisKey), so
-          # moving this step into the upload job would silently change it from
-          # scorecard.yaml:analysis to scorecard.yaml:upload. The old key would then
-          # stop receiving uploads, and alerts recorded under it -- currently the
-          # BranchProtectionID and CodeReviewID findings -- would stay open forever
-          # because nothing ever reports them fixed, while a duplicate set appeared
-          # under the new key. Checkout keeps source fingerprints stable; it does not
-          # preserve this identity.
-          CODEQL_ACTION_ANALYSIS_KEY: .github/workflows/scorecard.yaml:analysis
+      - name: Upload SARIF to Code Scanning
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: results.sarif
