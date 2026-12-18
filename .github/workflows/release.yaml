@@ -254,11 +254,19 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" | Tee-Object -Variable testOutput
                 
                 if ($LASTEXITCODE -ne 0) {
                   Write-Error "❌ Tests failed (no explicit TargetFramework) in $($testProj.Name)"
                   exit $LASTEXITCODE
+                }
+
+                # Zero-tests-ran guard, as in pr.yaml Stages 1-5: when the adapter finds
+                # nothing, dotnet test prints "No test is available" and exits 0.
+                $testText = ($testOutput | Out-String)
+                if ($testText -match 'No test is available' -or $testText -notmatch 'total( tests)?:\s*[1-9][0-9]*') {
+                  Write-Error "❌ Zero tests ran (no explicit TargetFramework) in $($testProj.Name) — the test adapter found nothing to execute."
+                  exit 1
                 }
                 
                 continue
@@ -276,7 +284,7 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" | Tee-Object -Variable testOutput
               } else {
                 # For older frameworks (e.g., netstandard, net4x, net3x, etc.), run tests without coverage
                 dotnet test $testProj.FullName `
@@ -285,7 +293,7 @@ jobs:
                   --no-build `
                   --no-restore `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" | Tee-Object -Variable testOutput
               }
               
               if ($LASTEXITCODE -ne 0) {
@@ -295,6 +303,13 @@ jobs:
                   Write-Error "❌ Tests failed in $($testProj.Name)"
                 }
                 exit $LASTEXITCODE
+              }
+
+              # Zero-tests-ran guard (see above).
+              $testText = ($testOutput | Out-String)
+              if ($testText -match 'No test is available' -or $testText -notmatch 'total( tests)?:\s*[1-9][0-9]*') {
+                Write-Error "❌ Zero tests ran for $fw in $($testProj.Name) — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?)."
+                exit 1
               }
             }
             Write-Host ""

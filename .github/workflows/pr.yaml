@@ -404,14 +404,28 @@ jobs:
             while IFS= read -r fw; do
               [ -z "$fw" ] && continue
               echo "Testing framework: $fw"
-              
+
+              # Zero-tests-ran guard. When the adapter discovers nothing (a TFM slot
+              # whose xunit.runner.visualstudio does not load, a project that lost its
+              # tests) `dotnet test` prints "No test is available" and exits 0, and the
+              # assembly's coverage row can still come from its other TFMs. Require a
+              # non-zero total per project and TFM. The step's default shell has no
+              # pipefail, so the exit code is read from PIPESTATUS, not the pipeline.
+              test_log=$(mktemp)
               dotnet test "$test_proj" \
                 --configuration Release \
                 --framework "$fw" \
                 --collect:"XPlat Code Coverage" \
                 --settings coverlet.runsettings \
                 --results-directory "./TestResults" \
-                --logger "console;verbosity=minimal" || exit 1
+                --logger "console;verbosity=minimal" 2>&1 | tee "$test_log"
+              test_rc=${PIPESTATUS[0]}
+              [ "$test_rc" -eq 0 ] || exit 1
+              if grep -q "No test is available" "$test_log" || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$test_log"; then
+                echo "::error file=$test_proj::Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
+                exit 1
+              fi
+              rm -f "$test_log"
             done <<< "$frameworks"
             # Record the assembly only when MSBuild evaluates the project as a test
             # project. The *.Tests.Integration projects are test projects here (this
@@ -780,6 +794,8 @@ jobs:
             foreach ($fw in $frameworks) {
               Write-Host "Testing framework: $fw" -ForegroundColor Yellow
 
+              # Zero-tests-ran guard — see Stage 1 for the rationale. The output is
+              # captured with Tee-Object; $LASTEXITCODE still holds dotnet's exit code.
               if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') {
                 dotnet test $testProj.FullName `
                   --configuration Release `
@@ -787,17 +803,22 @@ jobs:
                   --collect:"XPlat Code Coverage" `
                   --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=normal"
+                  --logger "console;verbosity=normal" | Tee-Object -Variable testOutput
                 $coverageFrameworks += $fw
               } else {
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --framework $fw `
-                  --logger "console;verbosity=normal"
+                  --logger "console;verbosity=normal" | Tee-Object -Variable testOutput
               }
 
               if ($LASTEXITCODE -ne 0) {
                 Write-Error "Tests failed for $fw in $($testProj.Name)"
+                exit 1
+              }
+              $testText = ($testOutput | Out-String)
+              if ($testText -match 'No test is available' -or $testText -notmatch 'total( tests)?:\s*[1-9][0-9]*') {
+                Write-Host "::error file=$($testProj.FullName)::Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
                 exit 1
               }
             }
@@ -1203,13 +1224,22 @@ jobs:
               [ -z "$fw" ] && continue
               echo "Testing framework: $fw"
 
+              # Zero-tests-ran guard — see Stage 1 for the rationale.
+              test_log=$(mktemp)
               dotnet test "$test_proj" \
                 --configuration Release \
                 --framework "$fw" \
                 --collect:"XPlat Code Coverage" \
                 --settings coverlet.runsettings \
                 --results-directory "./TestResults" \
-                --logger "console;verbosity=normal" || exit 1
+                --logger "console;verbosity=normal" 2>&1 | tee "$test_log"
+              test_rc=${PIPESTATUS[0]}
+              [ "$test_rc" -eq 0 ] || exit 1
+              if grep -q "No test is available" "$test_log" || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$test_log"; then
+                echo "::error file=$test_proj::Zero tests ran for $fw — the test adapter found nothing to execute (missing/incompatible xunit.runner.visualstudio for this TFM?). dotnet test exits 0 in this case, so this guard fails the job instead."
+                exit 1
+              fi
+              rm -f "$test_log"
             done <<< "$frameworks"
             # Same rule as Stage 1: record the assembly only when MSBuild evaluates the
             # project as a test project (the integration projects without
