@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797623039922,
+  "lastUpdate": 1797631203529,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -8484,6 +8484,78 @@ window.BENCHMARK_DATA = {
             "value": 367684117,
             "unit": "ns",
             "range": "± 435627428.3630578"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "82efb9c074e77591ac702130eedf14b55619874e",
+          "message": "build: drop the leftover ImplicitUsings in Abstractions and TestKit.Xunit (#681)\n\n#395 removed implicit usings from the multi-target projects, but these\ntwo still enabled them on every TFM except netstandard2.0. The code\nalready carries explicit usings for the netstandard2.0 slot, so remove\nthe property.\n\nVerified: Release build of Abstractions, TestKit.Xunit and\nEntityFrameworkCore on every TFM, 0 warnings.\n\nRefs #608 (the decimal key scale and enum ValueType format change\nstored data; AuditUser validation needs a choice of where and which\nexception; left for the owner).\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T16:49:42-05:00",
+          "tree_id": "07ba68ebb5e67fdf22b923529a2b881eff92c3dd",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/82efb9c074e77591ac702130eedf14b55619874e"
+        },
+        "date": 1797631200000,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3733170.6666666665,
+            "unit": "ns",
+            "range": "± 57311.64707398779"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 22831048.5,
+            "unit": "ns",
+            "range": "± 2124025.9440089236"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5611684.833333333,
+            "unit": "ns",
+            "range": "± 406103.53269866214"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 79411822.33333333,
+            "unit": "ns",
+            "range": "± 42275121.30355035"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12693198.833333334,
+            "unit": "ns",
+            "range": "± 8683109.685195986"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 30488287.5,
+            "unit": "ns",
+            "range": "± 498970.5379368606"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 22368064,
+            "unit": "ns",
+            "range": "± 905784.5509463054"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 531409778.1666667,
+            "unit": "ns",
+            "range": "± 668467025.1105908"
           }
         ]
       }
