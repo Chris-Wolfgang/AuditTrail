@@ -84,7 +84,25 @@ jobs:
           # workflow_dispatch input wins; scheduled runs fall back to the default.
           COYOTE_ITERATIONS: ${{ github.event.inputs.iterations || '5000' }}
         run: |
-          dotnet test tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency.csproj \
+          # Zero-tests-ran guard: `dotnet test` exits 0 when a filter or a project change
+          # leaves nothing to run ("No test matches the given testcase filter" / "No test
+          # is available"), which would pass this run without testing anything. The
+          # default shell has no pipefail, so the exit code comes from PIPESTATUS.
+          run_tests() {
+            local log rc
+            log=$(mktemp)
+            "$@" 2>&1 | tee "$log"
+            rc=${PIPESTATUS[0]}
+            [ "$rc" -eq 0 ] || exit "$rc"
+            if grep -qE "No test is available|No test matches the given testcase filter" "$log" \
+              || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" "$log"; then
+              echo "::error::Zero tests ran for: $*"
+              exit 1
+            fi
+            rm -f "$log"
+          }
+
+          run_tests dotnet test tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency.csproj \
             -c Release --no-build \
             --logger "trx;LogFileName=coyote.trx" \
             --results-directory ./coyote-results
