@@ -72,22 +72,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          # Ensure the label exists (idempotent), then avoid piling up duplicates:
-          # only open a new issue when none is already open.
+          # Same pattern as benchmarks.yaml: keep label-create stderr visible,
+          # dedup by TITLE (an issue filed by the unlabeled fallback carries no
+          # label), and retry without the label if filing with it fails, so a
+          # labeling problem can never swallow the notification. `if: failure()`
+          # fires for any failed step, so the title and body say so.
+          title="Continuous fuzz found a counterexample, or the run failed"
           gh label create fuzz-failure --color B60205 \
-            --description "A scheduled continuous-fuzz run found a counterexample" 2>/dev/null || true
+            --description "A scheduled continuous-fuzz run found a counterexample, or the run failed" || true
 
-          open_count="$(gh issue list --label fuzz-failure --state open --json number --jq 'length')"
+          open_count="$(gh issue list --state open --search "in:title \"${title}\"" --json number --jq 'length' 2>/dev/null || echo 0)"
           if [ "${open_count:-0}" -gt 0 ]; then
             echo "An open fuzz-failure issue already exists — not filing another."
             exit 0
           fi
 
-          gh issue create \
-            --title "Continuous fuzz found a counterexample" \
-            --label fuzz-failure \
-            --body "The scheduled continuous-fuzz run failed — an FsCheck property found (and shrank) a counterexample.
+          body="The scheduled continuous-fuzz run failed: either an FsCheck property found (and shrank) a counterexample, or an earlier step (SDK setup, restore, build) failed. Check the run log to see which.
 
-          Download the \`fuzz-results\` artifact from the run for the failing input and replay seed, add it as a deterministic regression to the unit suite, then fix the underlying issue.
+          For a counterexample, download the \`fuzz-results\` artifact from the run for the failing input and replay seed, add it as a deterministic regression to the unit suite, then fix the underlying issue.
 
           Run: ${RUN_URL}"
+
+          if ! gh issue create --title "$title" --label fuzz-failure --body "$body"; then
+            echo "::warning::Filing with the fuzz-failure label failed -- retrying without a label so the notification isn't lost."
+            gh issue create --title "$title" --body "$body"
+          fi

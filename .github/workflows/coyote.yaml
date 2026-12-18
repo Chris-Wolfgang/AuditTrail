@@ -103,20 +103,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # Same pattern as benchmarks.yaml: keep label-create stderr visible,
+          # dedup by TITLE (an issue filed by the unlabeled fallback carries no
+          # label), and retry without the label if filing with it fails, so a
+          # labeling problem can never swallow the notification. `if: failure()`
+          # fires for any failed step, so the title and body say so.
+          title="Continuous Coyote testing found a concurrency bug, or the run failed"
           gh label create coyote-failure --color B60205 \
-            --description "A scheduled Coyote systematic-testing run found a bug" 2>/dev/null || true
+            --description "A scheduled Coyote systematic-testing run found a bug, or the run failed" || true
 
-          open_count="$(gh issue list --label coyote-failure --state open --json number --jq 'length')"
+          open_count="$(gh issue list --state open --search "in:title \"${title}\"" --json number --jq 'length' 2>/dev/null || echo 0)"
           if [ "${open_count:-0}" -gt 0 ]; then
             echo "An open coyote-failure issue already exists — not filing another."
             exit 0
           fi
 
-          gh issue create \
-            --title "Continuous Coyote testing found a concurrency bug" \
-            --label coyote-failure \
-            --body "The scheduled Coyote systematic-testing run found a bug — a genuine interleaving of the concurrent schema-install scenario produced an unhandled exception or assertion failure.
+          body="The scheduled Coyote systematic-testing run failed: either a genuine interleaving of the concurrent schema-install scenario produced an unhandled exception or assertion failure, or an earlier step (SDK setup, restore, Coyote CLI install, rewrite) failed. Check the run log to see which.
 
-          Download the \`coyote-results\` artifact from the run for the trx log; Coyote's own console output (in the run log) includes the scheduling trace needed to reproduce it deterministically via \`--seed\`.
+          For a bug, download the \`coyote-results\` artifact from the run for the trx log; Coyote's own console output (in the run log) includes the scheduling trace needed to reproduce it deterministically via \`--seed\`.
 
           Run: ${RUN_URL}"
+
+          if ! gh issue create --title "$title" --label coyote-failure --body "$body"; then
+            echo "::warning::Filing with the coyote-failure label failed -- retrying without a label so the notification isn't lost."
+            gh issue create --title "$title" --body "$body"
+          fi
