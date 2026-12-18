@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797612902893,
+  "lastUpdate": 1797612907122,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -12302,6 +12302,42 @@ window.BENCHMARK_DATA = {
             "value": 35372840,
             "unit": "ns",
             "range": "± 3752584.6065080264"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "958ef0322bb043fcf9207de8c14d533383d82c35",
+          "message": "ci(pr): anchor the Stage 2 coverage parser on assembly rows (#659)\n\nStage 2's regex started with `^\\s*`, so ReportGenerator's indented\nper-class rows matched and a single class below 95% failed Windows while\nStage 1 and build-pr.ps1 passed the same commit. Anchor at column 1 as\nthey do, and fail when no row matches, as Stage 1 does.\n\nCloses #631\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-18T11:45:22-05:00",
+          "tree_id": "795d43a02b82cad01edc0e2305d00d6ad94d4f2b",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/958ef0322bb043fcf9207de8c14d533383d82c35"
+        },
+        "date": 1797612905715,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 18438823.333333332,
+            "unit": "ns",
+            "range": "± 301324.8796188813"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 85573908.16666667,
+            "unit": "ns",
+            "range": "± 10383772.997691173"
           }
         ]
       }
