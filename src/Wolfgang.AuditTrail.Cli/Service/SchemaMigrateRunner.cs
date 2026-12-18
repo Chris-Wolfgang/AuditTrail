@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using McMaster.Extensions.CommandLineUtils;
 using Microsoft.EntityFrameworkCore;
 using Wolfgang.AuditTrail;
@@ -22,7 +21,6 @@ namespace Wolfgang.AuditTrail.Cli.Service;
 /// in the csproj. No new service classes, no per-provider runners, no separate
 /// migrations packages.
 /// </remarks>
-[ExcludeFromCodeCoverage] // Real EF Core + provider connection. Exercised by integration tests (Testcontainers).
 internal sealed class SchemaMigrateRunner : IMigrateRunner
 {
     public async Task RunAsync(MigrateOptions options, IConsole console, CancellationToken cancellationToken)
