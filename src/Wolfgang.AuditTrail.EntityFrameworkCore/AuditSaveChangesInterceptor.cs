@@ -89,6 +89,14 @@ namespace Wolfgang.AuditTrail;
 /// but the safer pattern is to dispose the <see cref="DbContext"/> after a
 /// save failure and create a new one.
 /// </para>
+/// <para>
+/// <strong>Interceptor ordering.</strong> Register this interceptor after any other
+/// <see cref="ISaveChangesInterceptor"/> whose <c>SavingChanges</c> can throw. If one
+/// registered after it throws, EF raises no failure hook, so the transaction this
+/// interceptor opened stays open on the context until the next <c>SaveChanges</c>,
+/// which rolls it back (together with anything else run on the context in between)
+/// before it starts.
+/// </para>
 /// </remarks>
 public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 {
@@ -256,6 +264,12 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 
     private async Task BeginAuditCoreAsync(DbContext context, CancellationToken cancellationToken)
     {
+        // See BeginAudit: roll back an owned transaction a previous save leaked.
+        if (context.GetItem<IDbContextTransaction>(OwnedTxItemsKey) is not null)
+        {
+            await AbortAuditAsync(context, CancellationToken.None).ConfigureAwait(false);
+        }
+
         var pending = AuditCapture.CapturePending(context, _options);
         context.SetItem(PendingItemsKey, pending);
         context.SetItem(TxIdItemsKey, _guidProvider());
@@ -350,6 +364,17 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 
     private void BeginAudit(DbContext context)
     {
+        // An owned transaction still recorded here was leaked by a previous save that
+        // ended through a path no hook of ours saw: an interceptor registered after this
+        // one threw from SavingChanges, or (net6.0 asset on EF Core 7) the save was
+        // cancelled and SaveChangesCanceledAsync is not compiled in. That save failed,
+        // so roll its transaction back instead of letting this save join it and
+        // FinishAudit commit it.
+        if (context.GetItem<IDbContextTransaction>(OwnedTxItemsKey) is not null)
+        {
+            AbortAudit(context);
+        }
+
         // Snapshot ChangeTracker BEFORE the user save runs so we can read pre-save
         // PK values for Deletes and IsModified flags for Updates.
         var pending = AuditCapture.CapturePending(context, _options);
