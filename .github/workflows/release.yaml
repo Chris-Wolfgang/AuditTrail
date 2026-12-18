@@ -780,7 +780,15 @@ jobs:
   # Note: reusable workflow jobs called via `uses:` do not require `runs-on` in the caller
   trigger-docs:
     name: Build & Deploy Documentation
-    needs: validate-release
+    # Deploy the versioned docs only once the packages are on NuGet, so the site never
+    # lists a version that failed to pack or publish. publish-nuget is skipped (not
+    # failed) when there is nothing to pack; docs still deploy then.
+    needs: [validate-release, pack-and-validate, publish-nuget]
+    if: >-
+      !cancelled()
+      && needs.validate-release.result == 'success'
+      && needs.pack-and-validate.result == 'success'
+      && (needs.publish-nuget.result == 'success' || needs.publish-nuget.result == 'skipped')
     permissions:
       contents: write  # Required by docfx.yaml to push to gh-pages branch
     # GitHub's `$/` self-repository syntax is preferred here, but actionlint
