@@ -97,6 +97,13 @@ namespace Wolfgang.AuditTrail;
 /// which rolls it back (together with anything else run on the context in between)
 /// before it starts.
 /// </para>
+/// <para>
+/// Register it after any interceptor that sets columns in <c>SavingChanges</c> (a
+/// <c>ModifiedAt</c> / <c>ModifiedBy</c> stamp) too: this interceptor records the
+/// modified columns in its own <c>SavingChanges</c>, so a column set by an interceptor
+/// that runs after it gets no detail row. <see cref="AuditingDbContext"/> records them
+/// after every interceptor has run, so it has no ordering requirement.
+/// </para>
 /// </remarks>
 public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 {

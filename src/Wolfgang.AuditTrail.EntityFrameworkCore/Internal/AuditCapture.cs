@@ -52,6 +52,51 @@ internal static class AuditCapture
 
 
 
+    /// <summary>
+    /// <c>true</c> when <see cref="CapturePending"/> would return at least one entry, decided
+    /// without building the snapshot. <see cref="AuditingDbContext"/> uses it to decide
+    /// whether a save needs the audit transaction at all, and captures the snapshot itself
+    /// only after the user pass, once every <c>SavingChanges</c> handler has run.
+    /// </summary>
+    public static bool HasPending(DbContext context)
+    {
+        foreach (var entry in context.ChangeTracker.Entries())
+        {
+            if (WouldCapture(entry))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+
+    // Mirrors TryCaptureEntry: audit and [NotAudited] types never produce a header,
+    // Inserts and Deletes always do, and an Update only when an audited, non-key
+    // property is modified.
+    private static bool WouldCapture(EntityEntry entry)
+    {
+        var clrType = entry.Metadata.ClrType;
+        if (clrType == typeof(AuditHeader) || clrType == typeof(AuditDetail) || IsNotAuditedType(clrType))
+        {
+            return false;
+        }
+
+        return entry.State switch
+        {
+            EntityState.Added or EntityState.Deleted => true,
+            EntityState.Modified => entry.Properties.Any
+            (
+                static p => p.IsModified && !p.Metadata.IsPrimaryKey() && !IsNotAuditedProperty(p.Metadata)
+            ),
+            _ => false,
+        };
+    }
+
+
+
     private static PendingAuditEntry? TryCaptureEntry(EntityEntry entry, AuditOptions options)
     {
         var clrType = entry.Metadata.ClrType;
