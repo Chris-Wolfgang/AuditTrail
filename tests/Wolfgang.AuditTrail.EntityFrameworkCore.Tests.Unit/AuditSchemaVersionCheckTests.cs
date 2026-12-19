@@ -359,12 +359,20 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
 
         if (recordedVersion is null)
         {
-            await using var migrations = CreateMigrationsContext();
-            await migrations.Set<AuditSchemaVersion>().ExecuteDeleteAsync();
-            return;
+            await ClearRecordedVersionAsync();
         }
+        else
+        {
+            await SetRecordedVersionAsync(recordedVersion.Value);
+        }
+    }
 
-        await SetRecordedVersionAsync(recordedVersion.Value);
+
+
+    private async Task ClearRecordedVersionAsync()
+    {
+        await using var migrations = CreateMigrationsContext();
+        await migrations.Set<AuditSchemaVersion>().ExecuteDeleteAsync();
     }
 
 
