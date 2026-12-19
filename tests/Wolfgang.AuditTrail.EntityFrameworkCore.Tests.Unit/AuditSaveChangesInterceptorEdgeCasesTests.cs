@@ -212,6 +212,37 @@ public class AuditSaveChangesInterceptorEdgeCasesTests
 
 
 
+    [Fact]
+    public void SaveChangesFailed_when_context_is_not_suppressed_rolls_back_the_owned_transaction()
+    {
+        using var fixture = new InterceptorFixture();
+        var interceptor = new AuditSaveChangesInterceptor(fixture.UserProvider, fixture.Options);
+
+        using var ctx = fixture.CreateContext();
+        var ownedTx = new RecordingTransaction();
+        ctx.SetItem(OwnedTxKey, ownedTx);
+
+        interceptor.SaveChangesFailed(CreateErrorEventData(ctx));
+
+        Assert.True(ownedTx.RollbackAttempted);
+        Assert.True(ownedTx.Disposed);
+        Assert.Null(ctx.GetItem<IDbContextTransaction>(OwnedTxKey));
+    }
+
+
+
+    [Fact]
+    public async Task RecordingTransaction_Commit_and_CommitAsync_throw_NotSupportedException()
+    {
+        // Pins the "should never happen" Commit guards of the fake below.
+        var tx = new RecordingTransaction();
+
+        Assert.Throws<NotSupportedException>(() => tx.Commit());
+        await Assert.ThrowsAsync<NotSupportedException>(() => tx.CommitAsync());
+    }
+
+
+
     private static DbContextErrorEventData CreateErrorEventData(DbContext ctx) => new
     (
         eventDefinition:    null!,
