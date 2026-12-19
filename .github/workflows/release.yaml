@@ -643,7 +643,9 @@ jobs:
         if: steps.check-packages.outputs.has-packages == 'true'
         shell: pwsh
         run: |
-          dotnet tool install --global CycloneDX
+          # Version from .config/dotnet-tools.json, as in sbom.yaml.
+          dotnet tool install --global CycloneDX --version ((Get-Content .config/dotnet-tools.json -Raw | ConvertFrom-Json).tools.'cyclonedx'.version)
+          if ($LASTEXITCODE -ne 0) { throw "CycloneDX install failed (exit $LASTEXITCODE)." }
 
           $sbomDir = Join-Path $PWD 'nuget-packages'
           $srcProjects = Get-ChildItem -Path 'src' -Filter '*.csproj' -Recurse -ErrorAction SilentlyContinue
@@ -663,7 +665,7 @@ jobs:
             $sbomPath = Join-Path $sbomDir $sbomName
 
             Write-Host "📋 Generating SBOM for $($proj.Name)" -ForegroundColor Cyan
-            dotnet CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
+            dotnet-CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
 
             if ($LASTEXITCODE -ne 0 -or -not (Test-Path $sbomPath)) {
               Write-Host "::error::SBOM generation failed for $($proj.Name)"
