@@ -17,12 +17,12 @@ namespace Wolfgang.AuditTrail.Tests.Unit;
 /// </summary>
 public class AuditingDbContextConstructorTests
 {
+    // A connection string rather than an opened SqliteConnection: the options
+    // must not outlive a connection disposed when this method returns.
     private static DbContextOptions<TestDbContext> BuildOptions()
-    {
-        using var connection = new SqliteConnection("Filename=:memory:");
-        connection.Open();
-        return new DbContextOptionsBuilder<TestDbContext>().UseSqlite(connection).Options;
-    }
+        => new DbContextOptionsBuilder<TestDbContext>()
+            .UseSqlite("Filename=:memory:")
+            .Options;
 
 
 
