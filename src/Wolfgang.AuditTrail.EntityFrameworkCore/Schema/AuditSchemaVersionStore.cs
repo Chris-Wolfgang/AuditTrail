@@ -57,11 +57,8 @@ internal static class AuditSchemaVersionStore
         await database.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var command = CreateReadCommand(context);
-            await using (command.ConfigureAwait(false))
-            {
-                return ToVersion(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false));
-            }
+            using var command = CreateReadCommand(context);
+            return ToVersion(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false));
         }
         catch (DbException ex) when (TableNotFoundIndicators.IsTableNotFound(ex))
         {
@@ -120,10 +117,9 @@ internal static class AuditSchemaVersionStore
         var column     = entityType.FindProperty(nameof(AuditSchemaVersion.Version))!
             .GetColumnName(StoreObjectIdentifier.Table(table, schema))!;
         var helper     = context.GetService<ISqlGenerationHelper>();
-        var from       = schema is null ? Delimit(helper, table) : Delimit(helper, schema) + "." + Delimit(helper, table);
 
         var command = context.Database.GetDbConnection().CreateCommand();
-        command.CommandText = "SELECT MAX(" + Delimit(helper, column) + ") FROM " + from;
+        command.CommandText = "SELECT MAX(" + Delimit(helper, column) + ") FROM " + Delimit(helper, table, schema);
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
         return command;
     }
@@ -140,10 +136,36 @@ internal static class AuditSchemaVersionStore
     internal static string Delimit(ISqlGenerationHelper helper, string identifier)
     {
         var delimited = helper.DelimitIdentifier(identifier);
-        return string.Equals(delimited, identifier, StringComparison.Ordinal)
-            ? "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
-            : delimited;
+        return IsBare(delimited, identifier) ? Quote(identifier) : delimited;
     }
+
+
+
+    /// <summary>
+    /// The table <paramref name="table"/> in <paramref name="schema"/>, named as the
+    /// provider names it: a provider without schemas (SQLite) leaves the schema out. For
+    /// a provider that leaves identifiers bare, both parts go in SQL-standard double
+    /// quotes, as <see cref="Delimit(ISqlGenerationHelper, string)"/> does.
+    /// </summary>
+    internal static string Delimit(ISqlGenerationHelper helper, string table, string? schema)
+    {
+        if (!IsBare(helper.DelimitIdentifier(table), table))
+        {
+            return helper.DelimitIdentifier(table, schema);
+        }
+
+        return schema is null ? Quote(table) : Quote(schema) + "." + Quote(table);
+    }
+
+
+
+    private static bool IsBare(string delimited, string identifier)
+        => string.Equals(delimited, identifier, StringComparison.Ordinal);
+
+
+
+    private static string Quote(string identifier)
+        => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
 
 
