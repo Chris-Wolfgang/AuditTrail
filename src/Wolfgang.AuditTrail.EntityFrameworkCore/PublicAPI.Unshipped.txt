@@ -1,1 +1,9 @@
 #nullable enable
+static Wolfgang.AuditTrail.Schema.DbContextAuditSchemaExtensions.VerifyAuditSchemaAsync(this Wolfgang.AuditTrail.AuditingDbContext! context, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException
+Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.AuditSchemaVersionMismatchException() -> void
+Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.AuditSchemaVersionMismatchException(int installedVersion, int expectedVersion) -> void
+Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.AuditSchemaVersionMismatchException(string! message) -> void
+Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.AuditSchemaVersionMismatchException(string! message, System.Exception! innerException) -> void
+Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.ExpectedVersion.get -> int
+Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.InstalledVersion.get -> int

@@ -58,7 +58,9 @@ public sealed class DbContextAuditSchemaExtensionsTests : IDisposable
     {
         await using var context = CreateContext();
 
+#pragma warning disable CS0618 // MigrateAuditSchemaAsync is obsolete (#592); this test covers it until removal.
         await context.MigrateAuditSchemaAsync();
+#pragma warning restore CS0618
 
         // Re-open with a verification context that knows only the audit model.
         await using var verify = CreateContext();
@@ -72,7 +74,9 @@ public sealed class DbContextAuditSchemaExtensionsTests : IDisposable
     {
         await using var context = CreateContext();
 
+#pragma warning disable CS0618 // MigrateAuditSchemaAsync is obsolete (#592); this test covers it until removal.
         var script = await context.MigrateAuditSchemaAsync(dryRun: true);
+#pragma warning restore CS0618
 
         Assert.False(string.IsNullOrWhiteSpace(script));
         Assert.Contains("AuditHeader", script, StringComparison.Ordinal);
@@ -89,8 +93,10 @@ public sealed class DbContextAuditSchemaExtensionsTests : IDisposable
     [Fact]
     public async Task MigrateAuditSchemaAsync_throws_on_null_context()
     {
+#pragma warning disable CS0618 // MigrateAuditSchemaAsync is obsolete (#592); this test covers it until removal.
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
             DbContextAuditSchemaExtensions.MigrateAuditSchemaAsync(context: null!));
+#pragma warning restore CS0618
     }
 }
 #endif

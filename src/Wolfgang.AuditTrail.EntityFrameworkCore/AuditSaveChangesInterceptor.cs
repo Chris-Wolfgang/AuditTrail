@@ -8,6 +8,9 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Entities;
 using Wolfgang.AuditTrail.Internal;
+#if NET8_0_OR_GREATER
+using Wolfgang.AuditTrail.Schema;
+#endif
 
 namespace Wolfgang.AuditTrail;
 
@@ -281,6 +284,14 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         context.SetItem(PendingItemsKey, pending);
         context.SetItem(TxIdItemsKey, _guidProvider());
 
+#if NET8_0_OR_GREATER
+        // See BeginAudit.
+        if (pending.Count > 0)
+        {
+            await AuditSchemaCheck.EnsureCurrentAsync(context, _options, cancellationToken).ConfigureAwait(false);
+        }
+#endif
+
         // Symmetric short-circuit with BeginAudit (sync): no pending audit
         // entries means no audit transaction.
         if (pending.Count > 0 && context.Database.CurrentTransaction is null)
@@ -387,6 +398,15 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         var pending = AuditCapture.CapturePending(context, _options);
         context.SetItem(PendingItemsKey, pending);
         context.SetItem(TxIdItemsKey, _guidProvider());
+
+#if NET8_0_OR_GREATER
+        // Backstop for a schema 'audittrail migrate' has not brought to this build's
+        // version: checked once per model and connection string, then remembered.
+        if (pending.Count > 0)
+        {
+            AuditSchemaCheck.EnsureCurrent(context, _options);
+        }
+#endif
 
         // No audit work means no transaction. Opening an owned BEGIN/COMMIT
         // when CapturePending returns empty just burns a database round-trip

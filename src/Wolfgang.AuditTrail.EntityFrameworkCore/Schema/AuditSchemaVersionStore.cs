@@ -26,6 +26,21 @@ internal static class AuditSchemaVersionStore
         CancellationToken cancellationToken
     )
     {
+        return await ReadInstalledVersionOrNullAsync(context, cancellationToken).ConfigureAwait(false) ?? 0;
+    }
+
+
+
+    /// <summary>
+    /// Returns the installed schema version, <c>0</c> if the version table exists but
+    /// has no row, or <c>null</c> if the version table does not exist.
+    /// </summary>
+    public static async Task<int?> ReadInstalledVersionOrNullAsync
+    (
+        AuditMigrationsDbContext context,
+        CancellationToken cancellationToken
+    )
+    {
         ArgumentNullException.ThrowIfNull(context);
 
         try
@@ -45,7 +60,32 @@ internal static class AuditSchemaVersionStore
             // denied, network errors, or malformed SQL still propagate so a
             // misconfigured environment fails loudly instead of pretending the
             // schema is missing.
-            return 0;
+            return null;
+        }
+    }
+
+
+
+    /// <summary>
+    /// Synchronous <see cref="ReadInstalledVersionOrNullAsync"/>, for the synchronous
+    /// <c>SaveChanges</c> path.
+    /// </summary>
+    public static int? ReadInstalledVersionOrNull(AuditMigrationsDbContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        try
+        {
+            var row = context.Set<AuditSchemaVersion>()
+                .AsNoTracking()
+                .OrderByDescending(v => v.Version)
+                .FirstOrDefault();
+
+            return row?.Version ?? 0;
+        }
+        catch (DbException ex) when (TableNotFoundIndicators.IsTableNotFound(ex))
+        {
+            return null;
         }
     }
 

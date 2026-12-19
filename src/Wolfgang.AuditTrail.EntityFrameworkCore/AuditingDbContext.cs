@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Entities;
 using Wolfgang.AuditTrail.Internal;
+#if NET8_0_OR_GREATER
+using Wolfgang.AuditTrail.Schema;
+#endif
 
 namespace Wolfgang.AuditTrail;
 
@@ -196,6 +199,12 @@ public abstract class AuditingDbContext : DbContext
 
         EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
 
+#if NET8_0_OR_GREATER
+        // Backstop for a schema 'audittrail migrate' has not brought to this build's
+        // version: checked once per model and connection string, then remembered.
+        AuditSchemaCheck.EnsureCurrent(this, _auditOptions);
+#endif
+
         // TransactionId is generated once and threaded through state so a retrying
         // execution strategy can detect "the commit actually succeeded but the response
         // was lost" via VerifyAuditCommitted.
@@ -210,6 +219,17 @@ public abstract class AuditingDbContext : DbContext
             return inlineResult;
         }
 
+        return SaveThroughStrategy(auditTransactionId);
+    }
+
+
+
+    /// <summary>
+    /// Runs the save inside the execution strategy's transaction, retrying as the strategy
+    /// decides, and accepts the change tracker once the transaction has committed.
+    /// </summary>
+    private int SaveThroughStrategy(Guid auditTransactionId)
+    {
         var strategy = Database.CreateExecutionStrategy();
         var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
 
@@ -263,6 +283,12 @@ public abstract class AuditingDbContext : DbContext
 
         EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
 
+#if NET8_0_OR_GREATER
+        await AuditSchemaCheck
+            .EnsureCurrentAsync(this, _auditOptions, cancellationToken)
+            .ConfigureAwait(false);
+#endif
+
         var auditTransactionId = _guidProvider();
 
         if (Database.CurrentTransaction is not null)
@@ -273,6 +299,14 @@ public abstract class AuditingDbContext : DbContext
             return inlineResult;
         }
 
+        return await SaveThroughStrategyAsync(auditTransactionId, cancellationToken).ConfigureAwait(false);
+    }
+
+
+
+    /// <summary>Async counterpart to <see cref="SaveThroughStrategy"/>.</summary>
+    private async Task<int> SaveThroughStrategyAsync(Guid auditTransactionId, CancellationToken cancellationToken)
+    {
         var strategy = Database.CreateExecutionStrategy();
         var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
 
@@ -291,7 +325,7 @@ public abstract class AuditingDbContext : DbContext
         }
         catch
         {
-            // See SaveChanges.
+            // See SaveThroughStrategy.
             ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
             throw;
         }

@@ -88,11 +88,25 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
 ### Create the audit tables
 
-On .NET 8 and later, install (or upgrade) just the audit tables with:
+Installing and upgrading the audit tables is a deployment step, not something the
+application does while it starts. Run the `audittrail` CLI (built from source, see the
+README) against the database before the application starts:
+
+```bash
+audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB
+audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB --dry-run   # print the SQL instead
+```
+
+On .NET 8 and later, check the installed version at startup. A database the command has
+not installed or upgraded fails here with `AuditSchemaVersionMismatchException`, whose
+message names both versions and the `audittrail migrate` command:
 
 ```csharp
-await ctx.MigrateAuditSchemaAsync();
+await ctx.VerifyAuditSchemaAsync();
 ```
+
+The first audited save on each connection runs the same check as a backstop.
+`MigrateAuditSchemaAsync()` is obsolete and will be removed in a later minor release.
 
 ## Next Steps
 
