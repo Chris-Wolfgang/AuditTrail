@@ -60,15 +60,9 @@ internal static class AuditCapture
     /// </summary>
     public static bool HasPending(DbContext context)
     {
-        foreach (var entry in context.ChangeTracker.Entries())
-        {
-            if (WouldCapture(entry))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        // A non-capturing lambda is cached by the compiler, so Any() allocates nothing
+        // beyond the enumerator the foreach it replaces already allocated.
+        return context.ChangeTracker.Entries().Any(static entry => WouldCapture(entry));
     }
 
 
