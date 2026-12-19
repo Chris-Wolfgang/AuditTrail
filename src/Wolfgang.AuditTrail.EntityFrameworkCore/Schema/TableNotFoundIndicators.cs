@@ -19,6 +19,7 @@ internal static class TableNotFoundIndicators
     // PostgreSQL: SQLSTATE 42P01 "undefined_table"
     // MySQL:      error 1146 "Table 'x.y' doesn't exist"
     // SQLite:     "no such table"
+    // Db2:        message SQL0204N "... is an undefined name" (SQLSTATE 42704)
     private static readonly string[] Patterns =
     {
         "no such table",                     // SQLite
@@ -27,6 +28,7 @@ internal static class TableNotFoundIndicators
         "does not exist",                    // PostgreSQL
         "undefined_table",                   // PostgreSQL SQLSTATE
         "42P01",                             // PostgreSQL SQLSTATE
+        "SQL0204N",                          // Db2
     };
 
     public static bool IsTableNotFound(DbException exception)
