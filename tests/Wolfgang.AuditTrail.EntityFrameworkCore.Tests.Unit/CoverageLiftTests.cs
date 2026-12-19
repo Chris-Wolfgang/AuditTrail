@@ -155,8 +155,10 @@ public class CoverageLiftTests
             messageGenerator: NoDiagnosticMessage.Format,
             context:          null);
 
-        await sut.SaveChangesCanceledAsync(eventData);
-        // Reaching here means the "context is null" early-return ran cleanly.
+        var ex = await Record.ExceptionAsync(() => sut.SaveChangesCanceledAsync(eventData));
+
+        // The "context is null" early-return ran cleanly.
+        Assert.Null(ex);
     }
 
 
@@ -165,10 +167,14 @@ public class CoverageLiftTests
     public async Task SaveChangesCanceledAsync_with_live_context_runs_AbortAuditAsync()
     {
         // No owned transaction in the bag → AbortAuditAsync's null-tx branch
-        // runs to completion. This covers the full success path of the cancel
-        // hook (the catch-swallow branch is covered by a separate test below).
+        // runs to completion and clears the pending audit state. This covers
+        // the full success path of the cancel hook (the catch-swallow branch
+        // is covered by a separate test below).
+        const string TxIdKey = "Wolfgang.AuditTrail.TransactionId";
+
         using var fixture = new InterceptorFixture();
         await using var ctx = fixture.CreateContext();
+        ctx.SetItem(TxIdKey, Guid.NewGuid());
 
         var sut = new AuditSaveChangesInterceptor(fixture.UserProvider, fixture.Options);
 
@@ -178,6 +184,8 @@ public class CoverageLiftTests
             context:          ctx);
 
         await sut.SaveChangesCanceledAsync(eventData);
+
+        Assert.Null(ctx.GetItem<object>(TxIdKey));
     }
 #endif
 
