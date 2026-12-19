@@ -2310,7 +2310,9 @@ jobs:
           dotnet build -c Release --no-restore
 
       - name: Install JetBrains.ReSharper.GlobalTools
-        run: dotnet tool install -g JetBrains.ReSharper.GlobalTools
+        # Version from .config/dotnet-tools.json (Dependabot keeps it current), so a new
+        # InspectCode rule set cannot change the verdict without a commit.
+        run: dotnet tool install -g JetBrains.ReSharper.GlobalTools --version "$(jq -r '.tools["jetbrains.resharper.globaltools"].version' .config/dotnet-tools.json)"
 
       - name: Run InspectCode
         run: |

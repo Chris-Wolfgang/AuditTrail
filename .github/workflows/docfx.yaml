@@ -147,7 +147,10 @@ jobs:
         shell: pwsh
 
       - name: Install DocFX
-        run: dotnet tool update docfx --global || dotnet tool install docfx --global
+        # Version from .config/dotnet-tools.json (Dependabot keeps it current), so a new
+        # DocFX release cannot change a release's docs deploy without a commit here.
+        # `update --version` installs it when absent.
+        run: dotnet tool update docfx --global --version ((Get-Content .config/dotnet-tools.json -Raw | ConvertFrom-Json).tools.'docfx'.version)
         shell: pwsh
 
       - name: Build DocFX Metadata
