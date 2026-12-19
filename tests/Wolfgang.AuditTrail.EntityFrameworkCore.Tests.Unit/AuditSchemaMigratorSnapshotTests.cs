@@ -18,7 +18,7 @@ namespace Wolfgang.AuditTrail.Tests.Unit;
 /// <see cref="AuditSchemaMigratorTests"/> prove the right tables appear, but they
 /// can't catch format drift in the rest of the script — a column type that
 /// changes, a constraint that disappears, the version-stamp <c>INSERT</c> that
-/// stops emitting. The full script is captured here as a <c>.verified.txt</c>
+/// stops emitting. The full script is captured here as a <c>.verified.sql</c>
 /// snapshot so any unintended change to the generated SQL fails the build and is
 /// reviewed deliberately.
 ///

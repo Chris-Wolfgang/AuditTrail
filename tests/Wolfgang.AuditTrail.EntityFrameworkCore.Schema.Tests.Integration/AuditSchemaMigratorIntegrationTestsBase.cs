@@ -170,8 +170,8 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
     /// <para>
     /// The version-1 database comes from <see cref="FrozenInstallScripts"/>,
     /// the DDL the version-1 build actually emitted, not from a reconstruction.
-    /// While the library still installs version 1 the upgrade is a no-op and
-    /// the fact reduces to "the frozen script and the migrator agree", which is
+    /// The library installs version 2, so the fact proves the version-1 to 2
+    /// upgrade converges on a fresh install; the replay itself is also
     /// what validates the frozen script in the first place.
     /// </para>
     /// </remarks>

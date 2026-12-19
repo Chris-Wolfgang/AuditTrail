@@ -26,7 +26,8 @@
     <!--
       Inherited through the project reference to Wolfgang.AuditTrail.Cli: the
       same SqlClient dependency chain brings System.Security.Cryptography.Pkcs
-      9.0.x in here too, so the same override is needed to keep restore clean.
+      9.0.x in here too, so the same 11.0.0 override is needed to keep restore
+      clean.
     -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
   </ItemGroup>
