@@ -1571,16 +1571,23 @@ jobs:
             exit 0
           fi
 
-          # Assemblies that actually ran tests in this job, recorded as Stage 3 does. This step is
-          # Stage 3's test step minus the coverage collection (Stage 1 gates coverage), kept
-          # line for line so a fix to one is easy to carry to the others.
+          # Three ledgers of "<tfm> <assembly name>" lines, compared after the loop:
+          #   expected - every TFM of every project under tests/ that is evaluated below;
+          #   ran      - the TFMs whose tests ran here;
+          #   skipped  - the TFMs this stage skips by a stated rule: no ARM64-compatible
+          #              TFM, an explicit IsTestProject=false opt-out, or a TFM this stage
+          #              does not run (.NET Framework, netcoreapp3.1, net5.0).
+          # An expected line that is neither ran nor skipped fails the step, so a project
+          # or TFM that drops out of the loop is caught. Projects skipped for
+          # RequiresLinuxContainers are never evaluated, so they are not expected. This
+          # step is Stage 3's test step minus the coverage collection (Stage 1 gates
+          # coverage); Stages 4 and 5 are kept line for line.
           ran_assemblies_file="$RUNNER_TEMP/stage4-ran-test-assemblies.txt"
           : > "$ran_assemblies_file"
-
-          # Assembly names of EVERY project under tests/ (ran here or not), as MSBuild
-          # evaluates them per TFM; a failed or empty evaluation fails the step (see Stage 1).
           test_assemblies_file="$RUNNER_TEMP/stage4-test-assembly-names.txt"
           : > "$test_assemblies_file"
+          skipped_assemblies_file="$RUNNER_TEMP/stage4-skipped-test-assemblies.txt"
+          : > "$skipped_assemblies_file"
 
           # while-read rather than mapfile: macOS runners ship bash 3.2, which has no
           # mapfile (the step would die with exit 127 before running a single test).
@@ -1662,7 +1669,8 @@ jobs:
             frameworks=$(printf '%s' "$tfm_raw" | tr ';' '\n' | grep -E '^net(6\.0|7\.0|8\.0|9\.0|10\.0|11\.0)$' || true)
 
             # Evaluate the assembly name per TFM through MSBuild, like TargetFrameworks
-            # above (see Stage 1 for why a raw <AssemblyName> grep is not enough).
+            # above: a raw <AssemblyName> grep misses a name set through a property or an
+            # imported props file, and the name can differ per TFM.
             # Every TFM is evaluated, not only the ones this stage runs. A failed or
             # empty evaluation fails the step.
             asm_by_fw=""
@@ -1676,11 +1684,14 @@ jobs:
                 echo "::error file=$test_proj::MSBuild evaluated an empty AssemblyName for $test_proj ($fw)"; exit 1
               fi
               asm_by_fw="${asm_by_fw}${fw} ${asm}"$'\n'
-              echo "$asm" >> "$test_assemblies_file"
-            done < <(printf '%s' "$tfm_raw" | tr ';' '\n')
+              echo "$fw $asm" >> "$test_assemblies_file"
+            # The trailing newline matters: without it `read` drops the last TFM, so a
+            # single-TFM project was never recorded and a multi-TFM project lost its last one.
+            done < <(printf '%s\n' "$tfm_raw" | tr ';' '\n')
             
             if [ -z "$frameworks" ]; then
               echo "⊘ Skipping: No compatible .NET 6.0-10.0 target frameworks found (ARM64 required)"
+              printf '%s' "$asm_by_fw" >> "$skipped_assemblies_file"
               echo ""
               continue
             fi
@@ -1713,6 +1724,7 @@ jobs:
             done <<< "$frameworks"
             if [ "$opted_out" = true ]; then
               echo "⊘ Skipping: opted out of dotnet test (<IsTestProject>false</IsTestProject> is set explicitly)"
+              printf '%s' "$asm_by_fw" >> "$skipped_assemblies_file"
               echo ""
               continue
             fi
@@ -1722,6 +1734,8 @@ jobs:
             fi
 
             echo "Target frameworks: $(echo "$frameworks" | tr '\n' ' ')"
+            # The project's other TFMs are not run on this stage: skipped by rule.
+            printf '%s' "$asm_by_fw" | awk -v run=" $(printf '%s' "$frameworks" | tr '\n' ' ') " 'index(run, " " $1 " ") == 0' >> "$skipped_assemblies_file"
             echo "| $(basename "$test_proj") | $(echo "$frameworks" | tr '\n' ' ') |" >> "$GITHUB_STEP_SUMMARY"
             echo ""
             
@@ -1743,12 +1757,29 @@ jobs:
                 exit 1
               fi
               rm -f "$test_log"
-              # Record the evaluated name for THIS TFM (it can differ per TFM); the
-              # row check de-duplicates.
-              printf '%s' "$asm_by_fw" | awk -v fw="$fw" '$1 == fw { print $2 }' >> "$ran_assemblies_file"
+              # Record "<tfm> <name>" for THIS TFM (the name can differ per TFM).
+              ran_entry=$(printf '%s' "$asm_by_fw" | awk -v fw="$fw" '$1 == fw')
+              if [ -z "$ran_entry" ]; then
+                echo "::error file=$test_proj::Tests ran for $fw but no assembly name was evaluated for it, so the run cannot be recorded."
+                exit 1
+              fi
+              echo "$ran_entry" >> "$ran_assemblies_file"
             done <<< "$frameworks"
             echo ""
           done
+
+          # Compare the ledgers (see their comment at the top of this step).
+          if ! grep -q '[^[:space:]]' "$ran_assemblies_file"; then
+            echo "❌ No test assembly ran on this stage - refusing to pass a stage that tested nothing (Stage 3 refuses the same)."
+            exit 1
+          fi
+          missing=$(sort -u "$test_assemblies_file" | grep -vxF -f <(sort -u "$ran_assemblies_file" "$skipped_assemblies_file") || true)
+          if [ -n "$missing" ]; then
+            echo "❌ Expected test assemblies did not run on this stage and no rule skipped them (<tfm> <assembly>):"
+            printf '%s\n' "$missing"
+            exit 1
+          fi
+          echo "✅ Every expected test assembly ran here or was skipped by a stated rule."
 
   test-windows-arm64:
     name: "Stage 5: Windows ARM64 Tests"
@@ -1913,16 +1944,23 @@ jobs:
             exit 0
           fi
 
-          # Assemblies that actually ran tests in this job, recorded as Stage 3 does. This step is
-          # Stage 3's test step minus the coverage collection (Stage 1 gates coverage), kept
-          # line for line so a fix to one is easy to carry to the others.
+          # Three ledgers of "<tfm> <assembly name>" lines, compared after the loop:
+          #   expected - every TFM of every project under tests/ that is evaluated below;
+          #   ran      - the TFMs whose tests ran here;
+          #   skipped  - the TFMs this stage skips by a stated rule: no ARM64-compatible
+          #              TFM, an explicit IsTestProject=false opt-out, or a TFM this stage
+          #              does not run (.NET Framework, netcoreapp3.1, net5.0).
+          # An expected line that is neither ran nor skipped fails the step, so a project
+          # or TFM that drops out of the loop is caught. Projects skipped for
+          # RequiresLinuxContainers are never evaluated, so they are not expected. This
+          # step is Stage 3's test step minus the coverage collection (Stage 1 gates
+          # coverage); Stages 4 and 5 are kept line for line.
           ran_assemblies_file="$RUNNER_TEMP/stage5-ran-test-assemblies.txt"
           : > "$ran_assemblies_file"
-
-          # Assembly names of EVERY project under tests/ (ran here or not), as MSBuild
-          # evaluates them per TFM; a failed or empty evaluation fails the step (see Stage 1).
           test_assemblies_file="$RUNNER_TEMP/stage5-test-assembly-names.txt"
           : > "$test_assemblies_file"
+          skipped_assemblies_file="$RUNNER_TEMP/stage5-skipped-test-assemblies.txt"
+          : > "$skipped_assemblies_file"
 
           # while-read rather than mapfile: macOS runners ship bash 3.2, which has no
           # mapfile (the step would die with exit 127 before running a single test).
@@ -2004,7 +2042,8 @@ jobs:
             frameworks=$(printf '%s' "$tfm_raw" | tr ';' '\n' | grep -E '^net(6\.0|7\.0|8\.0|9\.0|10\.0|11\.0)$' || true)
 
             # Evaluate the assembly name per TFM through MSBuild, like TargetFrameworks
-            # above (see Stage 1 for why a raw <AssemblyName> grep is not enough).
+            # above: a raw <AssemblyName> grep misses a name set through a property or an
+            # imported props file, and the name can differ per TFM.
             # Every TFM is evaluated, not only the ones this stage runs. A failed or
             # empty evaluation fails the step.
             asm_by_fw=""
@@ -2018,11 +2057,14 @@ jobs:
                 echo "::error file=$test_proj::MSBuild evaluated an empty AssemblyName for $test_proj ($fw)"; exit 1
               fi
               asm_by_fw="${asm_by_fw}${fw} ${asm}"$'\n'
-              echo "$asm" >> "$test_assemblies_file"
-            done < <(printf '%s' "$tfm_raw" | tr ';' '\n')
+              echo "$fw $asm" >> "$test_assemblies_file"
+            # The trailing newline matters: without it `read` drops the last TFM, so a
+            # single-TFM project was never recorded and a multi-TFM project lost its last one.
+            done < <(printf '%s\n' "$tfm_raw" | tr ';' '\n')
             
             if [ -z "$frameworks" ]; then
               echo "⊘ Skipping: No compatible .NET 6.0-10.0 target frameworks found (ARM64 required)"
+              printf '%s' "$asm_by_fw" >> "$skipped_assemblies_file"
               echo ""
               continue
             fi
@@ -2055,6 +2097,7 @@ jobs:
             done <<< "$frameworks"
             if [ "$opted_out" = true ]; then
               echo "⊘ Skipping: opted out of dotnet test (<IsTestProject>false</IsTestProject> is set explicitly)"
+              printf '%s' "$asm_by_fw" >> "$skipped_assemblies_file"
               echo ""
               continue
             fi
@@ -2064,6 +2107,8 @@ jobs:
             fi
 
             echo "Target frameworks: $(echo "$frameworks" | tr '\n' ' ')"
+            # The project's other TFMs are not run on this stage: skipped by rule.
+            printf '%s' "$asm_by_fw" | awk -v run=" $(printf '%s' "$frameworks" | tr '\n' ' ') " 'index(run, " " $1 " ") == 0' >> "$skipped_assemblies_file"
             echo "| $(basename "$test_proj") | $(echo "$frameworks" | tr '\n' ' ') |" >> "$GITHUB_STEP_SUMMARY"
             echo ""
             
@@ -2085,12 +2130,29 @@ jobs:
                 exit 1
               fi
               rm -f "$test_log"
-              # Record the evaluated name for THIS TFM (it can differ per TFM); the
-              # row check de-duplicates.
-              printf '%s' "$asm_by_fw" | awk -v fw="$fw" '$1 == fw { print $2 }' >> "$ran_assemblies_file"
+              # Record "<tfm> <name>" for THIS TFM (the name can differ per TFM).
+              ran_entry=$(printf '%s' "$asm_by_fw" | awk -v fw="$fw" '$1 == fw')
+              if [ -z "$ran_entry" ]; then
+                echo "::error file=$test_proj::Tests ran for $fw but no assembly name was evaluated for it, so the run cannot be recorded."
+                exit 1
+              fi
+              echo "$ran_entry" >> "$ran_assemblies_file"
             done <<< "$frameworks"
             echo ""
           done
+
+          # Compare the ledgers (see their comment at the top of this step).
+          if ! grep -q '[^[:space:]]' "$ran_assemblies_file"; then
+            echo "❌ No test assembly ran on this stage - refusing to pass a stage that tested nothing (Stage 3 refuses the same)."
+            exit 1
+          fi
+          missing=$(sort -u "$test_assemblies_file" | grep -vxF -f <(sort -u "$ran_assemblies_file" "$skipped_assemblies_file") || true)
+          if [ -n "$missing" ]; then
+            echo "❌ Expected test assemblies did not run on this stage and no rule skipped them (<tfm> <assembly>):"
+            printf '%s\n' "$missing"
+            exit 1
+          fi
+          echo "✅ Every expected test assembly ran here or was skipped by a stated rule."
 
   # ============================================================================
   # Security Scan (Runs in parallel, independently of .NET jobs)
