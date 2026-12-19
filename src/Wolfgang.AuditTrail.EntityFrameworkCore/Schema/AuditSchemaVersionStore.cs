@@ -1,9 +1,13 @@
 using System;
 using System.Data.Common;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Wolfgang.AuditTrail.Schema;
 
@@ -11,8 +15,9 @@ namespace Wolfgang.AuditTrail.Schema;
 
 /// <summary>
 /// Reads and writes the single row in <c>__AuditSchemaVersion</c> that records
-/// the installed audit-schema version. Implemented via EF Core LINQ rather than
-/// raw SQL so the queries stay provider-agnostic.
+/// the installed audit-schema version. The version is read with a raw command whose
+/// identifiers the provider delimits, not with LINQ: EF Core aliases the table by the
+/// first letter of its name, <c>_</c>, and Db2 rejects that bare alias (SQL0007N).
 /// </summary>
 internal static class AuditSchemaVersionStore
 {
@@ -48,15 +53,15 @@ internal static class AuditSchemaVersionStore
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        var database = context.Database;
+        await database.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var row = await context.Set<AuditSchemaVersion>()
-                .AsNoTracking()
-                .OrderByDescending(v => v.Version)
-                .FirstOrDefaultAsync(cancellationToken)
-                .ConfigureAwait(false);
-
-            return row?.Version ?? 0;
+            var command = CreateReadCommand(context);
+            await using (command.ConfigureAwait(false))
+            {
+                return ToVersion(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false));
+            }
         }
         catch (DbException ex) when (TableNotFoundIndicators.IsTableNotFound(ex))
         {
@@ -66,6 +71,10 @@ internal static class AuditSchemaVersionStore
             // misconfigured environment fails loudly instead of pretending the
             // schema is missing.
             return null;
+        }
+        finally
+        {
+            await database.CloseConnectionAsync().ConfigureAwait(false);
         }
     }
 
@@ -79,19 +88,69 @@ internal static class AuditSchemaVersionStore
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        var database = context.Database;
+        database.OpenConnection();
         try
         {
-            var row = context.Set<AuditSchemaVersion>()
-                .AsNoTracking()
-                .OrderByDescending(v => v.Version)
-                .FirstOrDefault();
-
-            return row?.Version ?? 0;
+            using var command = CreateReadCommand(context);
+            return ToVersion(command.ExecuteScalar());
         }
         catch (DbException ex) when (TableNotFoundIndicators.IsTableNotFound(ex))
         {
             return null;
         }
+        finally
+        {
+            database.CloseConnection();
+        }
+    }
+
+
+
+    /// <summary>
+    /// The command that reads the highest recorded version: <c>SELECT MAX(Version)</c>
+    /// over the version table, with the table, schema and column named as the model maps
+    /// them and delimited by the provider. It joins the context's current transaction.
+    /// </summary>
+    private static DbCommand CreateReadCommand(AuditMigrationsDbContext context)
+    {
+        var entityType = context.Model.FindEntityType(typeof(AuditSchemaVersion))!;
+        var table      = entityType.GetTableName()!;
+        var schema     = entityType.GetSchema();
+        var column     = entityType.FindProperty(nameof(AuditSchemaVersion.Version))!
+            .GetColumnName(StoreObjectIdentifier.Table(table, schema))!;
+        var helper     = context.GetService<ISqlGenerationHelper>();
+        var from       = schema is null ? Delimit(helper, table) : Delimit(helper, schema) + "." + Delimit(helper, table);
+
+        var command = context.Database.GetDbConnection().CreateCommand();
+        command.CommandText = "SELECT MAX(" + Delimit(helper, column) + ") FROM " + from;
+        command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
+        return command;
+    }
+
+
+
+    /// <summary>
+    /// <paramref name="identifier"/> delimited by the provider, or in SQL-standard double
+    /// quotes when the provider leaves it bare. IBM's Db2 provider does not delimit, and
+    /// the default name <c>__AuditSchemaVersion</c> is only valid on Db2 as a delimited
+    /// identifier: bare, Db2 reads the leading underscores as a conditional-compilation
+    /// directive (SQL20521N).
+    /// </summary>
+    internal static string Delimit(ISqlGenerationHelper helper, string identifier)
+    {
+        var delimited = helper.DelimitIdentifier(identifier);
+        return string.Equals(delimited, identifier, StringComparison.Ordinal)
+            ? "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
+            : delimited;
+    }
+
+
+
+    /// <summary><c>0</c> for an empty table (<c>MAX</c> over no rows is <c>NULL</c>), else the version.</summary>
+    private static int ToVersion(object? value)
+    {
+        return value is DBNull ? 0 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
     }
 
 
