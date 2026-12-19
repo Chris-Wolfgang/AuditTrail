@@ -113,9 +113,9 @@
       provider) brings the 9.0.x line, and Oracle.EntityFrameworkCore and
       IBM.EntityFrameworkCore bring 8.0.1. Pkcs carries the CVE-2026-70162 and
       CVE-2026-84008 denial-of-service advisories up to 8.0.1, 9.0.20 and
-      10.0.12, which trip NU1902/NU1903 (warning as error). One override to the
-      patched 10.0.x release covers both chains and matches this slot's target
-      framework. The net8.0 slot needs no equivalent: Pomelo reaches MySQL
+      10.0.12, which trip NU1902/NU1903 (warning as error). One override to
+      11.0.0, past every affected range, covers both chains on the net10.0 and
+      net11.0 slots. The net8.0 slot needs no equivalent: Pomelo reaches MySQL
       through MySqlConnector, which does not depend on Pkcs at all.
     -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
