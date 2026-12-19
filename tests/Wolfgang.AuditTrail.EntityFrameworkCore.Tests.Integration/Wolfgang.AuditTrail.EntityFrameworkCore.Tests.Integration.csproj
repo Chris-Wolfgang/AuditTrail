@@ -89,6 +89,7 @@
     <Compile Remove="PostgresAuditTests.cs" />
     <Compile Remove="OracleAuditTests.cs" />
     <Compile Remove="Db2AuditTests.cs" />
+    <Compile Remove="Db2TableOnlyDatabaseCreatorLogicTests.cs" />
     <Compile Remove="TestSupport\SqlServerFixture.cs" />
     <Compile Remove="TestSupport\PostgresFixture.cs" />
     <Compile Remove="TestSupport\OracleFixture.cs" />
