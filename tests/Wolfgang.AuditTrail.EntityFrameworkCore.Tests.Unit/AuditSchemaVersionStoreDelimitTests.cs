@@ -1,6 +1,9 @@
+using System;
+using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Schema;
 using Wolfgang.AuditTrail.Serializers;
@@ -13,14 +16,43 @@ namespace Wolfgang.AuditTrail.Tests.Unit;
 /// <summary>
 /// The version read names the table through the provider's delimiter, and falls back to
 /// SQL-standard double quotes for a provider that leaves identifiers bare, as IBM's Db2
-/// provider does (#592).
+/// provider does (#592). The helpers are SQLite's real <see cref="ISqlGenerationHelper"/>,
+/// either as is or behind a proxy that changes how it delimits a single identifier.
 /// </summary>
-public sealed class AuditSchemaVersionStoreDelimitTests
+public sealed class AuditSchemaVersionStoreDelimitTests : IDisposable
 {
+    private readonly SqliteConnection _connection = new("DataSource=:memory:");
+
+    private readonly AuditMigrationsDbContext _context;
+
+
+
+    public AuditSchemaVersionStoreDelimitTests()
+    {
+        _connection.Open();
+        var options = new AuditOptions
+        {
+            ValueSerializer = new StringAuditValueSerializer(),
+            EntityKeySerializer = new PipeDelimitedEntityKeySerializer(),
+        };
+        var builder = new DbContextOptionsBuilder<AuditMigrationsDbContext>().UseSqlite(_connection);
+        _context = new AuditMigrationsDbContext(builder.Options, options);
+    }
+
+
+
+    public void Dispose()
+    {
+        _context.Dispose();
+        _connection.Dispose();
+    }
+
+
+
     [Fact]
     public void An_identifier_the_provider_delimits_keeps_the_providers_delimiters()
     {
-        var helper = new BracketHelper();
+        var helper = Helper(static identifier => "[" + identifier + "]");
 
         Assert.Equal("[__AuditSchemaVersion]", AuditSchemaVersionStore.Delimit(helper, "__AuditSchemaVersion"));
     }
@@ -30,7 +62,7 @@ public sealed class AuditSchemaVersionStoreDelimitTests
     [Fact]
     public void An_identifier_the_provider_leaves_bare_is_put_in_double_quotes()
     {
-        var helper = new BareHelper();
+        var helper = Helper(static identifier => identifier);
 
         Assert.Equal("\"__AuditSchemaVersion\"", AuditSchemaVersionStore.Delimit(helper, "__AuditSchemaVersion"));
     }
@@ -40,7 +72,7 @@ public sealed class AuditSchemaVersionStoreDelimitTests
     [Fact]
     public void A_double_quote_inside_a_bare_identifier_is_doubled()
     {
-        var helper = new BareHelper();
+        var helper = Helper(static identifier => identifier);
 
         Assert.Equal("\"odd\"\"name\"", AuditSchemaVersionStore.Delimit(helper, "odd\"name"));
     }
@@ -48,11 +80,13 @@ public sealed class AuditSchemaVersionStoreDelimitTests
 
 
     [Fact]
-    public void A_schema_qualified_table_the_provider_delimits_uses_the_providers_two_part_name()
+    public void A_schema_qualified_table_the_provider_delimits_is_named_as_the_provider_names_it()
     {
-        var helper = new BracketHelper();
+        // The two-part name is SQLite's own (the proxy forwards it), and SQLite has no
+        // schemas, so it leaves the schema out.
+        var helper = Helper(static identifier => "[" + identifier + "]");
 
-        Assert.Equal("[audit].[__AuditSchemaVersion]", AuditSchemaVersionStore.Delimit(helper, "__AuditSchemaVersion", "audit"));
+        Assert.Equal("\"__AuditSchemaVersion\"", AuditSchemaVersionStore.Delimit(helper, "__AuditSchemaVersion", "audit"));
     }
 
 
@@ -60,7 +94,7 @@ public sealed class AuditSchemaVersionStoreDelimitTests
     [Fact]
     public void A_schema_qualified_table_the_provider_leaves_bare_puts_both_parts_in_double_quotes()
     {
-        var helper = new BareHelper();
+        var helper = Helper(static identifier => identifier);
 
         Assert.Equal("\"audit\".\"__AuditSchemaVersion\"", AuditSchemaVersionStore.Delimit(helper, "__AuditSchemaVersion", "audit"));
     }
@@ -70,7 +104,7 @@ public sealed class AuditSchemaVersionStoreDelimitTests
     [Fact]
     public void A_table_without_a_schema_the_provider_leaves_bare_is_put_in_double_quotes()
     {
-        var helper = new BareHelper();
+        var helper = Helper(static identifier => identifier);
 
         Assert.Equal("\"__AuditSchemaVersion\"", AuditSchemaVersionStore.Delimit(helper, "__AuditSchemaVersion", schema: null));
     }
@@ -100,29 +134,43 @@ public sealed class AuditSchemaVersionStoreDelimitTests
 
 
 
-    private sealed class BareHelper : RelationalSqlGenerationHelper
+    /// <summary>
+    /// SQLite's helper, except that a single identifier is delimited by
+    /// <paramref name="delimit"/>.
+    /// </summary>
+    private ISqlGenerationHelper Helper(Func<string, string> delimit)
     {
-        public BareHelper()
-            : base(new RelationalSqlGenerationHelperDependencies())
-        {
-        }
-
-
-
-        public override string DelimitIdentifier(string identifier) => identifier;
+        var helper = DispatchProxy.Create<ISqlGenerationHelper, DelimitingProxy>();
+        var proxy  = (DelimitingProxy)(object)helper;
+        proxy.Inner    = _context.GetService<ISqlGenerationHelper>();
+        proxy.Delimit  = delimit;
+        return helper;
     }
 
 
 
-    private sealed class BracketHelper : RelationalSqlGenerationHelper
+    /// <summary>
+    /// Forwards every call to <see cref="Inner"/> but
+    /// <see cref="ISqlGenerationHelper.DelimitIdentifier(string)"/>, which it answers with
+    /// <see cref="Delimit"/>. A proxy, because the members of the public interface differ
+    /// between EF Core versions.
+    /// </summary>
+    public class DelimitingProxy : DispatchProxy
     {
-        public BracketHelper()
-            : base(new RelationalSqlGenerationHelperDependencies())
+        internal ISqlGenerationHelper Inner { get; set; } = null!;
+
+        internal Func<string, string> Delimit { get; set; } = null!;
+
+
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
+            ArgumentNullException.ThrowIfNull(targetMethod);
+
+            return string.Equals(targetMethod.Name, nameof(ISqlGenerationHelper.DelimitIdentifier), StringComparison.Ordinal)
+                   && args is [string identifier]
+                ? Delimit(identifier)
+                : targetMethod.Invoke(Inner, args);
         }
-
-
-
-        public override string DelimitIdentifier(string identifier) => "[" + identifier + "]";
     }
 }

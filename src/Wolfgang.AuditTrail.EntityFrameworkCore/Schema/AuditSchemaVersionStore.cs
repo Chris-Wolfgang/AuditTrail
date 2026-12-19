@@ -129,7 +129,9 @@ internal static class AuditSchemaVersionStore
         var helper     = context.GetService<ISqlGenerationHelper>();
 
         var command = context.Database.GetDbConnection().CreateCommand();
+#pragma warning disable S2077 // Identifiers come from the EF model, delimited by the provider's ISqlGenerationHelper or SQL-standard quotes; no user input. Identifiers cannot be parameterized.
         command.CommandText = "SELECT MAX(" + Delimit(helper, column) + ") FROM " + Delimit(helper, table, schema);
+#pragma warning restore S2077
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
         return command;
     }
