@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -190,8 +189,7 @@ public abstract class AuditingDbContext : DbContext
         // verifySucceeded looks for AuditHeader rows tagged with our TransactionId —
         // and none would exist, so a transient commit-lost failure could cause the
         // strategy to retry the user save.
-        var pending = AuditCapture.CapturePending(this, _auditOptions);
-        if (pending.Count == 0)
+        if (!AuditCapture.HasPending(this))
         {
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
@@ -207,13 +205,13 @@ public abstract class AuditingDbContext : DbContext
         // just run inline; commit/rollback remains the consumer's responsibility.
         if (Database.CurrentTransaction is not null)
         {
-            var inlineResult = SaveWithAuditInline(auditTransactionId, pending);
+            var inlineResult = SaveWithAuditInline(auditTransactionId);
             ChangeTracker.AcceptAllChanges();
             return inlineResult;
         }
 
         var strategy = Database.CreateExecutionStrategy();
-        var attempt  = new SaveAttempt(this, auditTransactionId, pending, CaptureSnapshotIfRetrying(strategy));
+        var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
 
         int result;
         try
@@ -256,8 +254,7 @@ public abstract class AuditingDbContext : DbContext
         }
 
         // See SaveChanges for the no-op short-circuit rationale.
-        var pending = AuditCapture.CapturePending(this, _auditOptions);
-        if (pending.Count == 0)
+        if (!AuditCapture.HasPending(this))
         {
             return await base
                 .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
@@ -270,14 +267,14 @@ public abstract class AuditingDbContext : DbContext
 
         if (Database.CurrentTransaction is not null)
         {
-            var inlineResult = await SaveWithAuditInlineAsync(auditTransactionId, pending, cancellationToken)
+            var inlineResult = await SaveWithAuditInlineAsync(auditTransactionId, cancellationToken)
                 .ConfigureAwait(false);
             ChangeTracker.AcceptAllChanges();
             return inlineResult;
         }
 
         var strategy = Database.CreateExecutionStrategy();
-        var attempt  = new SaveAttempt(this, auditTransactionId, pending, CaptureSnapshotIfRetrying(strategy));
+        var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
 
         int result;
         try
@@ -322,7 +319,7 @@ public abstract class AuditingDbContext : DbContext
     private int RunAttempt(SaveAttempt attempt)
     {
         attempt.BeginAttempt();
-        return SaveWithAuditInline(attempt.TransactionId, attempt.Pending);
+        return SaveWithAuditInline(attempt.TransactionId);
     }
 
 
@@ -330,7 +327,7 @@ public abstract class AuditingDbContext : DbContext
     private Task<int> RunAttemptAsync(SaveAttempt attempt, CancellationToken cancellationToken)
     {
         attempt.BeginAttempt();
-        return SaveWithAuditInlineAsync(attempt.TransactionId, attempt.Pending, cancellationToken);
+        return SaveWithAuditInlineAsync(attempt.TransactionId, cancellationToken);
     }
 
 
@@ -341,13 +338,16 @@ public abstract class AuditingDbContext : DbContext
     /// audit-pass save would write them a second time; a retrying strategy undoes that
     /// through <see cref="SaveAttempt.BeginAttempt"/> before it runs the save again.
     /// </summary>
-    private int SaveWithAuditInline
-    (
-        Guid transactionId,
-        List<PendingAuditEntry> pending
-    )
+    /// <remarks>
+    /// The audit snapshot is taken after the user pass and before it is accepted. Every
+    /// <c>SavingChanges</c> interceptor and event handler has run by then, so a column one
+    /// of them set (a <c>ModifiedAt</c> / <c>ModifiedBy</c> stamp) is still flagged as
+    /// modified and gets its detail row, and store-generated values are already readable.
+    /// </remarks>
+    private int SaveWithAuditInline(Guid transactionId)
     {
         var result = base.SaveChanges(acceptAllChangesOnSuccess: false);
+        var pending = AuditCapture.CapturePending(this, _auditOptions);
         ChangeTracker.AcceptAllChanges();
 
         try
@@ -372,16 +372,12 @@ public abstract class AuditingDbContext : DbContext
 
 
 
-    private async Task<int> SaveWithAuditInlineAsync
-    (
-        Guid transactionId,
-        List<PendingAuditEntry> pending,
-        CancellationToken cancellationToken
-    )
+    private async Task<int> SaveWithAuditInlineAsync(Guid transactionId, CancellationToken cancellationToken)
     {
         var result = await base
             .SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken)
             .ConfigureAwait(false);
+        var pending = AuditCapture.CapturePending(this, _auditOptions);
         ChangeTracker.AcceptAllChanges();
 
         try
@@ -478,13 +474,11 @@ public abstract class AuditingDbContext : DbContext
         (
             AuditingDbContext context,
             Guid transactionId,
-            List<PendingAuditEntry> pending,
             ChangeTrackerSnapshot? snapshot
         )
         {
             Context = context;
             TransactionId = transactionId;
-            Pending = pending;
             _snapshot = snapshot;
         }
 
@@ -493,8 +487,6 @@ public abstract class AuditingDbContext : DbContext
         public AuditingDbContext Context { get; }
 
         public Guid TransactionId { get; }
-
-        public List<PendingAuditEntry> Pending { get; }
 
 
 
