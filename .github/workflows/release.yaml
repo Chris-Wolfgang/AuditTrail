@@ -714,7 +714,7 @@ jobs:
             $sbomPath = Join-Path $sbomDir $sbomName
 
             Write-Host "📋 Generating SBOM for $($proj.Name)" -ForegroundColor Cyan
-            dotnet CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
+            dotnet-CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
 
             if ($LASTEXITCODE -ne 0 -or -not (Test-Path $sbomPath)) {
               Write-Host "::error::SBOM generation failed for $($proj.Name)"

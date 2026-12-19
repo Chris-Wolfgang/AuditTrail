@@ -68,7 +68,7 @@ jobs:
             # Platform projects (MAUI/Android/WPF) declare workloads; without them restore fails.
             dotnet workload restore "$proj" >/dev/null 2>&1 || true
             dotnet restore "$proj"
-            dotnet CycloneDX "$proj" --output "sbom/$name" --json
+            dotnet-CycloneDX "$proj" --output "sbom/$name" --json
           done < <(git ls-files 'src/**/*.csproj' 'src/*.csproj')
 
       - name: Upload SBOMs
