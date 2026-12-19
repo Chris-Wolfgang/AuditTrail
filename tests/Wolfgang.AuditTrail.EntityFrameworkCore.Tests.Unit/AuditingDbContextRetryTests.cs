@@ -243,7 +243,7 @@ public sealed class AuditingDbContextRetryTests : IDisposable
 
 
     /// <summary>Thrown by the fault interceptor; the test strategy retries on it.</summary>
-    private sealed class TransientTestException : Exception
+    public sealed class TransientTestException : Exception
     {
         public TransientTestException()
             : base("Injected transient failure.")
