@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797636533738,
+  "lastUpdate": 1797701910145,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -8628,6 +8628,78 @@ window.BENCHMARK_DATA = {
             "value": 556716415.3333334,
             "unit": "ns",
             "range": "± 687052547.2440305"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d5f0239071bcb47d11d83788e98dc0ef6de97fa9",
+          "message": "ci(pr): compare the Stage 4/5 test-assembly ledgers and record every TFM (#697)\n\nThe decision on #643: compare the Stage 4/5 ledgers and fail when an\nexpected test assembly did not run, as Stages 1 and 3 check theirs;\ncorrect the comments that point at a Stage 1 fix. Protected-only branch\n(.github/workflows/pr.yaml is the only file).\n\nStages 4 and 5 (Linux/Windows ARM64) wrote stage{4,5}-test-assembly-names\nand stage{4,5}-ran-test-assemblies, and nothing read either file.\n\n- The ledgers now hold \"<tfm> <assembly name>\" lines, plus a third,\n  stage{4,5}-skipped-test-assemblies, for TFMs skipped by a stated rule:\n  no ARM64-compatible TFM, an explicit IsTestProject=false opt-out, or a\n  TFM the stage does not run (.NET Framework, netcoreapp3.1, net5.0).\n  After the loop, an expected line that is neither ran nor skipped fails\n  the step, and so does a stage where nothing ran (Stage 3 refuses the\n  same). RequiresLinuxContainers projects are skipped before evaluation,\n  so they are not expected.\n- A tested TFM with no evaluated assembly name now fails the step\n  instead of recording nothing.\n- Bug found while simulating: the AssemblyName loop read\n  `printf '%s' \"$tfm_raw\" | tr ';' '\\n'`, which has no trailing newline,\n  so `read` dropped the last TFM. Single-TFM projects (Cli.Tests.Unit,\n  Fuzz, Concurrency, DocExamples, Npgsql.Tests.Unit, Aot) were never\n  recorded and multi-TFM projects lost net11.0. It now prints a trailing\n  newline. stryker.yaml:248 has the same pattern; it is not changed here.\n- Comments: \"see Stage 1 for why a raw <AssemblyName> grep is not\n  enough\" pointed at a fix Stage 1 does not have (it still greps); the\n  comment now gives the reason itself. \"the row check de-duplicates\"\n  referred to a check that did not exist.\n\nVerified locally (Windows, Git Bash):\n- actionlint -shellcheck= .github/workflows/pr.yaml: exit 0.\n  actionlint with its shellcheck pass did not finish locally on this\n  file within several minutes, and hung the same way on the unmodified pr.yaml,\n  so the shellcheck half was run directly on the changed steps (below).\n- shellcheck -s bash on the extracted Stage 4 and Stage 5 run: steps:\n  exit 0, no findings. The two extracted steps differ only in the stage\n  number and three stage-specific message/comment lines.\n- Ran the extracted Stage 4 step under `bash -eo pipefail` against this\n  tree, with real `dotnet msbuild` evaluation and `dotnet test` shimmed\n  to report 7 tests: exit 0; the 12 expected <tfm, assembly> pairs of\n  the 7 test projects that run (net6.0/net8.0/net10.0/net11.0) all\n  ran, the Aot project's net10.0 is skipped (opt-out), and the 3\n  container suites are not expected. Before the newline fix the same\n  run recorded only 5 pairs.\n- Same step with one injected `continue` that skips net10.0 in the test\n  loop: exit 1, listing the 7 net10.0 pairs that did not run.\n- Compare block alone against hand-made ledgers: all ran -> 0; one TFM\n  dropped -> 1; one project dropped -> 1; project skipped by rule -> 0;\n  nothing ran -> 1.\n- Not run on a real GitHub ARM64 runner.\n\nCloses #643\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T12:29:59-05:00",
+          "tree_id": "362247e91a7198a9c975c8e3181ebd5bdb4a0c5b",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/d5f0239071bcb47d11d83788e98dc0ef6de97fa9"
+        },
+        "date": 1797701907769,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2490547.5,
+            "unit": "ns",
+            "range": "± 38485.5764800269"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 14783877.166666666,
+            "unit": "ns",
+            "range": "± 491671.53060181683"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4857106.666666667,
+            "unit": "ns",
+            "range": "± 151457.5678080608"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 40946593.5,
+            "unit": "ns",
+            "range": "± 4900044.296061312"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7150948.5,
+            "unit": "ns",
+            "range": "± 4945254.674049356"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 32136704,
+            "unit": "ns",
+            "range": "± 284817.7594129271"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 15441337.666666666,
+            "unit": "ns",
+            "range": "± 1706036.9051085422"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 112933974,
+            "unit": "ns",
+            "range": "± 18056859.550559808"
           }
         ]
       }
