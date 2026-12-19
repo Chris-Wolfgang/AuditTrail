@@ -74,8 +74,10 @@ public class CoverageLiftTests
             new StaticAuditUserProvider("u"),
             auditOptions);
 
+#pragma warning disable CS0618 // MigrateAuditSchemaAsync is obsolete (#592); this test covers it until removal.
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             ctx.MigrateAuditSchemaAsync());
+#pragma warning restore CS0618
 
         Assert.Contains("non-relational provider", ex.Message, StringComparison.Ordinal);
     }

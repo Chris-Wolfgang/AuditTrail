@@ -18,7 +18,7 @@ The audit rows are written **in the same transaction** as the user's save, throu
 - **Opt-out with `[NotAudited]`** - on an entity class to exclude the entity, or on a property to exclude one column.
 - **Pluggable serializers** - `IAuditValueSerializer` (detail values) and `IAuditEntityKeySerializer` (entity keys); the defaults are `StringAuditValueSerializer` and `PipeDelimitedEntityKeySerializer`.
 - **Configurable schema and table names** - `AuditOptions.Schema`, `HeaderTableName`, `DetailTableName`.
-- **Schema install and upgrade** - `MigrateAuditSchemaAsync()` creates or upgrades just the audit tables (also available as the `audittrail migrate` CLI command, built from source).
+- **Schema install and upgrade** - the `audittrail migrate` CLI command (built from source) creates or upgrades just the audit tables as a deployment step; `VerifyAuditSchemaAsync()` checks the installed version at startup, and the first audited save checks it as a backstop.
 - **Optional PostgreSQL bulk path** - `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` writes large batches with `COPY` above `AuditOptions.BulkInsertRowThreshold`.
 
 ## Getting Help

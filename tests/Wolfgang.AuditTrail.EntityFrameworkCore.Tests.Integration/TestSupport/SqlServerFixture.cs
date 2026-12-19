@@ -29,7 +29,15 @@ public sealed class SqlServerFixture : IAsyncLifetime, IProviderFixture
 
     public Task DisposeAsync() => _container.DisposeAsync().AsTask();
 
-    public DbContextOptions<TestDbContext> CreateContextOptions()
+    public DbContextOptions<TestDbContext> CreateContextOptions() => CreateContextOptions(sqlServerOptions: null);
+
+
+
+    /// <summary>
+    /// Same database as <see cref="CreateContextOptions()"/>, with extra SQL Server
+    /// options applied (for example a retrying execution strategy).
+    /// </summary>
+    public DbContextOptions<TestDbContext> CreateContextOptions(System.Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder>? sqlServerOptions)
     {
         // Route to a per-test "auditdb" database rather than the container's
         // default "master". EnsureDeletedAsync runs ALTER DATABASE ... SET
@@ -41,7 +49,7 @@ public sealed class SqlServerFixture : IAsyncLifetime, IProviderFixture
         };
 
         return new DbContextOptionsBuilder<TestDbContext>()
-            .UseSqlServer(builder.ConnectionString)
+            .UseSqlServer(builder.ConnectionString, sqlServerOptions)
             .Options;
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Entities;
 using Wolfgang.AuditTrail.Internal;
+#if NET8_0_OR_GREATER
+using Wolfgang.AuditTrail.Schema;
+#endif
 
 namespace Wolfgang.AuditTrail;
 
@@ -190,13 +192,18 @@ public abstract class AuditingDbContext : DbContext
         // verifySucceeded looks for AuditHeader rows tagged with our TransactionId —
         // and none would exist, so a transient commit-lost failure could cause the
         // strategy to retry the user save.
-        var pending = AuditCapture.CapturePending(this, _auditOptions);
-        if (pending.Count == 0)
+        if (!AuditCapture.HasPending(this))
         {
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
         EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
+
+#if NET8_0_OR_GREATER
+        // Backstop for a schema 'audittrail migrate' has not brought to this build's
+        // version: checked once per model and connection string, then remembered.
+        AuditSchemaCheck.EnsureCurrent(this, _auditOptions);
+#endif
 
         // TransactionId is generated once and threaded through state so a retrying
         // execution strategy can detect "the commit actually succeeded but the response
@@ -207,23 +214,53 @@ public abstract class AuditingDbContext : DbContext
         // just run inline; commit/rollback remains the consumer's responsibility.
         if (Database.CurrentTransaction is not null)
         {
-            return SaveWithAuditInline(acceptAllChangesOnSuccess, auditTransactionId, pending);
+            var inlineResult = SaveWithAuditInline(auditTransactionId);
+            ChangeTracker.AcceptAllChanges();
+            return inlineResult;
         }
 
-        var strategy = Database.CreateExecutionStrategy();
+        return SaveThroughStrategy(auditTransactionId);
+    }
 
-        return strategy.ExecuteInTransaction
-        (
-            state:           (Context: this, AcceptAll: acceptAllChangesOnSuccess, TxId: auditTransactionId, Pending: pending),
-            operation:       static s => s.Context.SaveWithAuditInline(s.AcceptAll, s.TxId, s.Pending),
-            verifySucceeded: static s => VerifyAuditCommitted(s.Context, s.TxId)
-        );
+
+
+    /// <summary>
+    /// Runs the save inside the execution strategy's transaction, retrying as the strategy
+    /// decides, and accepts the change tracker once the transaction has committed.
+    /// </summary>
+    private int SaveThroughStrategy(Guid auditTransactionId)
+    {
+        var strategy = Database.CreateExecutionStrategy();
+        var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
+
+        int result;
+        try
+        {
+            result = strategy.ExecuteInTransaction
+            (
+                state:           attempt,
+                operation:       static a => a.Context.RunAttempt(a),
+                verifySucceeded: static a => VerifyAuditCommitted(a.Context, a.TransactionId)
+            );
+        }
+        catch
+        {
+            // The audit pass saves without accepting, so a commit that failed for good
+            // leaves its audit rows Added. Detach them, or a later save inserts them.
+            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
+            throw;
+        }
+
+        // Accept only once the transaction has committed. EnsureAcceptAllChangesOnSuccess
+        // has already rejected acceptAllChangesOnSuccess: false.
+        ChangeTracker.AcceptAllChanges();
+        return result;
     }
 
 
 
     /// <inheritdoc/>
-    public override Task<int> SaveChangesAsync
+    public override async Task<int> SaveChangesAsync
     (
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default
@@ -231,57 +268,132 @@ public abstract class AuditingDbContext : DbContext
     {
         if (_isAuditingSave)
         {
-            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            return await base
+                .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+                .ConfigureAwait(false);
         }
 
         // See SaveChanges for the no-op short-circuit rationale.
-        var pending = AuditCapture.CapturePending(this, _auditOptions);
-        if (pending.Count == 0)
+        if (!AuditCapture.HasPending(this))
         {
-            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            return await base
+                .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+                .ConfigureAwait(false);
         }
 
         EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
+
+#if NET8_0_OR_GREATER
+        await AuditSchemaCheck
+            .EnsureCurrentAsync(this, _auditOptions, cancellationToken)
+            .ConfigureAwait(false);
+#endif
 
         var auditTransactionId = _guidProvider();
 
         if (Database.CurrentTransaction is not null)
         {
-            return SaveWithAuditInlineAsync(acceptAllChangesOnSuccess, auditTransactionId, pending, cancellationToken);
+            var inlineResult = await SaveWithAuditInlineAsync(auditTransactionId, cancellationToken)
+                .ConfigureAwait(false);
+            ChangeTracker.AcceptAllChanges();
+            return inlineResult;
         }
 
-        var strategy = Database.CreateExecutionStrategy();
-
-        return strategy.ExecuteInTransactionAsync
-        (
-            state:             (Context: this, AcceptAll: acceptAllChangesOnSuccess, TxId: auditTransactionId, Pending: pending),
-            operation:         static (s, ct) => s.Context.SaveWithAuditInlineAsync(s.AcceptAll, s.TxId, s.Pending, ct),
-            verifySucceeded:   static (s, ct) => VerifyAuditCommittedAsync(s.Context, s.TxId, ct),
-            cancellationToken: cancellationToken
-        );
+        return await SaveThroughStrategyAsync(auditTransactionId, cancellationToken).ConfigureAwait(false);
     }
 
 
 
-    private int SaveWithAuditInline
-    (
-        bool acceptAllChangesOnSuccess,
-        Guid transactionId,
-        List<PendingAuditEntry> pending
-    )
+    /// <summary>Async counterpart to <see cref="SaveThroughStrategy"/>.</summary>
+    private async Task<int> SaveThroughStrategyAsync(Guid auditTransactionId, CancellationToken cancellationToken)
     {
-        var result = base.SaveChanges(acceptAllChangesOnSuccess);
+        var strategy = Database.CreateExecutionStrategy();
+        var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
+
+        int result;
+        try
+        {
+            result = await strategy
+                .ExecuteInTransactionAsync
+                (
+                    state:             attempt,
+                    operation:         static (a, ct) => a.Context.RunAttemptAsync(a, ct),
+                    verifySucceeded:   static (a, ct) => VerifyAuditCommittedAsync(a.Context, a.TransactionId, ct),
+                    cancellationToken: cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            // See SaveThroughStrategy.
+            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
+            throw;
+        }
+
+        ChangeTracker.AcceptAllChanges();
+        return result;
+    }
+
+
+
+    /// <summary>
+    /// A retrying strategy may run the save more than once, so the tracker's pending state
+    /// is recorded first and put back before every retry. A strategy that never retries
+    /// runs the save once and needs no snapshot.
+    /// </summary>
+    private ChangeTrackerSnapshot? CaptureSnapshotIfRetrying(IExecutionStrategy strategy)
+    {
+        return strategy.RetriesOnFailure
+            ? ChangeTrackerSnapshot.Capture(this)
+            : null;
+    }
+
+
+
+    private int RunAttempt(SaveAttempt attempt)
+    {
+        attempt.BeginAttempt();
+        return SaveWithAuditInline(attempt.TransactionId);
+    }
+
+
+
+    private Task<int> RunAttemptAsync(SaveAttempt attempt, CancellationToken cancellationToken)
+    {
+        attempt.BeginAttempt();
+        return SaveWithAuditInlineAsync(attempt.TransactionId, cancellationToken);
+    }
+
+
+
+    /// <summary>
+    /// Runs both passes without accepting the audit rows: the caller accepts them once the
+    /// transaction has committed. The user entries are accepted between the passes, or the
+    /// audit-pass save would write them a second time; a retrying strategy undoes that
+    /// through <see cref="SaveAttempt.BeginAttempt"/> before it runs the save again.
+    /// </summary>
+    /// <remarks>
+    /// The audit snapshot is taken after the user pass and before it is accepted. Every
+    /// <c>SavingChanges</c> interceptor and event handler has run by then, so a column one
+    /// of them set (a <c>ModifiedAt</c> / <c>ModifiedBy</c> stamp) is still flagged as
+    /// modified and gets its detail row, and store-generated values are already readable.
+    /// </remarks>
+    private int SaveWithAuditInline(Guid transactionId)
+    {
+        var result = base.SaveChanges(acceptAllChangesOnSuccess: false);
+        var pending = AuditCapture.CapturePending(this, _auditOptions);
+        ChangeTracker.AcceptAllChanges();
 
         try
         {
             AuditCapture.AddAuditEntities(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider);
 
             _isAuditingSave = true;
-            base.SaveChanges(acceptAllChangesOnSuccess);
+            base.SaveChanges(acceptAllChangesOnSuccess: false);
         }
         catch
         {
-            DetachUnsavedAuditEntities();
+            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
             throw;
         }
         finally
@@ -294,17 +406,13 @@ public abstract class AuditingDbContext : DbContext
 
 
 
-    private async Task<int> SaveWithAuditInlineAsync
-    (
-        bool acceptAllChangesOnSuccess,
-        Guid transactionId,
-        List<PendingAuditEntry> pending,
-        CancellationToken cancellationToken
-    )
+    private async Task<int> SaveWithAuditInlineAsync(Guid transactionId, CancellationToken cancellationToken)
     {
         var result = await base
-            .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+            .SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken)
             .ConfigureAwait(false);
+        var pending = AuditCapture.CapturePending(this, _auditOptions);
+        ChangeTracker.AcceptAllChanges();
 
         try
         {
@@ -314,12 +422,12 @@ public abstract class AuditingDbContext : DbContext
 
             _isAuditingSave = true;
             await base
-                .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+                .SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken)
                 .ConfigureAwait(false);
         }
         catch
         {
-            DetachUnsavedAuditEntities();
+            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
             throw;
         }
         finally
@@ -328,28 +436,6 @@ public abstract class AuditingDbContext : DbContext
         }
 
         return result;
-    }
-
-
-
-    /// <summary>
-    /// Stops the audit rows of a failed audit pass from outliving it. The user pass has
-    /// already saved and accepted its entries, so every <see cref="AuditHeader"/> /
-    /// <see cref="AuditDetail"/> still <see cref="EntityState.Added"/> here was added by
-    /// this audit pass. Left tracked, a later <c>SaveChanges</c> on the same context would
-    /// insert them for a change whose transaction rolled back.
-    /// </summary>
-    private void DetachUnsavedAuditEntities()
-    {
-        var unsaved = ChangeTracker
-            .Entries()
-            .Where(static e => e.State == EntityState.Added && (e.Entity is AuditHeader or AuditDetail))
-            .ToList();
-
-        foreach (var entry in unsaved)
-        {
-            entry.State = EntityState.Detached;
-        }
     }
 
 
@@ -403,5 +489,55 @@ public abstract class AuditingDbContext : DbContext
         return context.Set<AuditHeader>()
             .AsNoTracking()
             .AnyAsync(h => h.TransactionId == transactionId, cancellationToken);
+    }
+
+
+
+    /// <summary>
+    /// State threaded through the execution strategy: one instance per
+    /// <c>SaveChanges</c> call, shared by every attempt the strategy makes.
+    /// </summary>
+    private sealed class SaveAttempt
+    {
+        private readonly ChangeTrackerSnapshot? _snapshot;
+        private bool _started;
+
+
+
+        public SaveAttempt
+        (
+            AuditingDbContext context,
+            Guid transactionId,
+            ChangeTrackerSnapshot? snapshot
+        )
+        {
+            Context = context;
+            TransactionId = transactionId;
+            _snapshot = snapshot;
+        }
+
+
+
+        public AuditingDbContext Context { get; }
+
+        public Guid TransactionId { get; }
+
+
+
+        /// <summary>
+        /// Called at the start of every attempt. A retry first undoes what the failed
+        /// attempt did to the change tracker: its accepted user entries are put back in
+        /// their pending state and its audit rows are detached, so the retry saves the
+        /// user's changes again and writes exactly one set of audit rows.
+        /// </summary>
+        public void BeginAttempt()
+        {
+            if (_started)
+            {
+                _snapshot?.Restore(Context);
+            }
+
+            _started = true;
+        }
     }
 }

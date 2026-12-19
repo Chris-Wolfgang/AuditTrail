@@ -62,7 +62,10 @@ jobs:
             11.0.x
 
       - name: Install Coyote CLI
-        run: dotnet tool install --global Microsoft.Coyote.CLI
+        # Version from .config/dotnet-tools.json. It must equal the Microsoft.Coyote /
+        # Microsoft.Coyote.Test version the Concurrency project references: a newer CLI
+        # rewrites the assemblies for a different runtime than the test engine.
+        run: dotnet tool install --global Microsoft.Coyote.CLI --version "$(jq -r '.tools["microsoft.coyote.cli"].version' .config/dotnet-tools.json)"
 
       - name: Build
         run: dotnet build tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency.csproj -c Release

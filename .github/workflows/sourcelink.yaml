@@ -78,7 +78,8 @@ jobs:
 
       - name: Install sourcelink tool
         if: steps.detect.outputs.found == 'true'
-        run: dotnet tool install --global sourcelink
+        # Version from .config/dotnet-tools.json (Dependabot keeps it current).
+        run: dotnet tool install --global sourcelink --version "$(jq -r '.tools["sourcelink"].version' .config/dotnet-tools.json)"
 
       - name: Verify SourceLink resolves for every PDB
         if: steps.detect.outputs.found == 'true'

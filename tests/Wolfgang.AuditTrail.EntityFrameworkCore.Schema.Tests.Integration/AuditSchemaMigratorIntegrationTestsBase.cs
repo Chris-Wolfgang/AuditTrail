@@ -176,6 +176,50 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
     /// </para>
     /// </remarks>
     [Fact]
+    public async Task Applying_the_dry_run_install_script_leaves_the_schema_current()
+    {
+        await using var context = await _fixture.CreateContextAsync(BuildOptions());
+
+        var script = await AuditSchemaMigrator.RunAsync(context, dryRun: true);
+        await ExecuteWholeScriptAsync(context, script);
+
+        var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
+        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(string.Empty, await AuditSchemaMigrator.RunAsync(context, dryRun: true));
+    }
+
+
+
+    [Fact]
+    public async Task Applying_the_dry_run_upgrade_script_records_the_current_version()
+    {
+        await using var context = await _fixture.CreateContextAsync(BuildOptions());
+        await FrozenInstallScripts.ReplayAsync(context, version: 1, _fixture.ProviderName);
+
+        var script = await AuditSchemaMigrator.RunAsync(context, dryRun: true);
+        await ExecuteWholeScriptAsync(context, script);
+
+        var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
+        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(string.Empty, await AuditSchemaMigrator.RunAsync(context, dryRun: true));
+    }
+
+
+
+    /// <summary>
+    /// Runs a dry-run script the way a DBA applies the file: the whole text as one
+    /// batch, not split into statements.
+    /// </summary>
+    private static async Task ExecuteWholeScriptAsync(AuditMigrationsDbContext context, string script)
+    {
+#pragma warning disable EF1002 // The SQL is the migrator's own dry-run output, not user input.
+        await context.Database.ExecuteSqlRawAsync(script);
+#pragma warning restore EF1002
+    }
+
+
+
+    [Fact]
     public async Task RunAsync_on_a_replayed_v1_database_converges_on_a_fresh_install()
     {
         var options = BuildOptions();

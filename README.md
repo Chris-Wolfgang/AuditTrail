@@ -120,11 +120,25 @@ await ctx.SaveChangesAsync();
 
 EF Core's retrying execution strategies (e.g. `SqlServerRetryingExecutionStrategy` from `EnableRetryOnFailure`) refuse user-initiated transactions opened outside `strategy.ExecuteAsync(...)`. Model 1 handles this correctly because the base class owns the strategy wrap; Model 2's interceptor cannot, and throws a clear `InvalidOperationException` at the first save pointing you back at Model 1. If you're on Azure SQL or any other connection with retry enabled, derive from `AuditingDbContext`.
 
+### Install the audit tables
+
+Schema changes are a deployment step: the library never migrates the audit tables while the application starts. Run the `audittrail` CLI (built from source, see above) against the database before the application starts, and check the result at startup (.NET 8 and later):
+
+```bash
+audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB            # add --dry-run to print the SQL
+```
+
+```csharp
+await ctx.VerifyAuditSchemaAsync(); // throws AuditSchemaVersionMismatchException, naming 'audittrail migrate'
+```
+
+The first audited save on each connection runs the same check as a backstop. `MigrateAuditSchemaAsync()` is obsolete and will be removed in a later minor release.
+
 Three end-to-end samples ship in [`examples/`](./examples):
 
 - [Console](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.Console) — minimal SQLite demo that prints the audit history.
 - [Web API](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.WebApi) — ASP.NET Core minimal API showing the on-behalf-of pattern (service account as `UserId`, authenticated human as `OnBehalfOfUserId`).
-- [AdventureWorks](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.AdventureWorks) — SQL Server demo (via Testcontainers) against the well-known AdventureWorks sample schema, covering Insert/Update and a secondary-row add-then-remove scenario. Installs only the audit tables into an existing database with `MigrateAuditSchemaAsync()`. Needs Docker to run.
+- [AdventureWorks](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.AdventureWorks) — SQL Server demo (via Testcontainers) against the well-known AdventureWorks sample schema, covering Insert/Update and a secondary-row add-then-remove scenario. Installs only the audit tables into an existing database with the migrator that `audittrail migrate` runs, then checks them with `VerifyAuditSchemaAsync()` as an application would at startup. Needs Docker to run.
 
 ---
 
@@ -133,7 +147,7 @@ Three end-to-end samples ship in [`examples/`](./examples):
 | Feature | What it does |
 |---|---|
 | **Atomic audit writes** | Audit rows are persisted via the same `DbContext` as user data, so they share the user's transaction. Rollback = no orphaned audit history. |
-| **Two-phase capture** | Snapshots the `ChangeTracker` before the user save, then materializes audit rows from that snapshot after the user save completes — so database-generated identity keys are resolved by the time the audit header is written. The `AuditingDbContext` base class drives both passes inside `IExecutionStrategy.ExecuteInTransactionAsync`; the optional interceptor drives them across `SavingChanges`/`SavedChanges`. |
+| **Two-phase capture** | Writes the user's changes first, then materializes the audit rows from a `ChangeTracker` snapshot, so database-generated identity keys are resolved by the time the audit header is written. `AuditingDbContext` takes the snapshot after the user pass, before it is accepted, so columns set by `SavingChanges` interceptors (a `ModifiedAt` stamp) are captured too; the interceptor takes it in its own `SavingChanges`, so register it after any stamping interceptor. The `AuditingDbContext` base class drives both passes inside `IExecutionStrategy.ExecuteInTransactionAsync`; the optional interceptor drives them across `SavingChanges`/`SavedChanges`. |
 | **Pluggable value serializer** | `IAuditValueSerializer` owns the detail-row column shape. v1 ships `StringAuditValueSerializer`; future binary / hybrid variants slot in without changing the contract. |
 | **Pluggable entity-key serializer** | `IAuditEntityKeySerializer` controls how composite keys render into the `EntityKey` column. v1 default is pipe-delimited. |
 | **Opt-out via `[NotAudited]`** | Apply at the class level to exclude an entity; apply at the property level to exclude a single column. Mirrors EF Core's `[NotMapped]`. |
@@ -212,7 +226,7 @@ Numbers below are from a local run on a single 14700HX laptop; absolute values v
 | PostgreSQL | 10 | 3.9 ms | 53.6 ms | **14.0×** | 4.80× |
 | PostgreSQL | 50 | 4.1 ms | 110 ms | **26.7×** | 6.89× |
 
-> ⚠️ **PostgreSQL audit cost is disproportionately high at larger batch sizes.** The fix is consumer-side: pass `MaxBatchSize(100)` to your `UseNpgsql(...)` call. See [`docs/POSTGRES-PERFORMANCE.md`](./docs/POSTGRES-PERFORMANCE.md) for the recipe, the mechanism (Npgsql batches INSERTs less aggressively than SqlClient out-of-the-box), and benchmark numbers. Tracked: [#26](https://github.com/Chris-Wolfgang/AuditTrail/issues/26).
+> **PostgreSQL:** the PostgreSQL rows above come from a `--job short` run, which is too noisy for these cases. A longer measurement ([`docs/POSTGRES-PERFORMANCE.md`](./docs/POSTGRES-PERFORMANCE.md)) puts the audited insert at about 4-6× the unaudited one at batch sizes 10 and 50. Don't set Npgsql's `MaxBatchSize` for audit performance: its default is already 1000, and lowering it to 100 or 10 did not make the audited save faster. For large saves, use the `COPY` bulk writer (`Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql`).
 
 ### CI gating
 

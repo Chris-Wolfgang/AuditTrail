@@ -23,7 +23,8 @@ using (var scope = app.Services.CreateScope())
     var ctx = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     // Creates this demo's Products table and the audit tables together. An app
     // whose tables are managed by EF Core Migrations installs just the audit
-    // tables with ctx.MigrateAuditSchemaAsync() instead.
+    // tables with the `audittrail migrate` command as a deployment step instead,
+    // and calls ctx.VerifyAuditSchemaAsync() here.
     await ctx.Database.EnsureCreatedAsync();
 }
 
