@@ -45,11 +45,26 @@ var dbOptions = new DbContextOptionsBuilder<AdventureWorksContext>()
     .UseSqlServer(connStr)
     .Options;
 
-// One-time: create the audit tables (and only the audit tables). The migrator
-// creates the "Audit" schema too, and leaves AdventureWorks's own tables alone.
-await using (var setup = new AdventureWorksContext(dbOptions, userProvider, auditOptions))
+// Deployment step: install the audit tables (and only the audit tables). In a real
+// deployment this is the CLI, run before the application starts:
+//   audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB --schema Audit
+// The demo's database only exists inside this process, so it runs the same migrator
+// the CLI runs. The migrator creates the "Audit" schema too, and leaves
+// AdventureWorks's own tables alone.
+var migrationsOptions = new DbContextOptionsBuilder<AuditMigrationsDbContext>()
+    .UseSqlServer(connStr)
+    .Options;
+await using (var migrations = new AuditMigrationsDbContext(migrationsOptions, auditOptions))
 {
-    await setup.MigrateAuditSchemaAsync();
+    await AuditSchemaMigrator.RunAsync(migrations);
+}
+
+// Application startup: check the schema instead of changing it. Throws
+// AuditSchemaVersionMismatchException, naming 'audittrail migrate', if the
+// deployment step was skipped.
+await using (var startup = new AdventureWorksContext(dbOptions, userProvider, auditOptions))
+{
+    await startup.VerifyAuditSchemaAsync();
 }
 
 // 1. Update — a salesperson gets married and changes her last name.

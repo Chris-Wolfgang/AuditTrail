@@ -120,11 +120,25 @@ await ctx.SaveChangesAsync();
 
 EF Core's retrying execution strategies (e.g. `SqlServerRetryingExecutionStrategy` from `EnableRetryOnFailure`) refuse user-initiated transactions opened outside `strategy.ExecuteAsync(...)`. Model 1 handles this correctly because the base class owns the strategy wrap; Model 2's interceptor cannot, and throws a clear `InvalidOperationException` at the first save pointing you back at Model 1. If you're on Azure SQL or any other connection with retry enabled, derive from `AuditingDbContext`.
 
+### Install the audit tables
+
+Schema changes are a deployment step: the library never migrates the audit tables while the application starts. Run the `audittrail` CLI (built from source, see above) against the database before the application starts, and check the result at startup (.NET 8 and later):
+
+```bash
+audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB            # add --dry-run to print the SQL
+```
+
+```csharp
+await ctx.VerifyAuditSchemaAsync(); // throws AuditSchemaVersionMismatchException, naming 'audittrail migrate'
+```
+
+The first audited save on each connection runs the same check as a backstop. `MigrateAuditSchemaAsync()` is obsolete and will be removed in a later minor release.
+
 Three end-to-end samples ship in [`examples/`](./examples):
 
 - [Console](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.Console) — minimal SQLite demo that prints the audit history.
 - [Web API](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.WebApi) — ASP.NET Core minimal API showing the on-behalf-of pattern (service account as `UserId`, authenticated human as `OnBehalfOfUserId`).
-- [AdventureWorks](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.AdventureWorks) — SQL Server demo (via Testcontainers) against the well-known AdventureWorks sample schema, covering Insert/Update and a secondary-row add-then-remove scenario. Installs only the audit tables into an existing database with `MigrateAuditSchemaAsync()`. Needs Docker to run.
+- [AdventureWorks](./examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.AdventureWorks) — SQL Server demo (via Testcontainers) against the well-known AdventureWorks sample schema, covering Insert/Update and a secondary-row add-then-remove scenario. Installs only the audit tables into an existing database with the migrator that `audittrail migrate` runs, then checks them with `VerifyAuditSchemaAsync()` as an application would at startup. Needs Docker to run.
 
 ---
 

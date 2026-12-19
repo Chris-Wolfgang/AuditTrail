@@ -95,7 +95,7 @@ An imported row says who changed what. Check it before you store it:
 ## Schema ownership
 
 The import context maps the audit tables but never owns their schema. Install and upgrade the audit tables the
-usual way (`MigrateAuditSchemaAsync`, the `audittrail migrate` CLI, or your own EF Core migrations from the main
+usual way (the `audittrail migrate` CLI, or your own EF Core migrations from the main
 context). Don't add migrations to the import context and don't call `Database.Migrate()` on it.
 
 ## Example
