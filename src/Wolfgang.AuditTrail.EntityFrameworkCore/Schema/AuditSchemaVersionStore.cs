@@ -16,6 +16,11 @@ namespace Wolfgang.AuditTrail.Schema;
 /// </summary>
 internal static class AuditSchemaVersionStore
 {
+    /// <summary>The primary key of the single version row.</summary>
+    public const int VersionRowId = 1;
+
+
+
     /// <summary>
     /// Returns the installed schema version, or <c>0</c> if the version table
     /// does not exist (fresh database) or has no row.
@@ -92,8 +97,9 @@ internal static class AuditSchemaVersionStore
 
 
     /// <summary>
-    /// Upserts the version row to <paramref name="version"/>. Called from
-    /// <c>AuditSchemaMigrator</c> inside the migration transaction.
+    /// Upserts the version row to <paramref name="version"/>. The migrator writes the
+    /// row through a generated command instead, so its dry-run script carries it; this
+    /// stays for tests that stamp a version directly.
     /// </summary>
     public static async Task UpsertInstalledVersionAsync
     (
@@ -116,7 +122,7 @@ internal static class AuditSchemaVersionStore
 #pragma warning disable VSTHRD103
             context.Set<AuditSchemaVersion>().Add(new AuditSchemaVersion
             {
-                Id      = 1,
+                Id      = VersionRowId,
                 Version = version,
             });
 #pragma warning restore VSTHRD103

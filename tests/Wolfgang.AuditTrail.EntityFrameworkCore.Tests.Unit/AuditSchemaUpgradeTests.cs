@@ -324,6 +324,81 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
 
     [Fact]
+    public async Task Applying_the_dry_run_install_script_leaves_the_schema_current()
+    {
+        string script;
+        await using (var context = CreateContext())
+        {
+            script = await AuditSchemaMigrator.RunAsync(context, dryRun: true);
+        }
+
+        await ExecuteScriptAsync(script);
+
+        Assert.Equal
+        (
+            AuditSchemaConstants.CurrentSchemaVersion,
+            await ReadVersionAsync()
+        );
+
+        await using (var context = CreateContext())
+        {
+            Assert.Equal
+            (
+                string.Empty,
+                await AuditSchemaMigrator.RunAsync(context, dryRun: true)
+            );
+        }
+    }
+
+
+
+    [Fact]
+    public async Task Applying_the_dry_run_upgrade_script_records_the_new_version()
+    {
+        await InstallVersion1Async();
+
+        var upgrades = new StubUpgrades(
+            currentVersion: 2,
+            step: (_, ctx) => new[] { AddNullableLongColumn(ctx.HeaderTable, ctx.Schema, AddedColumn) });
+
+        string script;
+        await using (var context = CreateContext())
+        {
+            script = await AuditSchemaMigrator.RunAsync(context, upgrades, dryRun: true, CancellationToken.None);
+        }
+
+        await ExecuteScriptAsync(script);
+
+        Assert.Equal
+        (
+            2,
+            await ReadVersionAsync()
+        );
+        Assert.Contains(AddedColumn, await GetColumnNamesAsync("AuditHeader"), StringComparer.Ordinal);
+
+        await using (var context = CreateContext())
+        {
+            Assert.Equal
+            (
+                string.Empty,
+                await AuditSchemaMigrator.RunAsync(context, upgrades, dryRun: true, CancellationToken.None)
+            );
+        }
+    }
+
+
+
+    /// <summary>Runs a dry-run script as a DBA would: the whole file, in one go.</summary>
+    private async Task ExecuteScriptAsync(string script)
+    {
+        await using var command = _connection.CreateCommand();
+        command.CommandText = script;
+        await command.ExecuteNonQueryAsync();
+    }
+
+
+
+    [Fact]
     public async Task RunAsync_when_the_database_is_ahead_of_this_build_throws()
     {
         // Install straight to a version this build does not know about, then
