@@ -15,9 +15,11 @@ namespace Wolfgang.AuditTrail.Schema;
 
 /// <summary>
 /// Reads and writes the single row in <c>__AuditSchemaVersion</c> that records
-/// the installed audit-schema version. The version is read with a raw command whose
-/// identifiers the provider delimits, not with LINQ: EF Core aliases the table by the
-/// first letter of its name, <c>_</c>, and Db2 rejects that bare alias (SQL0007N).
+/// the installed audit-schema version. Whether the table exists is a per-provider
+/// catalog query (<see cref="VersionTableProbe"/>). The version is then read with a raw
+/// command whose identifiers the provider delimits, not with LINQ: EF Core aliases the
+/// table by the first letter of its name, <c>_</c>, and Db2 rejects that bare alias
+/// (SQL0007N).
 /// </summary>
 internal static class AuditSchemaVersionStore
 {
@@ -45,6 +47,13 @@ internal static class AuditSchemaVersionStore
     /// Returns the installed schema version, <c>0</c> if the version table exists but
     /// has no row, or <c>null</c> if the version table does not exist.
     /// </summary>
+    /// <remarks>
+    /// Whether the table exists is asked of the database catalog
+    /// (<see cref="VersionTableProbe"/>), not read from the error a query of the missing
+    /// table raises: that text is localized and, on PostgreSQL, also covers a missing role
+    /// or database. A connection, login, role or database failure therefore propagates
+    /// instead of being taken for a fresh install.
+    /// </remarks>
     public static async Task<int?> ReadInstalledVersionOrNullAsync
     (
         AuditMigrationsDbContext context,
@@ -53,21 +62,20 @@ internal static class AuditSchemaVersionStore
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        var (table, schema) = VersionTable(context);
+        if (!await VersionTableProbe.ExistsAsync(context, table, schema, cancellationToken).ConfigureAwait(false))
+        {
+            return null;
+        }
+
+        // The table exists, so any error from here on (permissions, a dropped
+        // connection) is a real failure and propagates.
         var database = context.Database;
         await database.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             using var command = CreateReadCommand(context);
             return ToVersion(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false));
-        }
-        catch (DbException ex) when (TableNotFoundIndicators.IsTableNotFound(ex))
-        {
-            // Version table doesn't exist yet — treat as a fresh install. We
-            // only swallow the narrow "table not found" case; permission
-            // denied, network errors, or malformed SQL still propagate so a
-            // misconfigured environment fails loudly instead of pretending the
-            // schema is missing.
-            return null;
         }
         finally
         {
@@ -85,16 +93,18 @@ internal static class AuditSchemaVersionStore
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        var (table, schema) = VersionTable(context);
+        if (!VersionTableProbe.Exists(context, table, schema))
+        {
+            return null;
+        }
+
         var database = context.Database;
         database.OpenConnection();
         try
         {
             using var command = CreateReadCommand(context);
             return ToVersion(command.ExecuteScalar());
-        }
-        catch (DbException ex) when (TableNotFoundIndicators.IsTableNotFound(ex))
-        {
-            return null;
         }
         finally
         {
@@ -175,6 +185,15 @@ internal static class AuditSchemaVersionStore
     private static int ToVersion(object? value)
     {
         return value is DBNull ? 0 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
+    }
+
+
+
+    /// <summary>The version table's name and schema, as the model maps them.</summary>
+    private static (string Table, string? Schema) VersionTable(AuditMigrationsDbContext context)
+    {
+        var entityType = context.Model.FindEntityType(typeof(AuditSchemaVersion))!;
+        return (entityType.GetTableName()!, entityType.GetSchema());
     }
 
 
