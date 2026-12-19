@@ -19,15 +19,17 @@
       -p:UseBaselinePackage=true -p:BaselineVersion=X.Y.Z to switch to the
       published package instead.
 
-      BaselineVersion must be bumped to the new version AFTER each release,
-      alongside PackageValidationBaselineVersion in the src projects. Left
-      behind, this gate silently stops measuring what it is for: it compares
+      BaselineVersion defaults to the EntityFrameworkCore project's
+      PackageValidationBaselineVersion, read from its csproj, so the
+      post-release baseline bump moves both gates at once (#602). A separate
+      literal here was once left a release behind: the gate then compares
       main against a package several releases old, so accumulated change reads
       as a regression and a regression introduced since the last release is
       invisible against the larger delta.
     -->
     <UseBaselinePackage Condition="'$(UseBaselinePackage)' == ''">false</UseBaselinePackage>
-    <BaselineVersion Condition="'$(BaselineVersion)' == ''">0.5.0</BaselineVersion>
+    <_EfCoreProjectFile>$(MSBuildThisFileDirectory)../../src/Wolfgang.AuditTrail.EntityFrameworkCore/Wolfgang.AuditTrail.EntityFrameworkCore.csproj</_EfCoreProjectFile>
+    <BaselineVersion Condition="'$(BaselineVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_EfCoreProjectFile)')), '(?&lt;=&lt;PackageValidationBaselineVersion&gt;)[^&lt;]+'))</BaselineVersion>
 
     <!--
       Example/demo-style code: relax the strict-library analyzers that don't
@@ -49,6 +51,10 @@
   <ItemGroup Condition="'$(UseBaselinePackage)' == 'true'">
     <PackageReference Include="Wolfgang.AuditTrail.EntityFrameworkCore" Version="$(BaselineVersion)" />
   </ItemGroup>
+
+  <Target Name="_RequireBaselineVersion" BeforeTargets="CollectPackageReferences;Build" Condition="'$(UseBaselinePackage)' == 'true' And '$(BaselineVersion)' == ''">
+    <Error Text="BaselineVersion is empty: no PackageValidationBaselineVersion was found in $(_EfCoreProjectFile). Pass -p:BaselineVersion=X.Y.Z or add the property there." />
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />

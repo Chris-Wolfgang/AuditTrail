@@ -147,6 +147,56 @@ public sealed class SchemaMigrateRunnerTests : IDisposable
 
 
     [Fact]
+    public async Task A_dry_run_writes_its_header_to_stderr_so_stdout_is_only_sql()
+    {
+        using var console = new StringConsole();
+
+        await RunAsync(SqliteOptions(dryRun: true), console);
+
+        Assert.Contains("audittrail migrate", console.StdErr, StringComparison.Ordinal);
+        Assert.DoesNotContain("audittrail migrate", console.StdOut, StringComparison.Ordinal);
+        Assert.DoesNotContain("Header table:", console.StdOut, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public async Task Applying_the_dry_run_output_leaves_nothing_for_a_real_migrate_to_do()
+    {
+        using (var dryRunConsole = new StringConsole())
+        {
+            await RunAsync(SqliteOptions(dryRun: true), dryRunConsole);
+            await ExecuteScriptAsync(dryRunConsole.StdOut);
+        }
+
+        using var console = new StringConsole();
+
+        await RunAsync(SqliteOptions(dryRun: true), console);
+
+        Assert.Contains("-- (schema already current; nothing to apply)", console.StdOut, StringComparison.Ordinal);
+    }
+
+
+
+    /// <summary>Applies redirected stdout to the database, as a DBA would apply the file.</summary>
+    private async Task ExecuteScriptAsync(string script)
+    {
+        var connection = new SqliteConnection($"Data Source={_dbPath}");
+        await using (connection.ConfigureAwait(false))
+        {
+            await connection.OpenAsync().ConfigureAwait(false);
+            var command = connection.CreateCommand();
+            await using (command.ConfigureAwait(false))
+            {
+                command.CommandText = script;
+                await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+            }
+        }
+    }
+
+
+
+    [Fact]
     public async Task The_sql_server_provider_connects_with_SqlClient()
     {
         var options = SqliteOptions(dryRun: true) with

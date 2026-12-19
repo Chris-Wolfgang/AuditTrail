@@ -48,7 +48,7 @@ internal class Migrate
 
 
 
-    [Option("--dry-run", Description = "Print the SQL that would be executed but do not apply it.")]
+    [Option("--dry-run", Description = "Print the complete SQL script to stdout, version-row write included, but do not apply it.")]
     public bool DryRun { get; set; }
 
 

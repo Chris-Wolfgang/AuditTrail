@@ -30,7 +30,11 @@ expressible in SQL without unpacking a blob.
 
 Use the **header/detail-per-column** schema: an `AuditHeader` row per changed
 entity (entity type, key, operation, user, UTC timestamp) and an `AuditDetail`
-row per changed column (column name, old value, new value), joined by header id.
+row per changed column (column name and one value), joined by header id. The
+value is the column's new value; on a delete with `CaptureDeletedValues` on, it is
+the column's last value. The previous value of an updated column is not stored:
+it is the value in that column's preceding detail row, and is absent when that row
+predates auditing.
 
 ### Rationale
 
@@ -53,5 +57,7 @@ row per changed column (column name, old value, new value), joined by header id.
   performance note ([docs/POSTGRES-PERFORMANCE.md](../POSTGRES-PERFORMANCE.md))
   and the v1.1 COPY-protocol bulk-insert issue track mitigations.
 - **Follow-ups:** value serialization is pluggable (`IAuditValueSerializer`) so
-  consumers who want JSON-per-detail can opt into it per column without changing
-  the relational shape.
+  consumers who want JSON-per-detail can opt into it without changing the
+  relational shape. The serializer applies to every detail value: it is given the
+  value and its CLR type, not the column, so it cannot treat one column
+  differently from another (per-column masking is #683).

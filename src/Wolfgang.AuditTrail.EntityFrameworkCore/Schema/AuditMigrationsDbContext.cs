@@ -20,8 +20,8 @@ namespace Wolfgang.AuditTrail.Schema;
 /// Public so the CLI can construct it directly with a
 /// <see cref="DbContextOptions{TContext}"/> configured for any EF Core provider
 /// (SQL Server, PostgreSQL, MySQL, SQLite). Consumer applications normally never
-/// touch this type — they call <c>MigrateAuditSchemaAsync</c> on their own
-/// <see cref="AuditingDbContext"/> instead.
+/// touch this type — they install and upgrade the audit tables with the
+/// <c>audittrail migrate</c> command, which uses it.
 /// </remarks>
 public sealed class AuditMigrationsDbContext : DbContext
 {

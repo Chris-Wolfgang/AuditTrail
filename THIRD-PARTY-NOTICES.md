@@ -9,7 +9,6 @@ SourceLink, framework shims) is excluded — it is never distributed.
  | Reference                              | Version | License Type | License                        | 
  | -------------------------------------- | ------- | ------------ | ------------------------------ | 
  | System.Buffers                         | 4.6.1   | MIT          | https://licenses.nuget.org/MIT | 
- | System.IO.Hashing                      | 10.0.12 | MIT          | https://licenses.nuget.org/MIT | 
  | System.Memory                          | 4.6.3   | MIT          | https://licenses.nuget.org/MIT | 
  | System.Numerics.Vectors                | 4.6.1   | MIT          | https://licenses.nuget.org/MIT | 
  | System.Runtime.CompilerServices.Unsafe | 6.1.2   | MIT          | https://licenses.nuget.org/MIT | 
@@ -58,17 +57,15 @@ SourceLink, framework shims) is excluded — it is never distributed.
  | Microsoft.Extensions.Primitives                       | 10.0.0  | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.Extensions.Primitives                       | 6.0.1   | MIT          | https://licenses.nuget.org/MIT | 
  | Microsoft.Extensions.Primitives                       | 8.0.0   | MIT          | https://licenses.nuget.org/MIT | 
- | System.IO.Hashing                                     | 10.0.12 | MIT          | https://licenses.nuget.org/MIT | 
 
 ## Wolfgang.AuditTrail.TestKit.Xunit
 
  | Reference                              | Version | License Type | License                                                          | 
  | -------------------------------------- | ------- | ------------ | ---------------------------------------------------------------- | 
- | FsCheck                                | 3.4.0   | BSD-3-Clause | https://licenses.nuget.org/BSD-3-Clause                          | 
- | FsCheck.Xunit                          | 3.4.0   | BSD-3-Clause | https://licenses.nuget.org/BSD-3-Clause                          | 
+ | FsCheck                                | 3.6.0   | BSD-3-Clause | https://licenses.nuget.org/BSD-3-Clause                          | 
+ | FsCheck.Xunit                          | 3.6.0   | BSD-3-Clause | https://licenses.nuget.org/BSD-3-Clause                          | 
  | FSharp.Core                            | 5.0.2   | MIT          | https://licenses.nuget.org/MIT                                   | 
  | System.Buffers                         | 4.6.1   | MIT          | https://licenses.nuget.org/MIT                                   | 
- | System.IO.Hashing                      | 10.0.12 | MIT          | https://licenses.nuget.org/MIT                                   | 
  | System.Memory                          | 4.6.3   | MIT          | https://licenses.nuget.org/MIT                                   | 
  | System.Numerics.Vectors                | 4.6.1   | MIT          | https://licenses.nuget.org/MIT                                   | 
  | System.Runtime.CompilerServices.Unsafe | 6.1.2   | MIT          | https://licenses.nuget.org/MIT                                   | 
@@ -110,10 +107,9 @@ SourceLink, framework shims) is excluded — it is never distributed.
  | Microsoft.Extensions.Options                          | 9.0.1   | MIT          | https://licenses.nuget.org/MIT        | 
  | Microsoft.Extensions.Primitives                       | 10.0.0  | MIT          | https://licenses.nuget.org/MIT        | 
  | Microsoft.Extensions.Primitives                       | 9.0.1   | MIT          | https://licenses.nuget.org/MIT        | 
- | Npgsql                                                | 10.0.0  | PostgreSQL   | https://licenses.nuget.org/PostgreSQL | 
+ | Npgsql                                                | 10.0.4  | PostgreSQL   | https://licenses.nuget.org/PostgreSQL | 
  | Npgsql                                                | 9.0.3   | PostgreSQL   | https://licenses.nuget.org/PostgreSQL | 
  | Npgsql.EntityFrameworkCore.PostgreSQL                 | 10.0.0  | PostgreSQL   | https://licenses.nuget.org/PostgreSQL | 
  | Npgsql.EntityFrameworkCore.PostgreSQL                 | 9.0.4   | PostgreSQL   | https://licenses.nuget.org/PostgreSQL | 
  | System.Diagnostics.DiagnosticSource                   | 9.0.1   | MIT          | https://licenses.nuget.org/MIT        | 
- | System.IO.Hashing                                     | 10.0.12 | MIT          | https://licenses.nuget.org/MIT        | 
 

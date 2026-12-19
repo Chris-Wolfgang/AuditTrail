@@ -15,7 +15,7 @@ it**, not transport or authentication (which the host owns).
 |---|---|
 | **Audit row integrity** | The audit trail's value is that it accurately reflects what happened. A trail that can be silently altered or made to disagree with the data is worse than none. |
 | **Audit completeness** | Every Insert/Update/Delete on a tracked entity should produce audit rows. Silent gaps undermine compliance use. |
-| **Captured values** | Old/new column values may include sensitive data (PII, secrets). |
+| **Captured values** | The values written for changed columns (the new value; on a delete with `CaptureDeletedValues`, the last value) may include sensitive data (PII, secrets). |
 | **The acting-user attribution** | `AuditHeader` records *who* made the change; mis-attribution enables repudiation. |
 
 ## Trust boundaries
@@ -64,15 +64,19 @@ it**, not transport or authentication (which the host owns).
 
 ### I — Information disclosure (sensitive captured values)
 
-- **Threat:** old/new values for sensitive columns (passwords, tokens, PII) are
-  persisted in plaintext in `AuditDetail`.
-  - **Mitigation:** value rendering is pluggable via `IAuditValueSerializer`,
-    so consumers can redact/hash/encrypt sensitive columns before they are
-    written. **Consumer responsibility:** the library does not guess which
-    columns are sensitive. Recommend documenting a redaction policy and
-    excluding/transforming sensitive properties.
-  - **Follow-up:** consider a first-class `[AuditRedact]`-style opt-out attribute
-    in a future version (tracked as an enhancement).
+- **Threat:** the values written for sensitive columns (passwords, tokens, PII)
+  are persisted in plaintext in `AuditDetail`.
+  - **Mitigation:** mark the property (or the whole entity) `[NotAudited]`. The
+    column is then never written to the trail; a change to it alone produces no
+    audit row. **Consumer responsibility:** the library does not guess which
+    columns are sensitive, so decide which properties carry sensitive data and
+    mark them.
+  - **Not supported: masking a value.** The library cannot write a masked or
+    hashed form of a column (for example a card number as `********1234`).
+    `IAuditValueSerializer` receives the value and its CLR type only, never the
+    entity or the column name, so it cannot tell a card number from any other
+    string; a custom serializer applies to every column of that type. Per-column
+    masking is tracked as an enhancement in #683.
 
 ### D — Denial of service (audit-write amplification)
 
@@ -103,8 +107,8 @@ it**, not transport or authentication (which the host owns).
    responsibility (restrict grants / WORM / temporal tables).
 2. **Correct user attribution** depends on the consumer wiring
    `IAuditUserProvider` to a trustworthy identity.
-3. **Sensitive-value redaction** depends on the consumer supplying a redacting
-   `IAuditValueSerializer` for sensitive columns.
+3. **Sensitive values** are kept out of the trail only where the consumer marks
+   the property `[NotAudited]`; value-level masking is not supported (#683).
 
 ## Re-review triggers
 

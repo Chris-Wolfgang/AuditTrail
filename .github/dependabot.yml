@@ -19,6 +19,17 @@ updates:
       # is taken as a deliberate migration, not auto-proposed. Minor/patch flow.
       - dependency-name: "FsCheck.Xunit"
         update-types: ["version-update:semver-major"]
+      # The EntityFrameworkCore net6.0/net8.0 slots stay on the 8.0.x line of these
+      # packages: 9.0+ declare those frameworks unsupported and their buildTransitive
+      # targets warn in every consumer's build (#588). Dependabot sees them as
+      # compatible (they carry a netstandard2.0 asset) and rewrites every declaration
+      # to one version, so a per-slot rule is not possible: hold the whole dependency
+      # below 9.0. The net10.0/net11.0 DependencyInjection.Abstractions reference is
+      # bumped by hand.
+      - dependency-name: "Microsoft.Extensions.DependencyInjection.Abstractions"
+        versions: [">= 9.0.0"]
+      - dependency-name: "Microsoft.Bcl.TimeProvider"
+        versions: [">= 9.0.0"]
     groups:
       dotnet-dependencies:
         patterns:

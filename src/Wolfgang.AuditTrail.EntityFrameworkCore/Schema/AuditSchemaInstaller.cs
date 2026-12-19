@@ -13,9 +13,8 @@ namespace Wolfgang.AuditTrail.Schema;
 /// <para>
 /// <see cref="CreateTablesAsync"/> is obsolete: it relies on <c>Database.EnsureCreatedAsync</c>,
 /// which creates every table in the context's model and cannot evolve an existing
-/// schema. Install and upgrade the audit tables with
-/// <c>AuditingDbContext.MigrateAuditSchemaAsync</c> (or <c>AuditSchemaMigrator.RunAsync</c>)
-/// instead. For consumers using EF Core Migrations, an alternative is to let
+/// schema. Install and upgrade the audit tables with the <c>audittrail migrate</c> command
+/// (which runs <c>AuditSchemaMigrator.RunAsync</c>) instead. For consumers using EF Core Migrations, an alternative is to let
 /// migrations own the audit tables.
 /// </para>
 /// </remarks>
@@ -50,7 +49,7 @@ public sealed class AuditSchemaInstaller
     // the next MAJOR; until then we keep the obsolete API alive so callers
     // get the warning instead of a hard break.
 #pragma warning disable S1133
-    [Obsolete("Use AuditingDbContext.MigrateAuditSchemaAsync (or AuditSchemaMigrator.RunAsync) — the new path uses EF Core's model differ + provider SQL generator, supports schema evolution, and creates only the audit tables instead of every table in the context's model.")]
+    [Obsolete("Install the audit tables with the 'audittrail migrate' command (AuditSchemaMigrator.RunAsync) — it uses EF Core's model differ + provider SQL generator, supports schema evolution, and creates only the audit tables instead of every table in the context's model.")]
 #pragma warning restore S1133
     public Task CreateTablesAsync(DbContext context, CancellationToken cancellationToken = default)
     {
