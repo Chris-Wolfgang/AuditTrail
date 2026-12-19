@@ -219,20 +219,16 @@ internal sealed class ChangeTrackerSnapshot
 
             // Flag the modified properties first, so clearing the others below never
             // leaves the entry with no modified property (which would make it Unchanged).
-            foreach (var property in entry.Properties)
+            // This runs only when a failed save is rolled back for a retry, not on every
+            // save, so the LINQ iterator and delegate allocations are immaterial.
+            foreach (var property in entry.Properties.Where(p => ModifiedProperties.Contains(p.Metadata.Name)))
             {
-                if (ModifiedProperties.Contains(property.Metadata.Name))
-                {
-                    property.IsModified = true;
-                }
+                property.IsModified = true;
             }
 
-            foreach (var property in entry.Properties)
+            foreach (var property in entry.Properties.Where(p => p.IsModified && !ModifiedProperties.Contains(p.Metadata.Name)))
             {
-                if (property.IsModified && !ModifiedProperties.Contains(property.Metadata.Name))
-                {
-                    property.IsModified = false;
-                }
+                property.IsModified = false;
             }
         }
 
