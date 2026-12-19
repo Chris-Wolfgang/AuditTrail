@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797707480436,
+  "lastUpdate": 1797707484267,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -12806,6 +12806,42 @@ window.BENCHMARK_DATA = {
             "value": 35954060.166666664,
             "unit": "ns",
             "range": "± 591017.8985295906"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "651ef1bf7e4ccbc580de743a45bd3f7d2ce2d415",
+          "message": "test: correct comments left stale by dependency and TFM changes (#703)\n\n- Pkcs override comments in the Schema, Tests.Integration and Cli.Tests.Unit\n  projects named a \"patched 9.0.x/10.0.x release\" while the pin is 11.0.0;\n  they now state the real pin and the real removal condition.\n- The Schema project's TFM-scoping comment now names net11.0.\n- The migrator integration base no longer says the library installs v1.\n- The snapshot test doc names the real .verified.sql extension.\n\nCloses #616\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T14:02:01-05:00",
+          "tree_id": "e477301881ec1fb7161c103221847c803f50d296",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/651ef1bf7e4ccbc580de743a45bd3f7d2ce2d415"
+        },
+        "date": 1797707483024,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17186814,
+            "unit": "ns",
+            "range": "± 644201.4103842059"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 79637608.66666667,
+            "unit": "ns",
+            "range": "± 11959873.902100068"
           }
         ]
       }
