@@ -875,8 +875,10 @@ jobs:
       - name: Zip coverage report
         run: zip -r release-coverage.zip ./release-coverage
 
-      # Publishes the expected SHA-256 of every released .nupkg so a third party can
-      # independently rebuild from the tag and confirm byte-for-byte reproducibility.
+      # Publishes the SHA-256 of every released .nupkg so a downloader can confirm the
+      # package they have is the one this run released. It is NOT a rebuild target: NuGet
+      # stamps the pack time into every zip entry, so a rebuild from the tag never gives
+      # the same .nupkg (reproducible-build.yaml compares the .dll/.pdb entries instead).
       # See docs/REPRODUCIBLE-BUILD.md for the consumer-side verification procedure.
       - name: Generate reproducible-build manifest
         # Context values are passed via env (not inlined into the script) so a
