@@ -134,51 +134,122 @@ public class AuditSaveChangesInterceptorEdgeCasesTests
 
     // ── SaveChangesFailed suppressed-context early-out ──────────────────────
 
+    private const string SuppressKey = "Wolfgang.AuditTrail.Suppress";
+    private const string OwnedTxKey  = "Wolfgang.AuditTrail.OwnedTransaction";
+
+
+
     [Fact]
-    public void SaveChangesFailed_when_context_is_suppressed_returns_without_aborting()
+    public void SaveChangesFailed_when_context_is_suppressed_leaves_the_owned_transaction_alone()
     {
         // Suppression is the documented escape hatch for nested SaveChanges
-        // calls inside the audit pass; the failed-hook must respect it and
-        // exit immediately. Drives the `IsSuppressed(context)` early-return
-        // (line 231 in the interceptor).
-        const string SuppressKey = "Wolfgang.AuditTrail.Suppress";
-
+        // calls inside the audit pass; a failed nested save must not roll back
+        // or dispose the outer pass's owned transaction. Drives the
+        // `IsSuppressed(context)` early-return in SaveChangesFailed.
         using var fixture = new InterceptorFixture();
         var interceptor = new AuditSaveChangesInterceptor(fixture.UserProvider, fixture.Options);
 
         using var ctx = fixture.CreateContext();
+        var ownedTx = new RecordingTransaction();
+        ctx.SetItem(OwnedTxKey, ownedTx);
         ctx.SetItem(SuppressKey, value: true);
 
-        var eventData = new DbContextErrorEventData(
-            eventDefinition:    null!,
-            messageGenerator:   NoDiagnosticMessage.Format,
-            context:            ctx,
-            exception:          new InvalidOperationException("ignored"));
+        interceptor.SaveChangesFailed(CreateErrorEventData(ctx));
 
-        // No throw expected — early-out is the entire point.
-        interceptor.SaveChangesFailed(eventData);
+        Assert.False(ownedTx.RollbackAttempted);
+        Assert.False(ownedTx.Disposed);
+        Assert.Same
+        (
+            ownedTx,
+            ctx.GetItem<IDbContextTransaction>(OwnedTxKey)
+        );
     }
 
 
 
     [Fact]
-    public async Task SaveChangesFailedAsync_when_context_is_suppressed_returns_without_aborting()
+    public async Task SaveChangesFailedAsync_when_context_is_suppressed_leaves_the_owned_transaction_alone()
     {
-        const string SuppressKey = "Wolfgang.AuditTrail.Suppress";
-
         using var fixture = new InterceptorFixture();
         var interceptor = new AuditSaveChangesInterceptor(fixture.UserProvider, fixture.Options);
 
         await using var ctx = fixture.CreateContext();
+        var ownedTx = new RecordingTransaction();
+        ctx.SetItem(OwnedTxKey, ownedTx);
         ctx.SetItem(SuppressKey, value: true);
 
-        var eventData = new DbContextErrorEventData(
-            eventDefinition:    null!,
-            messageGenerator:   NoDiagnosticMessage.Format,
-            context:            ctx,
-            exception:          new InvalidOperationException("ignored"));
+        await interceptor.SaveChangesFailedAsync(CreateErrorEventData(ctx));
 
-        await interceptor.SaveChangesFailedAsync(eventData);
+        Assert.False(ownedTx.RollbackAttempted);
+        Assert.False(ownedTx.Disposed);
+        Assert.Same
+        (
+            ownedTx,
+            ctx.GetItem<IDbContextTransaction>(OwnedTxKey)
+        );
+    }
+
+
+
+    [Fact]
+    public async Task SaveChangesFailedAsync_when_context_is_not_suppressed_rolls_back_the_owned_transaction()
+    {
+        // Control case for the two tests above: the same setup without the
+        // suppress flag does abort, so their assertions can fail.
+        using var fixture = new InterceptorFixture();
+        var interceptor = new AuditSaveChangesInterceptor(fixture.UserProvider, fixture.Options);
+
+        await using var ctx = fixture.CreateContext();
+        var ownedTx = new RecordingTransaction();
+        ctx.SetItem(OwnedTxKey, ownedTx);
+
+        await interceptor.SaveChangesFailedAsync(CreateErrorEventData(ctx));
+
+        Assert.True(ownedTx.RollbackAttempted);
+        Assert.True(ownedTx.Disposed);
+        Assert.Null(ctx.GetItem<IDbContextTransaction>(OwnedTxKey));
+    }
+
+
+
+    private static DbContextErrorEventData CreateErrorEventData(DbContext ctx) => new
+    (
+        eventDefinition:    null!,
+        messageGenerator:   NoDiagnosticMessage.Format,
+        context:            ctx,
+        exception:          new InvalidOperationException("ignored")
+    );
+
+
+
+    /// <summary>IDbContextTransaction fake that records rollback and dispose calls.</summary>
+    private sealed class RecordingTransaction : IDbContextTransaction
+    {
+        public bool RollbackAttempted { get; private set; }
+        public bool Disposed { get; private set; }
+
+        public Guid TransactionId { get; } = Guid.NewGuid();
+
+        public void Commit() => throw new NotSupportedException();
+
+        public void Rollback() => RollbackAttempted = true;
+
+        public Task CommitAsync(System.Threading.CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+
+        public Task RollbackAsync(System.Threading.CancellationToken cancellationToken = default)
+        {
+            RollbackAttempted = true;
+            return Task.CompletedTask;
+        }
+
+        public void Dispose() => Disposed = true;
+
+        public ValueTask DisposeAsync()
+        {
+            Disposed = true;
+            return default;
+        }
     }
 
 
