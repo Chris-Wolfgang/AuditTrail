@@ -226,7 +226,7 @@ Numbers below are from a local run on a single 14700HX laptop; absolute values v
 | PostgreSQL | 10 | 3.9 ms | 53.6 ms | **14.0×** | 4.80× |
 | PostgreSQL | 50 | 4.1 ms | 110 ms | **26.7×** | 6.89× |
 
-> ⚠️ **PostgreSQL audit cost is disproportionately high at larger batch sizes.** The fix is consumer-side: pass `MaxBatchSize(100)` to your `UseNpgsql(...)` call. See [`docs/POSTGRES-PERFORMANCE.md`](./docs/POSTGRES-PERFORMANCE.md) for the recipe, the mechanism (Npgsql batches INSERTs less aggressively than SqlClient out-of-the-box), and benchmark numbers. Tracked: [#26](https://github.com/Chris-Wolfgang/AuditTrail/issues/26).
+> **PostgreSQL:** the PostgreSQL rows above come from a `--job short` run, which is too noisy for these cases. A longer measurement ([`docs/POSTGRES-PERFORMANCE.md`](./docs/POSTGRES-PERFORMANCE.md)) puts the audited insert at about 4-6× the unaudited one at batch sizes 10 and 50. Don't set Npgsql's `MaxBatchSize` for audit performance: its default is already 1000, and lowering it to 100 or 10 did not make the audited save faster. For large saves, use the `COPY` bulk writer (`Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql`).
 
 ### CI gating
 
