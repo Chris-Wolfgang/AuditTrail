@@ -42,13 +42,15 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
 
         var dbContextOptions = BuildDbContextOptions(options);
 
+        // The header goes to stderr so stdout holds only what the run produces: with
+        // --dry-run that is the SQL script, which can be redirected to a file and applied.
 #pragma warning disable CA1849, VSTHRD103, S6966 // McMaster IConsole has no async overloads
-        console.WriteLine($"audittrail migrate — provider: {options.Provider}");
-        console.WriteLine($"  Schema:        {options.Schema ?? "<provider default>"}");
-        console.WriteLine($"  Header table:  {options.HeaderTableName}");
-        console.WriteLine($"  Detail table:  {options.DetailTableName}");
-        console.WriteLine($"  Dry run:       {options.DryRun}");
-        console.WriteLine();
+        console.Error.WriteLine($"audittrail migrate — provider: {options.Provider}");
+        console.Error.WriteLine($"  Schema:        {options.Schema ?? "<provider default>"}");
+        console.Error.WriteLine($"  Header table:  {options.HeaderTableName}");
+        console.Error.WriteLine($"  Detail table:  {options.DetailTableName}");
+        console.Error.WriteLine($"  Dry run:       {options.DryRun}");
+        console.Error.WriteLine();
 #pragma warning restore CA1849, VSTHRD103, S6966
 
         // MA0004: `await using var` cannot ConfigureAwait the implicit DisposeAsync.

@@ -94,8 +94,13 @@ README) against the database before the application starts:
 
 ```bash
 audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB
-audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB --dry-run   # print the SQL instead
+audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB --dry-run > audit.sql
 ```
+
+`--dry-run` changes nothing. It writes the complete script to stdout, including the
+statement that records the schema version, and its informational header to stderr, so the
+redirected file can be reviewed and applied as it is; a later `audittrail migrate` then
+finds the schema current.
 
 On .NET 8 and later, check the installed version at startup. A database the command has
 not installed or upgraded fails here with `AuditSchemaVersionMismatchException`, whose
