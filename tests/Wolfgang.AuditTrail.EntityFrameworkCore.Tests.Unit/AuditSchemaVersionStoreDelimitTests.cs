@@ -140,11 +140,20 @@ public sealed class AuditSchemaVersionStoreDelimitTests : IDisposable
     /// </summary>
     private ISqlGenerationHelper Helper(Func<string, string> delimit)
     {
-        var helper = DispatchProxy.Create<ISqlGenerationHelper, DelimitingProxy>();
-        var proxy  = (DelimitingProxy)(object)helper;
-        proxy.Inner    = _context.GetService<ISqlGenerationHelper>();
-        proxy.Delimit  = delimit;
-        return helper;
+        // DispatchProxy.Create runs the proxy's constructor synchronously on this
+        // thread, so the settings travel through thread-static slots rather than a
+        // cast from the generated proxy back to DelimitingProxy.
+        DelimitingProxy.NextInner   = _context.GetService<ISqlGenerationHelper>();
+        DelimitingProxy.NextDelimit = delimit;
+        try
+        {
+            return DispatchProxy.Create<ISqlGenerationHelper, DelimitingProxy>();
+        }
+        finally
+        {
+            DelimitingProxy.NextInner   = null;
+            DelimitingProxy.NextDelimit = null;
+        }
     }
 
 
@@ -157,9 +166,25 @@ public sealed class AuditSchemaVersionStoreDelimitTests : IDisposable
     /// </summary>
     public class DelimitingProxy : DispatchProxy
     {
-        internal ISqlGenerationHelper Inner { get; set; } = null!;
+        [ThreadStatic]
+        internal static ISqlGenerationHelper? NextInner;
 
-        internal Func<string, string> Delimit { get; set; } = null!;
+        [ThreadStatic]
+        internal static Func<string, string>? NextDelimit;
+
+
+
+        public DelimitingProxy()
+        {
+            Inner   = NextInner!;
+            Delimit = NextDelimit!;
+        }
+
+
+
+        internal ISqlGenerationHelper Inner { get; }
+
+        internal Func<string, string> Delimit { get; }
 
 
 
