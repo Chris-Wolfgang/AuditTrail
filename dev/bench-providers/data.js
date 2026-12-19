@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797713732903,
+  "lastUpdate": 1797713736648,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -12914,6 +12914,42 @@ window.BENCHMARK_DATA = {
             "value": 79637608.66666667,
             "unit": "ns",
             "range": "± 11959873.902100068"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0d79e4dd0721eca59d432e34ecbc03d6f013a9fe",
+          "message": "ci(release): say what the release .nupkg hash manifest can and cannot confirm (#714)\n\nThe comment above \"Generate reproducible-build manifest\" said the published\n.nupkg SHA-256 values let a third party rebuild from the tag and confirm\nbyte-for-byte reproducibility. They cannot: NuGet stamps the pack time into\nevery zip entry, so a rebuilt .nupkg never matches (reproducible-build.yaml\nsays the same and compares the .dll/.pdb entries instead), and\ndocs/REPRODUCIBLE-BUILD.md already tells readers to use the manifest only to\nconfirm a download. Correct the comment. Comment only; no step changes.\n\nRefs #634. Done earlier: #649 builds the shipped packages with\nContinuousIntegrationBuild=true and corrected the Directory.Build.props\ncomment. Left for the owner: whether the manifest should also publish the\nper-entry .dll/.pdb hashes a rebuild can be compared with (an addition to a\npublished artifact's format, with a docs/REPRODUCIBLE-BUILD.md update); the\nreproducible-build.yaml line 44 comment (\"Turns on ContinuousIntegrationBuild\nin Directory.Build.props\") is in the fleet-synced copy, so it belongs in\nrepo-template.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T15:45:34-05:00",
+          "tree_id": "3414bc2903c19d96e9205acd95163310f55acd68",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/0d79e4dd0721eca59d432e34ecbc03d6f013a9fe"
+        },
+        "date": 1797713735482,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 11734307.166666666,
+            "unit": "ns",
+            "range": "± 339580.44453462475"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 56673835,
+            "unit": "ns",
+            "range": "± 7831363.835854647"
           }
         ]
       }
