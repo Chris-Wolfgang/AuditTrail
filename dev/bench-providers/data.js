@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797713736648,
+  "lastUpdate": 1797723976045,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -8844,6 +8844,78 @@ window.BENCHMARK_DATA = {
             "value": 112804659.5,
             "unit": "ns",
             "range": "± 26042128.318060413"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5958525e73dba20f6f1eb33c6c8af61e4b8a5a3c",
+          "message": "test(efcore): reference Verify.Xunit on net10.0 only; stop binding options to a disposed connection (#705)\n\n- Verify.Xunit sat in the net10.0/net11.0 item group while the only snapshot\n  tests are #if NET10_0, so net11.0 restored an unused dependency. It now has\n  its own net10.0-only item group; the comment names .verified.sql.\n- AuditingDbContextConstructorTests.BuildOptions returned options bound to a\n  SqliteConnection disposed on return; it now uses a connection string.\n\nCloses #619\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T18:38:42-05:00",
+          "tree_id": "233e96f70ee2a8228665984aa16e910e03c9da2d",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/5958525e73dba20f6f1eb33c6c8af61e4b8a5a3c"
+        },
+        "date": 1797723973055,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2571155.8333333335,
+            "unit": "ns",
+            "range": "± 26089.829902345726"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 15919729.833333334,
+            "unit": "ns",
+            "range": "± 779442.9299559612"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4604472.666666667,
+            "unit": "ns",
+            "range": "± 101975.19503454422"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 39801194,
+            "unit": "ns",
+            "range": "± 11678500.69891555"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7242923.833333333,
+            "unit": "ns",
+            "range": "± 5278802.804954579"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 29106641.333333332,
+            "unit": "ns",
+            "range": "± 226307.96148684944"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12185941.666666666,
+            "unit": "ns",
+            "range": "± 527265.8528127279"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 80161669.66666667,
+            "unit": "ns",
+            "range": "± 6823807.604510867"
           }
         ]
       }
