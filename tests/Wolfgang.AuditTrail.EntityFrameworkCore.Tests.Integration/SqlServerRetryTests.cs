@@ -102,7 +102,7 @@ public sealed class SqlServerRetryTests : IClassFixture<SqlServerFixture>
 
 
 
-    private sealed class TransientTestException : Exception
+    public sealed class TransientTestException : Exception
     {
         public TransientTestException()
             : base("Injected transient failure.")
