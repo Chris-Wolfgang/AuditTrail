@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797701912687,
+  "lastUpdate": 1797707480436,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -8700,6 +8700,78 @@ window.BENCHMARK_DATA = {
             "value": 112933974,
             "unit": "ns",
             "range": "± 18056859.550559808"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "651ef1bf7e4ccbc580de743a45bd3f7d2ce2d415",
+          "message": "test: correct comments left stale by dependency and TFM changes (#703)\n\n- Pkcs override comments in the Schema, Tests.Integration and Cli.Tests.Unit\n  projects named a \"patched 9.0.x/10.0.x release\" while the pin is 11.0.0;\n  they now state the real pin and the real removal condition.\n- The Schema project's TFM-scoping comment now names net11.0.\n- The migrator integration base no longer says the library installs v1.\n- The snapshot test doc names the real .verified.sql extension.\n\nCloses #616\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T14:02:01-05:00",
+          "tree_id": "e477301881ec1fb7161c103221847c803f50d296",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/651ef1bf7e4ccbc580de743a45bd3f7d2ce2d415"
+        },
+        "date": 1797707477429,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6630354.666666667,
+            "unit": "ns",
+            "range": "± 106250.16579908632"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 49004266,
+            "unit": "ns",
+            "range": "± 11768994.644315928"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6638778.666666667,
+            "unit": "ns",
+            "range": "± 160693.4283109715"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 59478748.333333336,
+            "unit": "ns",
+            "range": "± 6519613.909020406"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12244985.666666666,
+            "unit": "ns",
+            "range": "± 7664160.431512661"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 55535255.5,
+            "unit": "ns",
+            "range": "± 7952991.606629357"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 25802734.333333332,
+            "unit": "ns",
+            "range": "± 1243895.8531261103"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 631284969,
+            "unit": "ns",
+            "range": "± 599620635.7683198"
           }
         ]
       }
