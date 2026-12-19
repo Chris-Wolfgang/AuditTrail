@@ -51,12 +51,16 @@ public sealed class AuditingDbContextVerifyCommittedTests : IDisposable
 
 
 
-    private TestDbContext NewContext(bool withVerifyingStrategy)
+    private TestDbContext NewContext(bool withVerifyingStrategy, bool simulateLostCommit = false)
     {
         var builder = new DbContextOptionsBuilder<TestDbContext>()
             .UseSqlite(_connection);
 
-        if (withVerifyingStrategy)
+        if (withVerifyingStrategy && simulateLostCommit)
+        {
+            builder.ReplaceService<IExecutionStrategyFactory, LostCommitVerifyingFakeExecutionStrategyFactory>();
+        }
+        else if (withVerifyingStrategy)
         {
             builder.ReplaceService<IExecutionStrategyFactory, VerifyingFakeExecutionStrategyFactory>();
         }
@@ -71,12 +75,13 @@ public sealed class AuditingDbContextVerifyCommittedTests : IDisposable
     {
         // VerifyingFakeExecutionStrategy.Execute calls operation (the audit
         // save) followed by verifySucceeded (which queries AuditHeader for the
-        // TransactionId). The strategy doesn't care about verifySucceeded's
-        // result here — we only need the delegate body to run for coverage.
+        // TransactionId). After a committed save the probe must report success.
         using (var context = NewContext(withVerifyingStrategy: true))
         {
             context.Customers.Add(new Customer { Name = "Verified", Email = "v@example.com" });
             context.SaveChanges();
+
+            Assert.True(VerifyingFakeExecutionStrategy.GetLastProbeResult(context));
         }
 
         using var verify = NewContext(withVerifyingStrategy: false);
@@ -96,6 +101,8 @@ public sealed class AuditingDbContextVerifyCommittedTests : IDisposable
         {
             context.Customers.Add(new Customer { Name = "VerifiedAsync", Email = "va@example.com" });
             await context.SaveChangesAsync();
+
+            Assert.True(VerifyingFakeExecutionStrategy.GetLastProbeResult(context));
         }
 
         await using var verify = NewContext(withVerifyingStrategy: false);
@@ -107,20 +114,47 @@ public sealed class AuditingDbContextVerifyCommittedTests : IDisposable
 
 
 
+    private void SeedUnrelatedAuditRow()
+    {
+        using var seed = NewContext(withVerifyingStrategy: false);
+        seed.Customers.Add(new Customer { Name = "Earlier", Email = "e@example.com" });
+        seed.SaveChanges();
+
+        Assert.NotEmpty(seed.Set<AuditHeader>().AsNoTracking());
+    }
+
+
+
     [Fact]
     public void VerifyAuditCommitted_returns_false_when_no_row_matches()
     {
-        // Negative branch of VerifyAuditCommitted: the delegate body queries
-        // AuditHeader for a TransactionId, returns false when none exists.
-        // Mirrors what the strategy's verifySucceeded probe would observe in
-        // the "commit actually didn't make it" case.
-        using var context = NewContext(withVerifyingStrategy: false);
+        // Negative branch of VerifyAuditCommitted: the lost-commit strategy
+        // deletes the save's audit rows before probing, as when a commit never
+        // reached the database, so no AuditHeader row carries its TransactionId.
+        // An earlier save leaves an audit row with another TransactionId, so a
+        // probe that ignores the id would report true.
+        SeedUnrelatedAuditRow();
 
-        var unknownTransactionId = Guid.NewGuid();
-        var missing = context.Set<AuditHeader>()
-            .AsNoTracking()
-            .Any(h => h.TransactionId == unknownTransactionId);
+        using var context = NewContext(withVerifyingStrategy: true, simulateLostCommit: true);
+        context.Customers.Add(new Customer { Name = "NotYet", Email = "n@example.com" });
 
-        Assert.False(missing);
+        context.SaveChanges();
+
+        Assert.False(VerifyingFakeExecutionStrategy.GetLastProbeResult(context));
+    }
+
+
+
+    [Fact]
+    public async Task VerifyAuditCommittedAsync_returns_false_when_no_row_matches()
+    {
+        SeedUnrelatedAuditRow();
+
+        await using var context = NewContext(withVerifyingStrategy: true, simulateLostCommit: true);
+        context.Customers.Add(new Customer { Name = "NotYetAsync", Email = "na@example.com" });
+
+        await context.SaveChangesAsync();
+
+        Assert.False(VerifyingFakeExecutionStrategy.GetLastProbeResult(context));
     }
 }
