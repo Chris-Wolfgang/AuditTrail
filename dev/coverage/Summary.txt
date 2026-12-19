@@ -1,24 +1,24 @@
 Summary
-  Generated on: 12/19/2026 - 20:46:34
-  Coverage date: 12/19/2026 - 20:46:28
+  Generated on: 12/19/2026 - 23:39:47
+  Coverage date: 12/19/2026 - 23:39:42
   Parser: Cobertura
   Assemblies: 3
   Classes: 36
   Files: 36
-  Line coverage: 99.1%
-  Covered lines: 1421
-  Uncovered lines: 12
+  Line coverage: 99.3%
+  Covered lines: 1423
+  Uncovered lines: 10
   Coverable lines: 1433
   Total lines: 5201
-  Branch coverage: 90.3% (508 of 562)
-  Covered branches: 508
+  Branch coverage: 90.2% (507 of 562)
+  Covered branches: 507
   Total branches: 562
   Method coverage: 100% (256 of 256)
-  Full method coverage: 96.8% (248 of 256)
+  Full method coverage: 97.2% (249 of 256)
   Covered methods: 256
-  Fully covered methods: 248
+  Fully covered methods: 249
   Total methods: 256
-  Tag: 930_50537689217
+  Tag: 935_50554812252
 
 Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.AuditOptions                                          100%
@@ -27,7 +27,7 @@ Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.Entities.AuditDetail                                  100%
   Wolfgang.AuditTrail.Entities.AuditHeader                                  100%
 
-Wolfgang.AuditTrail.EntityFrameworkCore                                    99.1%
+Wolfgang.AuditTrail.EntityFrameworkCore                                    99.3%
   Wolfgang.AuditTrail.AuditingDbContext                                    97.3%
   Wolfgang.AuditTrail.AuditSaveChangesInterceptor                           100%
   Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions                     100%
@@ -42,7 +42,7 @@ Wolfgang.AuditTrail.EntityFrameworkCore                                    99.1%
   Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext                       100%
   Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKey                   100%
   Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKeyFactory            100%
-  Wolfgang.AuditTrail.Schema.AuditSchemaCheck                              95.7%
+  Wolfgang.AuditTrail.Schema.AuditSchemaCheck                               100%
   Wolfgang.AuditTrail.Schema.AuditSchemaInstaller                           100%
   Wolfgang.AuditTrail.Schema.AuditSchemaMigrator                            100%
   Wolfgang.AuditTrail.Schema.AuditSchemaUpgradeContext                      100%
