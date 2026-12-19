@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797723976045,
+  "lastUpdate": 1797723979346,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -13022,6 +13022,42 @@ window.BENCHMARK_DATA = {
             "value": 56673835,
             "unit": "ns",
             "range": "± 7831363.835854647"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5958525e73dba20f6f1eb33c6c8af61e4b8a5a3c",
+          "message": "test(efcore): reference Verify.Xunit on net10.0 only; stop binding options to a disposed connection (#705)\n\n- Verify.Xunit sat in the net10.0/net11.0 item group while the only snapshot\n  tests are #if NET10_0, so net11.0 restored an unused dependency. It now has\n  its own net10.0-only item group; the comment names .verified.sql.\n- AuditingDbContextConstructorTests.BuildOptions returned options bound to a\n  SqliteConnection disposed on return; it now uses a connection string.\n\nCloses #619\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-19T18:38:42-05:00",
+          "tree_id": "233e96f70ee2a8228665984aa16e910e03c9da2d",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/5958525e73dba20f6f1eb33c6c8af61e4b8a5a3c"
+        },
+        "date": 1797723978143,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6872175.166666667,
+            "unit": "ns",
+            "range": "± 405884.5251106937"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 32630603.833333332,
+            "unit": "ns",
+            "range": "± 1639017.4509883455"
           }
         ]
       }
