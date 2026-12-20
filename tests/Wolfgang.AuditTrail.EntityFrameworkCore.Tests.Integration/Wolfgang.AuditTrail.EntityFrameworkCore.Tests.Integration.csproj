@@ -49,7 +49,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
@@ -119,7 +119,7 @@
       net11.0 slots. The net8.0 slot needs no equivalent: Pomelo reaches MySQL
       through MySqlConnector, which does not depend on Pkcs at all.
     -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
 
     <!--
       IBM.EntityFrameworkCore bundles a Windows-only native Db2 CLI driver
