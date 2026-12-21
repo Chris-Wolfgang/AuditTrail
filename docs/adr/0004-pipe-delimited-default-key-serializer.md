@@ -1,6 +1,6 @@
 # 0004 — Pipe-delimited default entity-key serializer
 
-- **Status:** Accepted
+- **Status:** Accepted. Amended by [ADR 0006](0006-escape-composite-key-parts-and-normalize-decimals.md)
 - **Date:** 2026-06-28
 - **Deciders:** Chris Wolfgang
 
