@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797874012521,
+  "lastUpdate": 1797874016175,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -13454,6 +13454,42 @@ window.BENCHMARK_DATA = {
             "value": 47400450.666666664,
             "unit": "ns",
             "range": "± 8419135.279222345"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "463b57ac689d7be98c8d85af6550d8a4c552b7fe",
+          "message": "ci(license-audit): fail when THIRD-PARTY-NOTICES.md is out of date (#724)\n\nThe job already regenerates the notices over the committed file, then only\nuploaded the result, so a dependency bump could ship packages whose notices\nlist other versions. Compare after the upload and fail with the diff; the\nartifact holds the corrected file.\n\nCloses #606\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T12:17:32-05:00",
+          "tree_id": "2e592c24b0435d0e7be5bfa4afe9308bd32c00b8",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/463b57ac689d7be98c8d85af6550d8a4c552b7fe"
+        },
+        "date": 1797874015068,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 15645613,
+            "unit": "ns",
+            "range": "± 4791106.225590391"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 60530966.666666664,
+            "unit": "ns",
+            "range": "± 1342473.248854268"
           }
         ]
       }
