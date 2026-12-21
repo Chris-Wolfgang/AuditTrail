@@ -149,7 +149,7 @@ public sealed class ModelBuilderConfigurationTests : IDisposable
     [InlineData(nameof(AuditDetail.HeaderId), false, null)]
     [InlineData(nameof(AuditDetail.ColumnName), false, 256)]
     [InlineData(nameof(AuditDetail.ValueText), true, null)]
-    [InlineData(nameof(AuditDetail.ValueType), false, 256)]
+    [InlineData(nameof(AuditDetail.ValueType), false, 1024)]
     public void Detail_property_nullability_and_length(string name, bool nullable, int? maxLength)
     {
         var prop = Detail().FindProperty(name)!;

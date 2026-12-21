@@ -2,6 +2,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Wolfgang.AuditTrail.Entities;
+using Wolfgang.AuditTrail.Schema;
 
 namespace Wolfgang.AuditTrail;
 
@@ -92,11 +93,11 @@ public static class ModelBuilderExtensions
         builder.Property(d => d.HeaderId).IsRequired();
         builder.Property(d => d.ColumnName).HasMaxLength(256).IsRequired();
         builder.Property(d => d.ValueText);
-        // 256 (not the historical 20) so the StringAuditValueSerializer's
-        // "Enum:<AssemblyQualifiedName>" discriminator fits for any realistic
-        // namespaced enum type. AssemblyQualifiedName is bounded by the CLR
-        // type-name limit, which is comfortably under 256 for practical types.
-        builder.Property(d => d.ValueType).HasMaxLength(256).IsRequired();
+        // 1024 so the StringAuditValueSerializer's "Enum:<AssemblyQualifiedName>"
+        // discriminator fits an enum nested in a generic type, whose name carries
+        // the assembly-qualified name of every type argument and passes 256 in
+        // practice (issue #608). Schema version 3 widened it from 256.
+        builder.Property(d => d.ValueType).HasMaxLength(AuditSchemaConstants.ValueTypeMaxLength).IsRequired();
 
         builder.HasOne(d => d.Header)
             .WithMany(h => h.Details)

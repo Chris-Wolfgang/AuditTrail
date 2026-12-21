@@ -38,6 +38,6 @@ CREATE INDEX "IX_MyHeader_TransactionId" ON "MyHeader" ("TransactionId");
 CREATE INDEX "IX_MyHeader_TransactionId_Ordinal" ON "MyHeader" ("TransactionId", "Ordinal");
 
 INSERT INTO "__AuditSchemaVersion" ("Id", "Version")
-VALUES (1, 2);
+VALUES (1, 3);
 SELECT changes();
 

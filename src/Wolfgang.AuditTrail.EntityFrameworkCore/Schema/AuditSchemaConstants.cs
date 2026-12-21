@@ -19,5 +19,14 @@ public static class AuditSchemaConstants
     /// alongside a model change, together with the explicit upgrade step that
     /// takes the previous version to the new one (see <c>AuditSchemaUpgrades</c>).
     /// </summary>
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
+
+
+
+    /// <summary>
+    /// Maximum length of <c>AuditDetail.ValueType</c>. Schema version 3 raised it from
+    /// 256 so the <c>"Enum:" + AssemblyQualifiedName</c> discriminator fits an enum
+    /// nested in a generic type.
+    /// </summary>
+    internal const int ValueTypeMaxLength = 1024;
 }

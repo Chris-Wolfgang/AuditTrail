@@ -557,6 +557,87 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
 
 
+    [Fact]
+    public void StepFrom_when_upgrading_from_version_2_widens_ValueType_to_1024()
+    {
+        _options.DetailTableName = "MyDetail";
+
+        using var context = CreateContext();
+        var upgradeContext = AuditSchemaUpgradeContext.FromModel(DesignTimeModel(context));
+
+        var operations = AuditSchemaUpgrades.Instance.StepFrom(2, upgradeContext);
+
+        var alter = Assert.IsType<AlterColumnOperation>(Assert.Single(operations));
+        Assert.Equal("MyDetail", alter.Table);
+        Assert.Equal(nameof(AuditDetail.ValueType), alter.Name);
+        Assert.Equal(1024, alter.MaxLength);
+        Assert.False(alter.IsNullable);
+        Assert.Equal(256, alter.OldColumn.MaxLength);
+        Assert.False(alter.OldColumn.IsNullable);
+    }
+
+
+
+    /// <summary>
+    /// The shipping 2 -> 3 step on a real SQLite database. SQLite cannot alter a
+    /// column, so EF rebuilds the detail table from the current model; the rows
+    /// already there must survive the rebuild and keep their link to the header.
+    /// </summary>
+    [Fact]
+    public async Task Upgrading_a_version_2_database_records_version_3_and_keeps_the_detail_rows()
+    {
+        var versionTwo = new StubUpgrades
+        (
+            currentVersion: 2,
+            step: (_, _) => throw new InvalidOperationException("A fresh install requests no step.")
+        );
+
+        await using (var install = CreateContext())
+        {
+            await AuditSchemaMigrator.RunAsync(install, versionTwo, dryRun: false, CancellationToken.None);
+        }
+
+        var headerId = Guid.NewGuid();
+        await using (var seed = CreateContext())
+        {
+            seed.Set<AuditHeader>().Add(new AuditHeader
+            {
+                HeaderId      = headerId,
+                TransactionId = Guid.NewGuid(),
+                AuditedAtUtc  = new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc),
+                UserId        = "tester",
+                EntityType    = "Order",
+                EntityTable   = "Orders",
+                EntityKey     = "1",
+                Operation     = AuditOperation.Insert,
+                Details =
+                {
+                    new AuditDetail
+                    {
+                        ColumnName = "Status",
+                        ValueText  = "Open",
+                        ValueType  = "Enum:Shop.OrderStatus, Shop",
+                    },
+                },
+            });
+            await seed.SaveChangesAsync();
+        }
+
+        await using (var context = CreateContext())
+        {
+            await AuditSchemaMigrator.RunAsync(context, AuditSchemaUpgrades.Instance, dryRun: false, CancellationToken.None);
+        }
+
+        Assert.Equal(3, await ReadVersionAsync());
+
+        await using var verify = CreateContext();
+        var detail = await verify.Set<AuditDetail>().AsNoTracking().SingleAsync();
+        Assert.Equal(headerId, detail.HeaderId);
+        Assert.Equal("Enum:Shop.OrderStatus, Shop", detail.ValueType);
+    }
+
+
+
     /// <summary>
     /// EF truncates an index name longer than the provider's identifier limit
     /// (64 on MySQL), so a step that rebuilt the conventional name would ask for
