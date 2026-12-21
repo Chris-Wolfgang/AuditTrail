@@ -4,7 +4,9 @@ name: License audit
 # an allowlist, and generates THIRD-PARTY-NOTICES.md attribution. Dev-only
 # tooling (analyzers / SourceLink / framework shims — all PrivateAssets, never
 # shipped) is filtered out via .github/license/packages-filter.json. Fails the
-# run if a runtime dependency carries a license outside the allowlist.
+# run if a runtime dependency carries a license outside the allowlist, or if the
+# committed THIRD-PARTY-NOTICES.md (packed into every package) differs from the
+# generated one.
 
 on:
   # No `paths:` filter, and DO NOT ADD ONE: "License audit" is a required check
@@ -106,3 +108,18 @@ jobs:
           name: third-party-notices
           path: THIRD-PARTY-NOTICES.md
           retention-days: 30
+
+      # After the upload, so a failing run still offers the corrected file. `git status`
+      # rather than `git diff`: a diff ignores untracked files, so it would pass if the
+      # committed file were deleted.
+      - name: Fail when the committed notices are out of date
+        shell: bash
+        run: |
+          changed=$(git status --porcelain -- THIRD-PARTY-NOTICES.md)
+          if [ -z "$changed" ]; then
+            echo "THIRD-PARTY-NOTICES.md matches the restored dependencies."
+            exit 0
+          fi
+          git --no-pager diff -- THIRD-PARTY-NOTICES.md
+          echo "::error file=THIRD-PARTY-NOTICES.md::THIRD-PARTY-NOTICES.md does not match the restored dependencies. Download the 'third-party-notices' artifact from this run and commit it over the file at the repo root."
+          exit 1
