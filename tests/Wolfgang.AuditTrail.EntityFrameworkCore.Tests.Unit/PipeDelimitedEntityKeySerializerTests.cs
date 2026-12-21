@@ -144,4 +144,92 @@ public class PipeDelimitedEntityKeySerializerTests
 
         Assert.Equal(string.Empty, sut.Serialize(Array.Empty<object?>()));
     }
+
+
+
+    [Fact]
+    public void A_decimal_key_gives_the_same_string_whatever_its_scale()
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+
+        Assert.Equal
+        (
+            sut.Serialize(new object?[] { 1.0m }),
+            sut.Serialize(new object?[] { 1.00m })
+        );
+    }
+
+
+
+    [Theory]
+    [InlineData("1.00", "1")]
+    [InlineData("1.50", "1.5")]
+    [InlineData("100", "100")]
+    [InlineData("0.0", "0")]
+    [InlineData("-0.0", "0")]
+    [InlineData("-12.340", "-12.34")]
+    [InlineData("0.0000001", "0.0000001")]
+    [InlineData("79228162514264337593543950335", "79228162514264337593543950335")]
+    [InlineData("0.0000000000000000000000000001", "0.0000000000000000000000000001")]
+    public void A_decimal_key_drops_trailing_zeros_without_exponent_notation(string input, string expected)
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+        var value = decimal.Parse(input, System.Globalization.CultureInfo.InvariantCulture);
+
+        Assert.Equal(expected, sut.Serialize(new object?[] { value }));
+    }
+
+
+
+    [Fact]
+    public void Composite_keys_whose_parts_differ_only_by_where_a_pipe_sits_do_not_collide()
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+
+        Assert.NotEqual
+        (
+            sut.Serialize(new object?[] { "a|b", "c" }),
+            sut.Serialize(new object?[] { "a", "b|c" })
+        );
+    }
+
+
+
+    [Theory]
+    [InlineData("a|b", "c", @"a\|b|c")]
+    [InlineData(@"a\", "b", @"a\\|b")]
+    [InlineData(@"x\|y", "z", @"x\\\|y|z")]
+    [InlineData("plain", "text", "plain|text")]
+    public void A_composite_key_escapes_backslashes_and_pipes_inside_parts(string first, string second, string expected)
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+
+        Assert.Equal(expected, sut.Serialize(new object?[] { first, second }));
+    }
+
+
+
+    [Fact]
+    public void A_composite_key_whose_part_ends_in_a_backslash_does_not_collide_with_an_escaped_pipe()
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+
+        Assert.NotEqual
+        (
+            sut.Serialize(new object?[] { @"a\", "b" }),
+            sut.Serialize(new object?[] { "a|b", "" })
+        );
+    }
+
+
+
+    [Theory]
+    [InlineData("a|b")]
+    [InlineData(@"DOMAIN\user")]
+    public void A_single_part_key_is_written_as_is(string value)
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+
+        Assert.Equal(value, sut.Serialize(new object?[] { value }));
+    }
 }

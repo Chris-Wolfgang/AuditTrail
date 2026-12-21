@@ -10,11 +10,18 @@ namespace Wolfgang.AuditTrail.Serializers;
 /// character (<c>'|'</c>).
 /// </summary>
 /// <remarks>
+/// <para>
 /// Each key value is rendered via <see cref="object.ToString"/> with
 /// <see cref="CultureInfo.InvariantCulture"/> where applicable. <c>null</c> parts are
-/// rendered as the empty string. Embedded pipes in key values are preserved as-is
-/// (composite keys whose values may contain <c>'|'</c> should swap in a different
-/// serializer such as JSON).
+/// rendered as the empty string. <see cref="decimal"/> parts drop trailing zeros, so
+/// <c>1.0m</c> and <c>1.00m</c> both render as <c>1</c> and one entity keeps one key.
+/// </para>
+/// <para>
+/// In a composite key, a <c>'\'</c> inside a part is written as <c>\\</c> and a
+/// <c>'|'</c> as <c>\|</c>, so <c>("a|b", "c")</c> and <c>("a", "b|c")</c> never
+/// produce the same key. A single-part key is written as-is: with no separator there
+/// is nothing to confuse it with.
+/// </para>
 /// </remarks>
 public sealed class PipeDelimitedEntityKeySerializer : IAuditEntityKeySerializer
 {
@@ -39,7 +46,7 @@ public sealed class PipeDelimitedEntityKeySerializer : IAuditEntityKeySerializer
                 sb.Append('|');
             }
 
-            sb.Append(FormatPart(keyValues[i]));
+            AppendEscaped(sb, FormatPart(keyValues[i]));
         }
 
         return sb.ToString();
@@ -57,6 +64,10 @@ public sealed class PipeDelimitedEntityKeySerializer : IAuditEntityKeySerializer
             // DateTime / DateTimeOffset: IFormattable.ToString(null, Invariant)
             // uses the "G" format which truncates fractional seconds — distinct
             // instants can collide. Force "o" (round-trip ISO 8601).
+            // decimal: IFormattable.ToString keeps the scale, so 1.0m and 1.00m
+            // would give two keys for one entity. The custom format drops trailing
+            // zeros without switching to exponent notation (unlike "G29").
+            decimal m => FormatDecimal(m),
             DateTime dt => dt.ToString("o", CultureInfo.InvariantCulture),
             DateTimeOffset dto => dto.ToString("o", CultureInfo.InvariantCulture),
 #if NET6_0_OR_GREATER
@@ -66,6 +77,30 @@ public sealed class PipeDelimitedEntityKeySerializer : IAuditEntityKeySerializer
             IFormattable f => f.ToString(format: null, CultureInfo.InvariantCulture),
             _ => value.ToString() ?? string.Empty,
         };
+    }
+
+
+
+    private static string FormatDecimal(decimal value)
+    {
+        // 28 optional digits covers decimal's maximum scale. A negative value that
+        // is zero (-0.0m) has no '-' to drop, so it renders as "0" like 0m.
+        return value.ToString("0.############################", CultureInfo.InvariantCulture);
+    }
+
+
+
+    private static void AppendEscaped(StringBuilder sb, string part)
+    {
+        foreach (var c in part)
+        {
+            if (c is '\\' or '|')
+            {
+                sb.Append('\\');
+            }
+
+            sb.Append(c);
+        }
     }
 
 
