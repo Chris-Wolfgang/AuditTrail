@@ -273,7 +273,8 @@ dotnet test AuditTrail.slnx -c Release
 The packages build deterministically — you can rebuild any release from source and
 confirm the compiled assemblies match what was published to NuGet, without trusting
 our CI. Each release attaches a `reproducible-build-manifest.json` with the expected
-SHA-256 of every `.nupkg`. Full consumer-side procedure:
+SHA-256 of every package and, after v0.5.0, of every `.dll` and `.pdb` inside them.
+Full consumer-side procedure:
 [docs/REPRODUCIBLE-BUILD.md](docs/REPRODUCIBLE-BUILD.md).
 
 ---
