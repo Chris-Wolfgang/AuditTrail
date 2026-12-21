@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797894266551,
+  "lastUpdate": 1797894270665,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -13562,6 +13562,42 @@ window.BENCHMARK_DATA = {
             "value": 60530966.666666664,
             "unit": "ns",
             "range": "± 1342473.248854268"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4747447b8e23594606c1634d7362556504eacdde",
+          "message": "fix(devskim): clear the findings in the CLI tests and AdventureWorks example (#731)\n\n- The CLI tests no longer turn off encryption or trust any certificate in\n  their connection strings (DS114352). Neither test depended on it.\n- The AdventureWorks example lets sqlcmd use its default server, the one in\n  its own container, instead of naming localhost (DS162092).\n\nRefs #629\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T17:55:09-05:00",
+          "tree_id": "b8a162d4186cab1c3e5ba12d1d2851f8b7cc2f65",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4747447b8e23594606c1634d7362556504eacdde"
+        },
+        "date": 1797894269271,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 11412146.333333334,
+            "unit": "ns",
+            "range": "± 529166.0721449679"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 58503051.166666664,
+            "unit": "ns",
+            "range": "± 5481332.212231469"
           }
         ]
       }
