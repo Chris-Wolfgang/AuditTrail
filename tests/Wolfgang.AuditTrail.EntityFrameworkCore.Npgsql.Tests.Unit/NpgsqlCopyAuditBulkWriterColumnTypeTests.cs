@@ -42,12 +42,12 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Every_header_and_detail_column_is_written_with_its_PostgreSQL_type(bool async)
+    public async Task Every_header_and_detail_column_is_written_with_its_PostgreSQL_type(bool useAsync)
     {
         using var context = CreateContext();
         var factory = new FakeNpgsqlBinaryImporterFactory();
 
-        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, async, NewHeader("on-behalf", "Widget"));
+        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, NewHeader("on-behalf", "Widget"));
 
         Assert.Equal(HeaderTypes, Assert.Single(factory.CreatedImporters[0].Types));
         Assert.Equal(DetailTypes, Assert.Single(factory.CreatedImporters[1].Types));
@@ -58,12 +58,12 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Null_optional_values_are_written_as_null_without_a_type(bool async)
+    public async Task Null_optional_values_are_written_as_null_without_a_type(bool useAsync)
     {
         using var context = CreateContext();
         var factory = new FakeNpgsqlBinaryImporterFactory();
 
-        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, async, NewHeader(onBehalfOf: null, valueText: null));
+        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, NewHeader(onBehalfOf: null, valueText: null));
 
         Assert.Null(Assert.Single(factory.CreatedImporters[0].Types)[5]);
         Assert.Null(Assert.Single(factory.CreatedImporters[1].Types)[2]);
@@ -74,12 +74,12 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Both_importers_are_completed_and_disposed_after_a_successful_write(bool async)
+    public async Task Both_importers_are_completed_and_disposed_after_a_successful_write(bool useAsync)
     {
         using var context = CreateContext();
         var factory = new FakeNpgsqlBinaryImporterFactory();
 
-        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, async, NewHeader("on-behalf", "Widget"));
+        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, NewHeader("on-behalf", "Widget"));
 
         Assert.Equal(2, factory.CreatedImporters.Count);
         Assert.All(factory.CreatedImporters, importer => Assert.True(importer.Completed && importer.Disposed));
@@ -90,14 +90,14 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task A_write_that_throws_disposes_the_importer_without_completing_it_and_stops(bool async)
+    public async Task A_write_that_throws_disposes_the_importer_without_completing_it_and_stops(bool useAsync)
     {
         using var context = CreateContext();
         var factory = new FakeNpgsqlBinaryImporterFactory { FailOnWrite = 3 };
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>
         (
-            () => WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, async, NewHeader("on-behalf", "Widget"))
+            () => WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, NewHeader("on-behalf", "Widget"))
         );
 
         Assert.Equal("Injected write failure.", exception.Message);
@@ -108,9 +108,9 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
 
 
 
-    private static Task WriteAsync(NpgsqlCopyAuditBulkWriter writer, DbContext context, bool async, AuditHeader header)
+    private static Task WriteAsync(NpgsqlCopyAuditBulkWriter writer, DbContext context, bool useAsync, AuditHeader header)
     {
-        if (async)
+        if (useAsync)
         {
             return writer.WriteAsync(context, [header], CancellationToken.None);
         }
