@@ -8,7 +8,8 @@ decision, and the consequences at a point in time. When a decision is later
 reversed, we add a **new** ADR that supersedes the old one rather than editing
 history.
 
-Format: [MADR](https://adr.github.io/madr/) (lightweight). Start a new record by
+Format: [Michael Nygard's](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+(Context, Decision, Alternatives considered, Consequences). Start a new record by
 copying [`TEMPLATE.md`](TEMPLATE.md) and giving it the next number.
 
 See [index.md](index.md) for every record and its status, starting with
