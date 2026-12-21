@@ -185,10 +185,10 @@ static async Task RestoreAdventureWorksAsync(MsSqlContainer container)
     // literal sits in source for secret scanners to flag.
     var saPassword = new SqlConnectionStringBuilder(container.GetConnectionString()).Password;
 
+    // No -S: sqlcmd connects to the server inside the container it runs in.
     var restore = await container.ExecAsync(new[]
     {
         "/opt/mssql-tools18/bin/sqlcmd",
-        "-S", "localhost",
         "-U", "sa",
         "-P", saPassword,
         "-No",

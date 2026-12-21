@@ -202,7 +202,7 @@ public sealed class SchemaMigrateRunnerTests : IDisposable
         var options = SqliteOptions(dryRun: true) with
         {
             Provider = DatabaseProvider.SqlServer,
-            ConnectionString = "Server=tcp:127.0.0.1,1;Database=audit;Connect Timeout=2;ConnectRetryCount=0;Encrypt=false",
+            ConnectionString = "Server=tcp:127.0.0.1,1;Database=audit;Connect Timeout=2;ConnectRetryCount=0;Encrypt=true",
         };
 
         await AssertFailsWithAsync<SqlException>(options);
