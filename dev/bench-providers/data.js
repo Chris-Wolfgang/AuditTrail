@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797865580291,
+  "lastUpdate": 1797865583945,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -13346,6 +13346,42 @@ window.BENCHMARK_DATA = {
             "value": 60336623.833333336,
             "unit": "ns",
             "range": "± 2732120.43224129"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fc75b33f151018e4a0462e996638427d2ed96fe2",
+          "message": "fix(schema): widen AuditDetail.ValueType to 1024 (schema version 3) (#721)\n\nStringAuditValueSerializer writes \"Enum:\" + the enum's assembly-qualified\nname into ValueType, limited to 256. An enum nested in a generic type\ncarries the qualified name of every type argument, passes 256, and fails\nthe save on a provider that enforces the length.\n\nValueType is now 1024 (AuditSchemaConstants.ValueTypeMaxLength, internal).\nCurrentSchemaVersion moves to 3 and AuditSchemaUpgrades gains the 2 -> 3\nstep: one AlterColumnOperation with OldColumn describing version 2, so each\nprovider emits its own ALTER (SQLite rebuilds the detail table). StepFrom\nnow dispatches to one method per version to stay under MA0051.\n\nApproved test changes: ModelBuilderConfigurationTests pins 1024, and the two\nSQLite migration-script snapshots record version 3. New tests cover the\nstep's operation and a real SQLite 2 -> 3 upgrade that keeps detail rows.\n\nRefs #608\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T09:57:08-05:00",
+          "tree_id": "5dce6a2cd4ce44a449fa6eeaafa69d01c19259c4",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/fc75b33f151018e4a0462e996638427d2ed96fe2"
+        },
+        "date": 1797865582693,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8133770.333333333,
+            "unit": "ns",
+            "range": "± 762889.6515232942"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 47400450.666666664,
+            "unit": "ns",
+            "range": "± 8419135.279222345"
           }
         ]
       }
