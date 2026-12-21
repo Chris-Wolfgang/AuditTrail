@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797865583945,
+  "lastUpdate": 1797874012521,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -9132,6 +9132,78 @@ window.BENCHMARK_DATA = {
             "value": 95748835.33333333,
             "unit": "ns",
             "range": "± 7412723.153437226"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "463b57ac689d7be98c8d85af6550d8a4c552b7fe",
+          "message": "ci(license-audit): fail when THIRD-PARTY-NOTICES.md is out of date (#724)\n\nThe job already regenerates the notices over the committed file, then only\nuploaded the result, so a dependency bump could ship packages whose notices\nlist other versions. Compare after the upload and fail with the diff; the\nartifact holds the corrected file.\n\nCloses #606\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T12:17:32-05:00",
+          "tree_id": "2e592c24b0435d0e7be5bfa4afe9308bd32c00b8",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/463b57ac689d7be98c8d85af6550d8a4c552b7fe"
+        },
+        "date": 1797874009598,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3689925.6666666665,
+            "unit": "ns",
+            "range": "± 36163.59307830644"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 23817041.5,
+            "unit": "ns",
+            "range": "± 2139075.413170139"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7149219.666666667,
+            "unit": "ns",
+            "range": "± 969898.9344495297"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 53140860.5,
+            "unit": "ns",
+            "range": "± 3867455.841685591"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8375679,
+            "unit": "ns",
+            "range": "± 5788640.070793571"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 33466066.666666668,
+            "unit": "ns",
+            "range": "± 1901802.3818347512"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 25000767.666666668,
+            "unit": "ns",
+            "range": "± 4898151.55107642"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 129809830.33333333,
+            "unit": "ns",
+            "range": "± 35723763.63635459"
           }
         ]
       }
