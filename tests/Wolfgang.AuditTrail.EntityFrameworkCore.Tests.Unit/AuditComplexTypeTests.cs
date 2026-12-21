@@ -171,6 +171,23 @@ public sealed class AuditComplexTypeTests : IDisposable
 
 
 
+    [Fact]
+    public async Task Excluded_complex_members_are_still_saved_and_load_back()
+    {
+        await AddParcelAsync();
+
+        await using var context = CreateContext();
+        var parcel = await context.Parcels.SingleAsync();
+
+        Assert.Equal
+        (
+            "1|Box|note|cm|A1|s3",
+            string.Join("|", parcel.Id, parcel.Name, parcel.Size.Note, parcel.Size.Unit.Symbol, parcel.Internal.Bin, parcel.Secret.Code)
+        );
+    }
+
+
+
     private ParcelContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<ParcelContext>()
@@ -186,7 +203,7 @@ public sealed class AuditComplexTypeTests : IDisposable
     private async Task AddParcelAsync()
     {
         await using var context = CreateContext();
-        context.Parcels.Add(new Parcel());
+        context.Parcels.Add(new Parcel { Id = 1 });
         await context.SaveChangesAsync();
     }
 
