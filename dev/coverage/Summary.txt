@@ -1,24 +1,24 @@
 Summary
-  Generated on: 12/20/2026 - 02:49:50
-  Coverage date: 12/20/2026 - 02:49:46
+  Generated on: 12/21/2026 - 14:58:07
+  Coverage date: 12/21/2026 - 14:58:02
   Parser: Cobertura
   Assemblies: 3
   Classes: 36
   Files: 36
   Line coverage: 99.3%
-  Covered lines: 1423
+  Covered lines: 1467
   Uncovered lines: 10
-  Coverable lines: 1433
-  Total lines: 5201
-  Branch coverage: 90.3% (508 of 562)
-  Covered branches: 508
-  Total branches: 562
-  Method coverage: 100% (256 of 256)
-  Full method coverage: 97.2% (249 of 256)
-  Covered methods: 256
-  Fully covered methods: 249
-  Total methods: 256
-  Tag: 940_50572294048
+  Coverable lines: 1477
+  Total lines: 5309
+  Branch coverage: 90.7% (521 of 574)
+  Covered branches: 521
+  Total branches: 574
+  Method coverage: 100% (261 of 261)
+  Full method coverage: 97.3% (254 of 261)
+  Covered methods: 261
+  Fully covered methods: 254
+  Total methods: 261
+  Tag: 946_50827958206
 
 Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.AuditOptions                                          100%
@@ -31,7 +31,7 @@ Wolfgang.AuditTrail.EntityFrameworkCore                                    99.3%
   Wolfgang.AuditTrail.AuditingDbContext                                    97.3%
   Wolfgang.AuditTrail.AuditSaveChangesInterceptor                           100%
   Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions                     100%
-  Wolfgang.AuditTrail.Internal.AuditCapture                                97.6%
+  Wolfgang.AuditTrail.Internal.AuditCapture                                97.8%
   Wolfgang.AuditTrail.Internal.AuditOptionsDefaultsExtensions               100%
   Wolfgang.AuditTrail.Internal.ChangeTrackerSnapshot                        100%
   Wolfgang.AuditTrail.Internal.ColumnValueWriter                            100%
