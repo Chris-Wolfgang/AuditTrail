@@ -21,5 +21,11 @@ public interface IAuditUserProvider
     /// <summary>
     /// Returns the user identity to associate with the currently-in-flight save.
     /// </summary>
+    /// <returns>
+    /// The current user. <see cref="AuditUser.UserId"/> must not be null, empty or
+    /// whitespace: an audited save that gets such a user fails with an
+    /// <see cref="System.InvalidOperationException"/> naming this provider, and nothing
+    /// from that save is committed.
+    /// </returns>
     AuditUser GetCurrentUser();
 }

@@ -218,6 +218,36 @@ internal static class AuditCapture
 
 
 
+    /// <summary>
+    /// Reads the current user and rejects one with no <see cref="AuditUser.UserId"/>.
+    /// default(AuditUser), or a provider that found no user, would otherwise reach the
+    /// required UserId column and fail as a database NOT NULL error that never names the
+    /// provider. Throwing here fails the save the same way (the transaction rolls back),
+    /// with a message that says what to fix.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The provider returned a user whose <see cref="AuditUser.UserId"/> is null, empty or
+    /// whitespace.
+    /// </exception>
+    private static AuditUser GetRequiredUser(IAuditUserProvider userProvider)
+    {
+        var user = userProvider.GetCurrentUser();
+
+        if (string.IsNullOrWhiteSpace(user.UserId))
+        {
+            throw new InvalidOperationException
+            (
+                $"{userProvider.GetType().FullName}.GetCurrentUser() returned an AuditUser with no UserId. " +
+                "Every audited save needs a user: return a non-empty UserId (for example a service-account " +
+                "name for background work)."
+            );
+        }
+
+        return user;
+    }
+
+
+
     private static List<AuditHeader> BuildHeaders
     (
         List<PendingAuditEntry> pending,
@@ -228,7 +258,7 @@ internal static class AuditCapture
         Func<Guid> guidProvider
     )
     {
-        var user = userProvider.GetCurrentUser();
+        var user = GetRequiredUser(userProvider);
         var auditedAt = timeProvider.GetUtcNow().UtcDateTime;
 
         // AuditingDbContext / AuditSaveChangesInterceptor default these on
