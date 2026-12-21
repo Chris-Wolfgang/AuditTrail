@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using FsCheck.Xunit;
 using Xunit;
@@ -22,6 +24,14 @@ public abstract class AuditValueSerializerContractTests<TSut>
         var sut = CreateSut();
         var buffer = new InMemoryAuditValueBuffer();
         var valueType = sut.Encode(value, typeof(T), buffer);
+        return sut.Decode(buffer, valueType);
+    }
+
+    private object? RoundTripAs(object? value, Type declaredType)
+    {
+        var sut = CreateSut();
+        var buffer = new InMemoryAuditValueBuffer();
+        var valueType = sut.Encode(value, declaredType, buffer);
         return sut.Decode(buffer, valueType);
     }
 
@@ -119,6 +129,114 @@ public abstract class AuditValueSerializerContractTests<TSut>
     public void Double_NegativeInfinity_round_trips()
     {
         Assert.Equal(double.NegativeInfinity, RoundTrip(double.NegativeInfinity));
+    }
+
+    [Fact]
+    public void Single_NaN_round_trips()
+    {
+        var decoded = Assert.IsType<float>(RoundTrip(float.NaN));
+        Assert.True(float.IsNaN(decoded));
+    }
+
+    [Fact]
+    public void Single_PositiveInfinity_round_trips()
+    {
+        Assert.Equal(float.PositiveInfinity, RoundTrip(float.PositiveInfinity));
+    }
+
+    [Fact]
+    public void Single_NegativeInfinity_round_trips()
+    {
+        Assert.Equal(float.NegativeInfinity, RoundTrip(float.NegativeInfinity));
+    }
+
+    /// <summary>
+    /// A property declared as <c>int?</c> round-trips its value, or <see langword="null"/>. EF
+    /// Core passes the declared type, so the serializer sees <see cref="Nullable{T}"/>, not
+    /// <see cref="int"/>.
+    /// </summary>
+    /// <param name="value">FsCheck-generated value, <see langword="null"/> included.</param>
+    /// <returns><see langword="true"/> when the decoded value equals the original.</returns>
+    [Property]
+    public bool Nullable_Int32_round_trips(int? value) =>
+        Equals(value, RoundTripAs(value, typeof(int?)));
+
+    /// <summary>A property declared as <c>decimal?</c> round-trips its value, or <see langword="null"/>.</summary>
+    /// <param name="value">FsCheck-generated value, <see langword="null"/> included.</param>
+    /// <returns><see langword="true"/> when the decoded value equals the original.</returns>
+    [Property]
+    public bool Nullable_Decimal_round_trips(decimal? value) =>
+        Equals(value, RoundTripAs(value, typeof(decimal?)));
+
+    /// <summary>A property declared as <c>Guid?</c> round-trips its value, or <see langword="null"/>.</summary>
+    /// <param name="value">FsCheck-generated value, <see langword="null"/> included.</param>
+    /// <returns><see langword="true"/> when the decoded value equals the original.</returns>
+    [Property]
+    public bool Nullable_Guid_round_trips(Guid? value) =>
+        Equals(value, RoundTripAs(value, typeof(Guid?)));
+
+    /// <summary>A property declared as <c>DateTimeOffset?</c> round-trips its value, or <see langword="null"/>.</summary>
+    /// <param name="value">FsCheck-generated value, <see langword="null"/> included.</param>
+    /// <returns><see langword="true"/> when the decoded value equals the original.</returns>
+    [Property]
+    public bool Nullable_DateTimeOffset_round_trips(DateTimeOffset? value) =>
+        Equals(value, RoundTripAs(value, typeof(DateTimeOffset?)));
+
+    /// <summary>
+    /// A value encoded by a process running in one culture decodes to the same value in a
+    /// process running in another. A serializer that formats or parses with the current
+    /// culture ("1,5" for 1.5 in de-DE, the Turkish dotless i in tr-TR) fails here.
+    /// </summary>
+    /// <param name="encodeCulture">The culture the value is encoded in.</param>
+    /// <param name="decodeCulture">The culture it is decoded in.</param>
+    [Theory]
+    [InlineData("de-DE", "en-US")]
+    [InlineData("en-US", "de-DE")]
+    [InlineData("tr-TR", "en-US")]
+    [InlineData("en-US", "tr-TR")]
+    [InlineData("fr-FR", "ar-SA")]
+    public void Values_encoded_in_one_culture_decode_the_same_in_another(string encodeCulture, string decodeCulture)
+    {
+        foreach (var (value, declaredType) in CultureSensitiveSamples())
+        {
+            var sut = CreateSut();
+            var buffer = new InMemoryAuditValueBuffer();
+            var valueType = InCulture(encodeCulture, () => sut.Encode(value, declaredType, buffer));
+            var decoded = InCulture(decodeCulture, () => CreateSut().Decode(buffer, valueType));
+
+            Assert.Equal(value, decoded);
+        }
+    }
+
+    private static IEnumerable<(object Value, Type DeclaredType)> CultureSensitiveSamples()
+    {
+        yield return (1.5m, typeof(decimal));
+        yield return (-1234567.891m, typeof(decimal?));
+        yield return (1.5d, typeof(double));
+        yield return (-0.25f, typeof(float));
+        yield return (true, typeof(bool));
+        yield return (false, typeof(bool?));
+        yield return (new DateTime(2026, 12, 21, 13, 14, 15, DateTimeKind.Utc), typeof(DateTime));
+        yield return (new DateTimeOffset(2026, 12, 21, 13, 14, 15, TimeSpan.FromHours(-5)), typeof(DateTimeOffset));
+        yield return (TimeSpan.FromHours(36.5), typeof(TimeSpan));
+        yield return ("istanbul ISTANBUL", typeof(string));
+    }
+
+    private static T InCulture<T>(string culture, Func<T> action)
+    {
+        var current = CultureInfo.CurrentCulture;
+        var currentUi = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            return action();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = current;
+            CultureInfo.CurrentUICulture = currentUi;
+        }
     }
 
     [Fact]
