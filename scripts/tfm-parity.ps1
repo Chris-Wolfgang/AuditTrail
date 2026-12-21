@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Warns when a src/ project targets a framework no test project exercises.
+    Fails when a src/ project targets a framework no test project exercises.
 
 .DESCRIPTION
     Guard 3 of the test-matrix regression guards. Walks the ProjectReference
@@ -19,9 +19,8 @@
     so inherited, conditional and per-TFM values are all seen. Test projects
     are every *.csproj / *.vbproj / *.fsproj under tests/, as in pr.yaml.
 
-    Emits GitHub `::warning` annotations (one per src project) and exits 0 on
-    findings - a platform TFM may legitimately have no test story yet; the
-    point is that the gap is visible, not silent. Exits 1 only when the
+    Emits a GitHub `::error` annotation for each src project with a gap and
+    exits 1: a build that no test loads must not ship. Also exits 1 when the
     evaluation itself fails. Run from the repository root; pr.yaml runs it on
     the Windows stage and build-pr.ps1 mirrors it locally.
 
@@ -150,19 +149,22 @@ foreach ($src in $srcProjects) {
     $covered = @($selected[$src.FullName] | Sort-Object)
     $all = $srcTfms[$src.FullName]
     if ($covered.Count -eq 0) {
-        Write-Host "::warning file=$rel::No test project reaches this src project - none of its TFMs ($($all -join ', ')) are tested."
+        Write-Host "::error file=$rel::No test project reaches this src project - none of its TFMs ($($all -join ', ')) are tested."
         $gaps++
         continue
     }
     $uncovered = @($all | Where-Object { $covered -notcontains $_ })
     if ($uncovered.Count -gt 0) {
-        Write-Host "::warning file=$rel::TFM(s) $($uncovered -join ', ') are never the asset a test loads (tests load: $($covered -join ', ')) - that build is shipped untested."
+        Write-Host "::error file=$rel::TFM(s) $($uncovered -join ', ') are never the asset a test loads (tests load: $($covered -join ', ')) - that build is shipped untested."
         $gaps++
     }
     else {
         Write-Host "OK  $rel [$($all -join ', ')] <- tests load [$($covered -join ', ')]"
     }
 }
-if ($gaps -eq 0) { Write-Host "Every src TFM is loaded by at least one test TFM." }
-else { Write-Host "$gaps src project(s) with TFM gaps - see warnings above." }
+if ($gaps -gt 0) {
+    Write-Host "$gaps src project(s) with TFM gaps - see errors above. Add the missing TFM to a test project that references the src project."
+    exit 1
+}
+Write-Host "Every src TFM is loaded by at least one test TFM."
 exit 0

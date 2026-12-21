@@ -661,13 +661,12 @@ jobs:
             11.0.x
 
       - name: TFM parity between src/ and test projects (guard 3)
-        # Warns when a src/ project targets a framework no test project can
-        # exercise - the gap that let DbContextBuilder ship untested net47 /
-        # net6.0 assets. Warning-only by design (a platform TFM may have no
-        # test story yet); the point is that it is visible. Runs on this
-        # stage because Windows has every SDK the matrix needs. The script is
-        # taken from main so a PR cannot edit the check it is subject to;
-        # when main does not carry it yet (first adoption) the step skips.
+        # Fails when a src/ project targets a framework no test project
+        # exercises - the gap that let DbContextBuilder ship untested net47 /
+        # net6.0 assets. Runs on this stage because Windows has every SDK the
+        # matrix needs. The script is taken from main so a PR cannot edit the
+        # check it is subject to; when main does not carry it yet (first
+        # adoption) the step skips.
         shell: pwsh
         env:
           # The checkout uses persist-credentials:false (nothing in .git/config for
