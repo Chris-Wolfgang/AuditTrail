@@ -155,7 +155,7 @@ public class MigrateTests
     [InlineData("Host=localhost;Username=postgres;Password=p;Database=mydb",             "PostgreSql")]
     [InlineData("Host=db;User Id=app;Password=p;Database=mydb",                          "PostgreSql")]
     [InlineData("Server=localhost;Port=3306;Database=audit;Uid=app;Pwd=p",               "MySql")]
-    [InlineData("Server=localhost;Database=audit;User Id=sa;Password=p;TrustServerCertificate=true", "SqlServer")]
+    [InlineData("Server=localhost;Database=audit;User Id=sa;Password=p;TrustServerCertificate=false", "SqlServer")]
     [InlineData("Data Source=localhost;Initial Catalog=audit;Integrated Security=true",  "SqlServer")]
     public async Task OnExecuteAsync_auto_detects_provider_from_connection_string(string conn, string expectedName)
     {
