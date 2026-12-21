@@ -50,6 +50,21 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        return fromVersion switch
+        {
+            1 => AddHeaderOrdinal(context),
+            2 => WidenDetailValueType(context),
+            _ => throw new NotSupportedException
+            (
+                $"No upgrade step is defined from audit schema version {fromVersion}. " +
+                $"This build installs audit schema version {CurrentVersion}."),
+        };
+    }
+
+
+
+    private static IReadOnlyList<MigrationOperation> AddHeaderOrdinal(AuditSchemaUpgradeContext context)
+    {
         // Version 2 adds AuditHeader.Ordinal: the 0-based position of a header within
         // its transaction. Table and Schema come from the context rather than from
         // AuditOptions, because the caller may have renamed either since install.
@@ -70,43 +85,70 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
         //
         // Existing rows therefore read 0, which is why AuditHeader.Ordinal documents 0
         // as "unknown" as much as "first" on pre-upgrade data.
-        if (fromVersion == 1)
+        return new MigrationOperation[]
         {
-            return new MigrationOperation[]
+            new AddColumnOperation
             {
-                new AddColumnOperation
+                Table      = context.HeaderTable,
+                Schema     = context.Schema,
+                Name       = nameof(AuditHeader.Ordinal),
+                ClrType    = typeof(int),
+                IsNullable = false,
+
+                // Also backfills every pre-existing row.
+                DefaultValue = 0,
+            },
+
+            // Matches the model's (TransactionId, Ordinal) index so an upgraded
+            // database can replay a save in order without a sort, exactly as a
+            // fresh install can. The name is read from the model rather than
+            // rebuilt from EF's convention: EF truncates a name longer than the
+            // provider's identifier limit (64 on MySQL, 63 on PostgreSQL), so a
+            // long header-table name would otherwise produce a name the database
+            // rejects, after the column above is already committed.
+            new CreateIndexOperation
+            {
+                Table   = context.HeaderTable,
+                Schema  = context.Schema,
+                Name    = OrdinalIndexName(context),
+                Columns = new[] { nameof(AuditHeader.TransactionId), nameof(AuditHeader.Ordinal) },
+            },
+        };
+    }
+
+
+
+    private static IReadOnlyList<MigrationOperation> WidenDetailValueType(AuditSchemaUpgradeContext context)
+    {
+        // Version 3 widens AuditDetail.ValueType from 256 to 1024. The
+        // StringAuditValueSerializer writes "Enum:" + the enum's assembly-qualified
+        // name there, and an enum nested in a generic type carries the qualified name
+        // of every type argument, which passes 256 and fails the save on a provider
+        // that enforces the length (issue #608). Widening keeps every existing value
+        // valid, so no data changes. OldColumn describes version 2's column so each
+        // provider can emit its ALTER (SQLite, which does not enforce the length,
+        // rebuilds the table from the current model instead).
+        return new MigrationOperation[]
+        {
+            new AlterColumnOperation
+            {
+                Table      = context.DetailTable,
+                Schema     = context.Schema,
+                Name       = nameof(AuditDetail.ValueType),
+                ClrType    = typeof(string),
+                MaxLength  = AuditSchemaConstants.ValueTypeMaxLength,
+                IsNullable = false,
+                OldColumn  = new AddColumnOperation
                 {
-                    Table      = context.HeaderTable,
+                    Table      = context.DetailTable,
                     Schema     = context.Schema,
-                    Name       = nameof(AuditHeader.Ordinal),
-                    ClrType    = typeof(int),
+                    Name       = nameof(AuditDetail.ValueType),
+                    ClrType    = typeof(string),
+                    MaxLength  = 256,
                     IsNullable = false,
-
-                    // Also backfills every pre-existing row.
-                    DefaultValue = 0,
                 },
-
-                // Matches the model's (TransactionId, Ordinal) index so an upgraded
-                // database can replay a save in order without a sort, exactly as a
-                // fresh install can. The name is read from the model rather than
-                // rebuilt from EF's convention: EF truncates a name longer than the
-                // provider's identifier limit (64 on MySQL, 63 on PostgreSQL), so a
-                // long header-table name would otherwise produce a name the database
-                // rejects, after the column above is already committed.
-                new CreateIndexOperation
-                {
-                    Table   = context.HeaderTable,
-                    Schema  = context.Schema,
-                    Name    = OrdinalIndexName(context),
-                    Columns = new[] { nameof(AuditHeader.TransactionId), nameof(AuditHeader.Ordinal) },
-                },
-            };
-        }
-
-        throw new NotSupportedException
-        (
-            $"No upgrade step is defined from audit schema version {fromVersion}. " +
-            $"This build installs audit schema version {CurrentVersion}.");
+            },
+        };
     }
 
 

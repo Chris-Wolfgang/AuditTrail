@@ -7,3 +7,5 @@ Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.AuditSchemaVersio
 Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.AuditSchemaVersionMismatchException(string! message, System.Exception! innerException) -> void
 Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.ExpectedVersion.get -> int
 Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.InstalledVersion.get -> int
+*REMOVED*const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion = 2 -> int
+const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion = 3 -> int
