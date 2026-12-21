@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797874016175,
+  "lastUpdate": 1797894266551,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -9204,6 +9204,78 @@ window.BENCHMARK_DATA = {
             "value": 129809830.33333333,
             "unit": "ns",
             "range": "± 35723763.63635459"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4747447b8e23594606c1634d7362556504eacdde",
+          "message": "fix(devskim): clear the findings in the CLI tests and AdventureWorks example (#731)\n\n- The CLI tests no longer turn off encryption or trust any certificate in\n  their connection strings (DS114352). Neither test depended on it.\n- The AdventureWorks example lets sqlcmd use its default server, the one in\n  its own container, instead of naming localhost (DS162092).\n\nRefs #629\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T17:55:09-05:00",
+          "tree_id": "b8a162d4186cab1c3e5ba12d1d2851f8b7cc2f65",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4747447b8e23594606c1634d7362556504eacdde"
+        },
+        "date": 1797894263030,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3621076,
+            "unit": "ns",
+            "range": "± 56055.16364261191"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 23115055.5,
+            "unit": "ns",
+            "range": "± 1979874.7433125663"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4720437.5,
+            "unit": "ns",
+            "range": "± 143586.09995748196"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 46898689.166666664,
+            "unit": "ns",
+            "range": "± 7123878.472328141"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8381166.166666667,
+            "unit": "ns",
+            "range": "± 5878969.572386502"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 31724957.166666668,
+            "unit": "ns",
+            "range": "± 863648.0020154816"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 30197698,
+            "unit": "ns",
+            "range": "± 11151747.855911601"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 125456069,
+            "unit": "ns",
+            "range": "± 39764382.50405043"
           }
         ]
       }
