@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797865590524,
+  "lastUpdate": 1797874022206,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -21384,6 +21384,138 @@ window.BENCHMARK_DATA = {
             "value": 22108819.813131314,
             "unit": "ns",
             "range": "± 11490734.273758795"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "463b57ac689d7be98c8d85af6550d8a4c552b7fe",
+          "message": "ci(license-audit): fail when THIRD-PARTY-NOTICES.md is out of date (#724)\n\nThe job already regenerates the notices over the committed file, then only\nuploaded the result, so a dependency bump could ship packages whose notices\nlist other versions. Compare after the upload and fail with the diff; the\nartifact holds the corrected file.\n\nCloses #606\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T12:17:32-05:00",
+          "tree_id": "2e592c24b0435d0e7be5bfa4afe9308bd32c00b8",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/463b57ac689d7be98c8d85af6550d8a4c552b7fe"
+        },
+        "date": 1797874021077,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 610190.125,
+            "unit": "ns",
+            "range": "± 116660.06002283549"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1088064.3,
+            "unit": "ns",
+            "range": "± 18877.91969546887"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 621536.1666666666,
+            "unit": "ns",
+            "range": "± 18344.734009186835"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 3177750.625,
+            "unit": "ns",
+            "range": "± 534137.2034504213"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 724095.9,
+            "unit": "ns",
+            "range": "± 146240.10532290742"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 2161249.1666666665,
+            "unit": "ns",
+            "range": "± 460257.2616684957"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1310675.9226804124,
+            "unit": "ns",
+            "range": "± 172603.285933249"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 8255714.186868687,
+            "unit": "ns",
+            "range": "± 1371269.020503849"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1888637.294117647,
+            "unit": "ns",
+            "range": "± 38584.731903896754"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 15334441.81632653,
+            "unit": "ns",
+            "range": "± 4706459.6248905985"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 2047660.902173913,
+            "unit": "ns",
+            "range": "± 316397.7633896601"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 11143808.335051546,
+            "unit": "ns",
+            "range": "± 1624163.4207883936"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 3778066.3076923075,
+            "unit": "ns",
+            "range": "± 49913.76621298079"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 19718758.6,
+            "unit": "ns",
+            "range": "± 10165153.046443997"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 10698335.49484536,
+            "unit": "ns",
+            "range": "± 1147856.5257981229"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 25105059.25252525,
+            "unit": "ns",
+            "range": "± 15282601.230179174"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 7833318.226804123,
+            "unit": "ns",
+            "range": "± 1502737.2344650882"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 23544049.737373736,
+            "unit": "ns",
+            "range": "± 15126373.238194227"
           }
         ]
       }
