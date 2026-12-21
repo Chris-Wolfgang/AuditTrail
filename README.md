@@ -151,6 +151,7 @@ Three end-to-end samples ship in [`examples/`](./examples):
 | **Pluggable value serializer** | `IAuditValueSerializer` owns the detail-row column shape. v1 ships `StringAuditValueSerializer`; future binary / hybrid variants slot in without changing the contract. |
 | **Pluggable entity-key serializer** | `IAuditEntityKeySerializer` controls how composite keys render into the `EntityKey` column. v1 default is pipe-delimited. |
 | **Opt-out via `[NotAudited]`** | Apply at the class level to exclude an entity; apply at the property level to exclude a single column. Mirrors EF Core's `[NotMapped]`. |
+| **Complex types** | Members of EF Core complex types (`ComplexProperty`, EF Core 8+) get one detail each, under their mapped column name (`Size_Width`). `[NotAudited]` on the member, the property or the complex type's class excludes them. Collections of complex types are not audited yet. |
 | **Configurable schema + table names** | `AuditOptions.Schema`, `.HeaderTableName`, `.DetailTableName` — multiple apps can coexist in one database under different schemas. |
 | **Microsecond timestamps** | `AuditedAtUtc` is `DateTime` UTC with `HasPrecision(6)` so resolution is identical across SQL Server, PostgreSQL, MySQL, and SQLite. |
 | **On-behalf-of user identity** | `AuditHeader.UserId` records the service account; `OnBehalfOfUserId` records the authenticated human (web scenarios). |
