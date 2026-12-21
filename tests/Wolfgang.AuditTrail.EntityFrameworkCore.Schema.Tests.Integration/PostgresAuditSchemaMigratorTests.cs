@@ -48,4 +48,17 @@ public sealed class PostgresAuditSchemaMigratorTests
 
         Assert.Equal(PostgresErrorCodes.InvalidCatalogName, ex.SqlState);
     }
+
+
+
+    [Fact]
+    public Task Concurrent_runs_against_an_empty_database_all_succeed()
+    {
+        return AssertConcurrentRunsAllSucceedAsync
+        (
+            connectionString => new DbContextOptionsBuilder<AuditMigrationsDbContext>()
+                .UseNpgsql(connectionString)
+                .Options
+        );
+    }
 }
