@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797874022206,
+  "lastUpdate": 1797894277743,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -21516,6 +21516,138 @@ window.BENCHMARK_DATA = {
             "value": 23544049.737373736,
             "unit": "ns",
             "range": "± 15126373.238194227"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4747447b8e23594606c1634d7362556504eacdde",
+          "message": "fix(devskim): clear the findings in the CLI tests and AdventureWorks example (#731)\n\n- The CLI tests no longer turn off encryption or trust any certificate in\n  their connection strings (DS114352). Neither test depended on it.\n- The AdventureWorks example lets sqlcmd use its default server, the one in\n  its own container, instead of naming localhost (DS162092).\n\nRefs #629\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T17:55:09-05:00",
+          "tree_id": "b8a162d4186cab1c3e5ba12d1d2851f8b7cc2f65",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4747447b8e23594606c1634d7362556504eacdde"
+        },
+        "date": 1797894276347,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 481311.3695652174,
+            "unit": "ns",
+            "range": "± 56171.564850776565"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1075161.6333333333,
+            "unit": "ns",
+            "range": "± 18824.7604912355"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 616167.0588235294,
+            "unit": "ns",
+            "range": "± 12509.354327215437"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 2220024.3571428573,
+            "unit": "ns",
+            "range": "± 26423.20797680922"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 597246.2619047619,
+            "unit": "ns",
+            "range": "± 69128.34333719447"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1281233.7272727273,
+            "unit": "ns",
+            "range": "± 29168.839871034947"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 981088.9333333333,
+            "unit": "ns",
+            "range": "± 11509.877022221684"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 6918620.651515151,
+            "unit": "ns",
+            "range": "± 779628.3856762991"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1871432.9333333333,
+            "unit": "ns",
+            "range": "± 20362.789205055476"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 12939507.775510205,
+            "unit": "ns",
+            "range": "± 2571037.3408959596"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 1439649.8666666667,
+            "unit": "ns",
+            "range": "± 19877.2548509477"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 10592638.31632653,
+            "unit": "ns",
+            "range": "± 1174969.1097322176"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 3691640.6153846155,
+            "unit": "ns",
+            "range": "± 30230.068545347534"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 21033492.3,
+            "unit": "ns",
+            "range": "± 12253187.085599542"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 7797424.428571428,
+            "unit": "ns",
+            "range": "± 35553.45550979276"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 24282281.62121212,
+            "unit": "ns",
+            "range": "± 13890112.020789431"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 7490746.97,
+            "unit": "ns",
+            "range": "± 1317303.7556753617"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 18196033.238636363,
+            "unit": "ns",
+            "range": "± 10913066.061212204"
           }
         ]
       }
