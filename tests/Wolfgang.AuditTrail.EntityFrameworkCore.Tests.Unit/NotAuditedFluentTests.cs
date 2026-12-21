@@ -54,7 +54,7 @@ public sealed class NotAuditedFluentTests : IDisposable
     {
         await using (var context = CreateContext())
         {
-            context.Add(new Invoice { Number = "INV-1" });
+            context.Add(new Invoice { Id = 1, Number = "INV-1" });
             await context.SaveChangesAsync();
         }
 
@@ -68,7 +68,7 @@ public sealed class NotAuditedFluentTests : IDisposable
     {
         await using (var context = CreateContext())
         {
-            context.Add(new Ledger { Text = "posted" });
+            context.Add(new Ledger { Id = 1, Text = "posted" });
             await context.SaveChangesAsync();
         }
 
@@ -129,14 +129,51 @@ public sealed class NotAuditedFluentTests : IDisposable
     {
         await using (var context = CreateContext())
         {
-            context.Add(new Note { Body = "hello", Draft = "secret" });
-            context.Add(new Memo { Body = "skipped" });
+            context.Add(new Note { Id = 1, Body = "hello", Draft = "secret" });
+            context.Add(new Memo { Id = 1, Body = "skipped" });
             await context.SaveChangesAsync();
         }
 
         var header = Assert.Single(Headers());
         Assert.EndsWith(nameof(Note), header.EntityType, StringComparison.Ordinal);
         Assert.Equal(new[] { "Body=hello" }, Details(AuditOperation.Insert));
+    }
+
+
+
+    [Fact]
+    public async Task Excluded_entity_types_and_properties_are_still_saved()
+    {
+        await AddCustomerAsync();
+        await using (var context = CreateContext())
+        {
+            context.Add(new Invoice { Id = 1, Number = "INV-1" });
+            context.Add(new Ledger { Id = 1, Text = "posted" });
+            context.Add(new Note { Id = 1, Body = "hello", Draft = "secret" });
+            context.Add(new Memo { Id = 1, Body = "skipped" });
+            await context.SaveChangesAsync();
+        }
+
+        await using var verify = CreateContext();
+        var customer = await verify.Set<Customer>().SingleAsync();
+        var note = await verify.Set<Note>().SingleAsync();
+        var invoice = await verify.Set<Invoice>().SingleAsync();
+        var ledger = await verify.Set<Ledger>().SingleAsync();
+        var memo = await verify.Set<Memo>().SingleAsync();
+
+        Assert.Equal
+        (
+            "1|Ann|1|v1 1|hello|secret 1|INV-1 1|posted 1|skipped",
+            string.Join
+            (
+                " ",
+                $"{customer.Id}|{customer.Name}|{customer.ChangeSeq}|{customer.Version}",
+                $"{note.Id}|{note.Body}|{note.Draft}",
+                $"{invoice.Id}|{invoice.Number}",
+                $"{ledger.Id}|{ledger.Text}",
+                $"{memo.Id}|{memo.Body}"
+            )
+        );
     }
 
 
@@ -232,7 +269,7 @@ public sealed class NotAuditedFluentTests : IDisposable
     private async Task AddCustomerAsync()
     {
         await using var context = CreateContext();
-        context.Add(new Customer { Name = "Ann", ChangeSeq = 1, Version = "v1" });
+        context.Add(new Customer { Id = 1, Name = "Ann", ChangeSeq = 1, Version = "v1" });
         await context.SaveChangesAsync();
     }
 
@@ -249,14 +286,15 @@ public sealed class NotAuditedFluentTests : IDisposable
     private string[] Details(AuditOperation operation)
     {
         using var context = CreateContext();
-        return context.Set<AuditHeader>()
+        var details = context.Set<AuditHeader>()
             .Include(h => h.Details)
             .Where(h => h.Operation == operation)
             .AsEnumerable()
             .SelectMany(h => h.Details)
             .Select(d => $"{d.ColumnName}={d.ValueText}")
-            .OrderBy(d => d, StringComparer.Ordinal)
             .ToArray();
+        Array.Sort(details, StringComparer.Ordinal);
+        return details;
     }
 
 
