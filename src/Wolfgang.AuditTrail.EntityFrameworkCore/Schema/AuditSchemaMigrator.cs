@@ -1,6 +1,7 @@
 #if NET8_0_OR_GREATER
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Wolfgang.AuditTrail.Schema;
@@ -50,6 +52,15 @@ namespace Wolfgang.AuditTrail.Schema;
 /// <para>
 /// The whole migration, every command plus the version-row update, runs in one
 /// transaction, so a failure part-way leaves the recorded version unchanged.
+/// </para>
+/// <para>
+/// <strong>Concurrent runs.</strong> Two runs that start together (several replicas, or
+/// two deployment jobs) read the same installed version and send the same commands, and
+/// the database lets only one of them through. The other one's commands fail, for example
+/// because the table already exists; it then reads the version again and returns normally
+/// when the database is now at the version it was installing. Any other failure is thrown.
+/// MySQL and MariaDB commit each statement on its own, so there the losing run can fail
+/// while the other is still part-way; run the migration again once it has finished.
 /// </para>
 /// <para>
 /// <strong>Dry run.</strong> Nothing is executed. The returned script is the
@@ -174,8 +185,46 @@ public static class AuditSchemaMigrator
             return string.Join("\n", commands.Select(c => c.CommandText));
         }
 
-        await ApplyCommandsAsync(context, commands, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await ApplyCommandsAsync(context, commands, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is DbException or RetryLimitExceededException)
+        {
+            // Not necessarily a failure: a concurrent run may have applied the same commands
+            // between the version read above and this run's transaction.
+            if (!await IsAtVersionAsync(context, targetVersion, cancellationToken).ConfigureAwait(false))
+            {
+                throw;
+            }
+        }
+
         return string.Empty;
+    }
+
+
+
+    /// <summary>
+    /// Whether the database now records <paramref name="version"/>. <c>false</c> when the
+    /// version cannot be read, so the caller rethrows the error that led it to ask.
+    /// </summary>
+    private static async Task<bool> IsAtVersionAsync
+    (
+        AuditMigrationsDbContext context,
+        int version,
+        CancellationToken cancellationToken
+    )
+    {
+        try
+        {
+            return await AuditSchemaVersionStore
+                .ReadInstalledVersionAsync(context, cancellationToken)
+                .ConfigureAwait(false) == version;
+        }
+        catch (DbException)
+        {
+            return false;
+        }
     }
 
 

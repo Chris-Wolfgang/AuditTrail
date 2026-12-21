@@ -48,4 +48,17 @@ public sealed class SqlServerAuditSchemaMigratorTests
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
         Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
     }
+
+
+
+    [Fact]
+    public Task Concurrent_runs_against_an_empty_database_all_succeed()
+    {
+        return AssertConcurrentRunsAllSucceedAsync
+        (
+            connectionString => new DbContextOptionsBuilder<AuditMigrationsDbContext>()
+                .UseSqlServer(connectionString)
+                .Options
+        );
+    }
 }

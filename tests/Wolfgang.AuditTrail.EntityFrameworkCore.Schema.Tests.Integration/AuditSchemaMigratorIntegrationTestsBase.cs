@@ -53,6 +53,38 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
 
 
 
+    /// <summary>
+    /// Starts several runs at once against one empty database and asserts that every one of
+    /// them succeeds and one version row is recorded (#722). Not a shared fact: it needs
+    /// transactional DDL, which MySQL and MariaDB do not have.
+    /// </summary>
+    /// <param name="configure">Points a context at the connection string it is given.</param>
+    protected async Task AssertConcurrentRunsAllSucceedAsync
+    (
+        Func<string, DbContextOptions<AuditMigrationsDbContext>> configure
+    )
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        // Several rounds, because one round can finish without the runs overlapping.
+        for (var round = 0; round < 5; round++)
+        {
+            await using var context = await _fixture.CreateContextAsync(BuildOptions());
+            var contextOptions = configure(context.Database.GetConnectionString()!);
+
+            await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(async () =>
+            {
+                await using var other = new AuditMigrationsDbContext(contextOptions, BuildOptions());
+                await AuditSchemaMigrator.RunAsync(other);
+            })));
+
+            var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
+            Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        }
+    }
+
+
+
     [Fact]
     public void ProviderName_when_read_names_the_provider_under_test()
     {
