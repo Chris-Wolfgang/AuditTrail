@@ -15,12 +15,13 @@ compare with Ubuntu's.
 
 ## What makes the build reproducible
 
-`Directory.Build.props` sets the determinism knobs that remove machine- and
+These settings, in `Directory.Build.props` unless noted, remove machine- and
 time-dependent inputs from the compiled output:
 
 - `<Deterministic>true</Deterministic>` — no timestamps / random GUIDs in the assembly.
-- `ContinuousIntegrationBuild=true` — set automatically in CI; normalizes embedded
-  source paths. Pass it explicitly when rebuilding locally (see below).
+- `ContinuousIntegrationBuild=true` — normalizes embedded source paths. Nothing sets
+  it for you, not even in CI: the release build and the reproducibility gate pass it on
+  the command line, and so must you when rebuilding (see below).
 - `<EmbedUntrackedSources>true</EmbedUntrackedSources>` + the .NET SDK's built-in
   SourceLink (no `Microsoft.SourceLink.GitHub` package is referenced) — source
   references resolve to the exact commit rather than local paths.
@@ -88,33 +89,59 @@ metadata. Up to v0.4.1 it is `Copyright (c) Chris Wolfgang` (no year), set in ea
    dotnet pack src/Wolfgang.AuditTrail.TestKit.Xunit/Wolfgang.AuditTrail.TestKit.Xunit.csproj -c Release -p:ContinuousIntegrationBuild=true
    ```
 
-3. **Compare the compiled assemblies with the published package.** The `.nupkg`
-   file itself never matches (pack time is stamped into it), so extract both
-   packages and diff the `.dll` hashes (and the `.pdb` hashes from the `.snupkg`).
-   The `reproducible-build-manifest.json` attached to each release lists the SHA-256
-   of the published `.nupkg` files: use it to confirm the package you downloaded is
-   the one that was released, not to compare with your own pack.
+3. **Compare the compiled assemblies with the release.** Never compare the package
+   files with your own: the pack time is stamped into them. Compare the `.dll` and `.pdb`
+   files inside.
+
+   Releases after v0.5.0 list those hashes in the `reproducible-build-manifest.json`
+   attached to the release (`schemaVersion` 2, `entries` under each package). With the
+   manifest and your packs in `rebuilt/` (add `-o rebuilt` to the commands above):
 
    ```bash
-   sha256sum published.nupkg   # compare with reproducible-build-manifest.json
+   jq -r '.artifacts[] | .file as $f | .entries[] | "\(.sha256)  \($f)/\(.path)"' \
+       reproducible-build-manifest.json | tr -d '\r' | sort > expected.txt
+   mkdir extracted
+   for p in rebuilt/*.nupkg rebuilt/*.snupkg; do
+       unzip -q "$p" -d "extracted/$(basename "$p")"
+   done
+   (cd extracted && find * \( -name '*.dll' -o -name '*.pdb' \) -exec sha256sum --text {} +) \
+       | sort > actual.txt
+   diff expected.txt actual.txt && echo "Identical"
    ```
 
-   Every released `.nupkg` also has a SLSA build-provenance attestation in GitHub's
+   Packages you did not rebuild show up as missing lines.
+
+   v0.5.0 and earlier have no `entries`, and their release build did not pass
+   `ContinuousIntegrationBuild`: the assemblies carry the build machine's paths, so a
+   rebuild with the commands above does not match them. For those releases you can still
+   compare two copies of a package, for example the one on nuget.org with the one attached
+   to the GitHub release:
+
+   ```bash
+   unzip -o other.nupkg -d other && unzip -o published.nupkg -d published
+   diff <(cd other && find . -name '*.dll' -exec sha256sum {} + | sort) \
+        <(cd published && find . -name '*.dll' -exec sha256sum {} + | sort)
+   ```
+
+4. **Check where the published package came from.** Download the `.nupkg` attached to
+   the GitHub release, not the one on nuget.org: nuget.org adds its own signature
+   (`.signature.p7s`) to every package, so that copy has a different SHA-256 and no
+   attestation, although every other entry is identical.
+
+   ```bash
+   sha256sum published.nupkg   # compare with "sha256" in reproducible-build-manifest.json
+   ```
+
+   Each of these files also has a SLSA build-provenance attestation in GitHub's
    attestation store (releases after v0.4.1 also attach it to the release as
-   `AuditTrail-<tag>.intoto.jsonl`). Check that the package you downloaded was built
-   by this repository's release workflow (needs the GitHub CLI):
+   `AuditTrail-<tag>.intoto.jsonl`). Check that the package was built by this
+   repository's release workflow (needs the GitHub CLI):
 
    ```bash
    gh attestation verify published.nupkg --repo Chris-Wolfgang/AuditTrail
    ```
 
-   Then compare the assemblies:
-
-   ```bash
-   unzip -o your.nupkg -d local && unzip -o published.nupkg -d published
-   diff <(cd local && find . -name '*.dll' -exec sha256sum {} + | sort) \
-        <(cd published && find . -name '*.dll' -exec sha256sum {} + | sort)
-   ```
+   To check a nuget.org download, extract it and compare its `.dll` files as in step 3.
 
 ## Interpreting a mismatch
 
