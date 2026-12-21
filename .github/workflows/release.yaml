@@ -875,10 +875,13 @@ jobs:
       - name: Zip coverage report
         run: zip -r release-coverage.zip ./release-coverage
 
-      # Publishes the SHA-256 of every released .nupkg so a downloader can confirm the
-      # package they have is the one this run released. It is NOT a rebuild target: NuGet
-      # stamps the pack time into every zip entry, so a rebuild from the tag never gives
-      # the same .nupkg (reproducible-build.yaml compares the .dll/.pdb entries instead).
+      # Two kinds of hash per package (.nupkg and .snupkg):
+      #   - the package file's own SHA-256, so someone who downloads it from the GitHub release
+      #     can confirm it is the one this run built. The copy on nuget.org never matches (it
+      #     gains a .signature.p7s entry), and nor does a rebuild: NuGet stamps the pack time
+      #     into every zip entry;
+      #   - the SHA-256 of every .dll and .pdb inside it, the entries reproducible-build.yaml
+      #     compares. These ARE the rebuild target.
       # See docs/REPRODUCIBLE-BUILD.md for the consumer-side verification procedure.
       - name: Generate reproducible-build manifest
         # Context values are passed via env (not inlined into the script) so a
@@ -888,26 +891,40 @@ jobs:
           MANIFEST_TAG: ${{ github.event.release.tag_name }}
           MANIFEST_COMMIT: ${{ github.sha }}
         run: |
-          manifest="reproducible-build-manifest.json"
-          {
-            printf '{\n'
-            printf '  "schemaVersion": 1,\n'
-            printf '  "repository": "%s",\n' "$MANIFEST_REPO"
-            printf '  "tag": "%s",\n' "$MANIFEST_TAG"
-            printf '  "commit": "%s",\n' "$MANIFEST_COMMIT"
-            printf '  "artifacts": [\n'
-            sep=""
-            for f in ./nuget-packages/*.nupkg; do
-              [ -e "$f" ] || continue
-              name="$(basename "$f")"
-              hash="$(sha256sum "$f" | cut -d' ' -f1)"
-              printf '%s    { "file": "%s", "sha256": "%s" }' "$sep" "$name" "$hash"
-              sep=$',\n'
-            done
-            printf '\n  ]\n}\n'
-          } > "$manifest"
-          echo "Generated $manifest:"
-          cat "$manifest"
+          python3 - ./nuget-packages reproducible-build-manifest.json <<'PY'
+          import hashlib, json, os, pathlib, sys, zipfile
+
+          def sha256(data):
+              return hashlib.sha256(data).hexdigest()
+
+          pack_dir, out = sys.argv[1:3]
+          packages = sorted(p for p in pathlib.Path(pack_dir).iterdir() if p.suffix in (".nupkg", ".snupkg"))
+          if not packages:
+              sys.exit(f"::error::No .nupkg in {pack_dir}: the manifest would list nothing.")
+
+          artifacts = []
+          for package in packages:
+              with zipfile.ZipFile(package) as z:
+                  entries = [
+                      {"path": name, "sha256": sha256(z.read(name))}
+                      for name in sorted(z.namelist())
+                      if name.lower().endswith((".dll", ".pdb"))
+                  ]
+              if not entries:
+                  sys.exit(f"::error::{package.name} holds no .dll or .pdb.")
+              artifacts.append({"file": package.name, "sha256": sha256(package.read_bytes()), "entries": entries})
+
+          manifest = {
+              "schemaVersion": 2,
+              "repository": os.environ["MANIFEST_REPO"],
+              "tag": os.environ["MANIFEST_TAG"],
+              "commit": os.environ["MANIFEST_COMMIT"],
+              "artifacts": artifacts,
+          }
+          pathlib.Path(out).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+          echo "Generated reproducible-build-manifest.json:"
+          cat reproducible-build-manifest.json
 
       # SLSA build-provenance (#47): cryptographically attests that these exact
       # .nupkg files were built by this workflow, from this repo, at this commit.
