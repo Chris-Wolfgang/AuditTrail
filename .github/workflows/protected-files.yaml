@@ -66,12 +66,12 @@ jobs:
               .editorconfig|Directory.Build.props|Directory.Build.targets|BannedSymbols.txt|coverlet.runsettings|.config/dotnet-tools.json|.gitleaks.toml|global.json|zizmor.yml|scripts/changelog.ps1|scripts/tfm-parity.ps1|scripts/build-pr.ps1|scripts/third-party-notices.ps1) protected+=("$file") ;;
               *)
                 # -i: Windows (and ReSharper on it) resolve names case-insensitively, so
-                # foo.dotsettings is as live as foo.DotSettings. The license-audit policy
-                # files are read from main by license-audit.yaml, so a change to them is
-                # configuration the PR cannot test - same rule as the workflows. A
+                # foo.dotsettings is as live as foo.DotSettings. The license policy files in
+                # .github/license/ are read from the PR's own checkout by license-audit.yaml,
+                # so loosening them would weaken the check that judges the same PR. A
                 # stryker-config.json holds a mutation-score floor that the PR's own
                 # Stryker run reads, so lowering it would weaken the gate it is judged by.
-                if echo "$file" | grep -qiE '(\.(globalconfig|ruleset|DotSettings|editorconfig)|(^|/)stryker-config\.json|^\.github/workflows/.*\.ya?ml|^\.github/license-audit/.*\.json|^\.github/requirements/.*)$'; then protected+=("$file"); else other+=("$file"); fi ;;
+                if echo "$file" | grep -qiE '(\.(globalconfig|ruleset|DotSettings|editorconfig)|(^|/)stryker-config\.json|^\.github/workflows/.*\.ya?ml|^\.github/license/.*\.json|^\.github/requirements/.*)$'; then protected+=("$file"); else other+=("$file"); fi ;;
             esac
           done
 
