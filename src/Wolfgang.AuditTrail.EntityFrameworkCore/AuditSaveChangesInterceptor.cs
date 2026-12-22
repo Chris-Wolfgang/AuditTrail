@@ -81,16 +81,15 @@ namespace Wolfgang.AuditTrail;
 /// </list>
 /// </para>
 /// <para>
-/// <strong>Rollback / ChangeTracker divergence.</strong> If the audit-pass
-/// <c>SaveChanges</c> throws after the user-pass <c>SaveChanges</c> has
-/// already accepted the user entries (entries are now <c>Unchanged</c>),
-/// rolling back the owned transaction puts the database back to the
-/// pre-save state but the in-memory <c>ChangeTracker</c> still reflects
-/// the accepted state. The interceptor calls
-/// <see cref="Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker.Clear"/>
-/// on the rollback path so a stale-state reuse fails loudly the next save —
-/// but the safer pattern is to dispose the <see cref="DbContext"/> after a
-/// save failure and create a new one.
+/// <strong>A failed audit pass.</strong> EF accepts the user's entries (they become
+/// <c>Unchanged</c>) before the audit pass runs. If the audit pass, a
+/// <see cref="IAuditRowsWrittenHook"/> or the commit then fails, the interceptor rolls back
+/// the transaction it owns, drops the failed attempt's audit rows and the hooks' work from the
+/// tracker, and puts the user's entries back in the state they had before the save: Added
+/// entries are added again with temporary keys, Modified entries get back their original
+/// values and modified flags, and Deleted entries are deleted again. The tracker then matches
+/// the database, so a retry, such as an execution strategy re-running
+/// <c>ExecuteInTransaction</c>, saves the same changes again.
 /// </para>
 /// <para>
 /// <strong>Interceptor ordering.</strong> Register this interceptor after any other
@@ -115,6 +114,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     private const string TxIdItemsKey    = "Wolfgang.AuditTrail.TransactionId";
     private const string SuppressItemsKey = "Wolfgang.AuditTrail.Suppress";
     private const string SinglePassItemsKey = "Wolfgang.AuditTrail.SinglePass";
+    private const string SnapshotItemsKey = "Wolfgang.AuditTrail.Snapshot";
 
     private readonly IAuditUserProvider _userProvider;
     private readonly AuditOptions _options;
@@ -363,6 +363,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
                 .ConfigureAwait(false);
             context.SetItem(OwnedTxItemsKey, tx);
         }
+
+        StoreSnapshot(context, pending);
     }
 
 
@@ -489,6 +491,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             var tx = context.Database.BeginTransaction();
             context.SetItem(OwnedTxItemsKey, tx);
         }
+
+        StoreSnapshot(context, pending);
     }
 
 
@@ -519,18 +523,21 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         var pending = context.GetItem<List<PendingAuditEntry>>(PendingItemsKey);
         var txId    = context.GetItem<Guid>(TxIdItemsKey);
         var ownedTx = context.GetItem<IDbContextTransaction>(OwnedTxItemsKey);
+        var stage = AuditStage.NotStarted;
 
         try
         {
             if (pending is { Count: > 0 })
             {
                 EnsureUserEntriesAreSettled(context);
+                stage = AuditStage.UserPassAccepted;
                 var headers = AuditCapture.AddAuditEntities(context, pending, _userProvider, _options, txId, _bulkWriter, _timeProvider, _guidProvider);
 
                 context.SetItem(SuppressItemsKey, value: true);
                 try
                 {
                     context.SaveChanges();
+                    stage = AuditStage.HooksStarted;
                     RunRowsWrittenHooks(context, txId, headers);
                 }
                 finally
@@ -540,17 +547,15 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             }
 
             ownedTx?.Commit();
+            AcceptHookWork(context, stage);
         }
         catch
         {
             // A throwing Rollback() must neither replace the audit-pass exception
-            // nor skip the ChangeTracker.Clear() below. Mirrors AbortAudit.
+            // nor skip putting the tracker back below. Mirrors AbortAudit.
             try     { ownedTx?.Rollback(); }
             catch   { /* swallow — the original exception is propagating */ }
-            // ChangeTracker still reflects the user-pass-accepted state but the
-            // DB just got rolled back. Clear so a downstream reuse can't
-            // silently no-op a re-save of stale entries. See class XML doc.
-            context.ChangeTracker.Clear();
+            RestoreTracker(context, stage, txId);
             throw;
         }
         finally
@@ -567,12 +572,14 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         var pending = context.GetItem<List<PendingAuditEntry>>(PendingItemsKey);
         var txId    = context.GetItem<Guid>(TxIdItemsKey);
         var ownedTx = context.GetItem<IDbContextTransaction>(OwnedTxItemsKey);
+        var stage = AuditStage.NotStarted;
 
         try
         {
             if (pending is { Count: > 0 })
             {
                 EnsureUserEntriesAreSettled(context);
+                stage = AuditStage.UserPassAccepted;
                 var headers = await AuditCapture
                     .AddAuditEntitiesAsync(context, pending, _userProvider, _options, txId, _bulkWriter, _timeProvider, _guidProvider, cancellationToken)
                     .ConfigureAwait(false);
@@ -581,6 +588,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
                 try
                 {
                     await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                    stage = AuditStage.HooksStarted;
                     await RunRowsWrittenHooksAsync(context, txId, headers, cancellationToken).ConfigureAwait(false);
                 }
                 finally
@@ -593,6 +601,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             {
                 await ownedTx.CommitAsync(cancellationToken).ConfigureAwait(false);
             }
+
+            AcceptHookWork(context, stage);
         }
         catch
         {
@@ -600,10 +610,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             {
                 await RollbackSwallowingFailureAsync(ownedTx).ConfigureAwait(false);
             }
-            // ChangeTracker still reflects the user-pass-accepted state but
-            // the DB just got rolled back. Clear so a downstream reuse can't
-            // silently no-op a re-save of stale entries. See class XML doc.
-            context.ChangeTracker.Clear();
+
+            RestoreTracker(context, stage, txId);
             throw;
         }
         finally
@@ -619,7 +627,9 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 
 
     // Runs while the context is still suppressed, so whatever the hooks add is saved by the
-    // follow-up save below as part of the audit pass, unaudited, before the commit.
+    // follow-up save below as part of the audit pass, unaudited, before the commit. That save
+    // leaves the hooks' work pending until the commit (AcceptHookWork), so a failed commit can
+    // still undo it (RestoreTracker).
     private void RunRowsWrittenHooks(DbContext context, Guid txId, List<AuditHeader> headers)
     {
         if (_rowsWrittenHooks.Length == 0 || headers.Count == 0)
@@ -630,7 +640,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         AuditRowsWrittenHooks.Run(_rowsWrittenHooks, context, txId, headers);
         if (context.ChangeTracker.HasChanges())
         {
-            context.SaveChanges();
+            context.SaveChanges(acceptAllChangesOnSuccess: false);
         }
     }
 
@@ -646,7 +656,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         await AuditRowsWrittenHooks.RunAsync(_rowsWrittenHooks, context, txId, headers, cancellationToken).ConfigureAwait(false);
         if (context.ChangeTracker.HasChanges())
         {
-            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await context.SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -655,8 +665,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     // Used by FinishAuditAsync's failure path. CancellationToken.None: when the
     // audit pass failed because the caller's token was cancelled, passing that
     // token would make RollbackAsync throw before rolling back. A throwing
-    // rollback must neither replace the audit-pass exception nor skip the
-    // caller's ChangeTracker.Clear(). Mirrors AbortAuditAsync.
+    // rollback must neither replace the audit-pass exception nor skip putting the
+    // tracker back. Mirrors AbortAuditAsync.
     private static async Task RollbackSwallowingFailureAsync(IDbContextTransaction ownedTx)
     {
         try
@@ -818,6 +828,68 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         context.RemoveItem(OwnedTxItemsKey);
         context.RemoveItem(TxIdItemsKey);
         context.RemoveItem(SinglePassItemsKey);
+        context.RemoveItem(SnapshotItemsKey);
+    }
+
+
+
+    // How far FinishAudit got, so a failure undoes exactly what it did (#586).
+    private enum AuditStage
+    {
+        // Nothing accepted yet: the user entries are as the caller left them.
+        NotStarted,
+
+        // EF accepted the user entries; the audit rows may be tracked.
+        UserPassAccepted,
+
+        // The audit rows are saved and the hooks have started; their work may be pending.
+        HooksStarted,
+    }
+
+
+
+    // Two-pass saves only: records the user's pending entries before EF accepts them, so a
+    // failed audit pass can put them back (RestoreTracker). A one-save writes everything in
+    // EF's own save, which leaves the entries pending when it fails.
+    private static void StoreSnapshot(DbContext context, List<PendingAuditEntry> pending)
+    {
+        if (pending.Count > 0)
+        {
+            context.SetItem(SnapshotItemsKey, ChangeTrackerSnapshot.Capture(context));
+        }
+    }
+
+
+
+    // The hooks' follow-up save kept their work pending until the commit; accept it now.
+    private static void AcceptHookWork(DbContext context, AuditStage stage)
+    {
+        if (stage == AuditStage.HooksStarted)
+        {
+            context.ChangeTracker.AcceptAllChanges();
+        }
+    }
+
+
+
+    // The transaction rolled back, so make the tracker match the database again: drop the
+    // failed attempt's audit rows and the hooks' work, and put the user's entries back in
+    // their pre-save state. A retry (an execution strategy re-running ExecuteInTransaction,
+    // say) then saves the same changes again instead of finding nothing to save (#586).
+    private static void RestoreTracker(DbContext context, AuditStage stage, Guid transactionId)
+    {
+        if (stage == AuditStage.NotStarted)
+        {
+            return;
+        }
+
+        ChangeTrackerSnapshot.DetachAuditRows(context, transactionId);
+        if (stage == AuditStage.HooksStarted)
+        {
+            AuditRowsWrittenHooks.Undo(AuditRowsWrittenHooks.PendingEntries(context));
+        }
+
+        context.GetItem<ChangeTrackerSnapshot>(SnapshotItemsKey)?.Restore(context);
     }
 }
 

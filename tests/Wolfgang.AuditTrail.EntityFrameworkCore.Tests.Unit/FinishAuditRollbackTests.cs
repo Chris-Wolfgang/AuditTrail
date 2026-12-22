@@ -25,7 +25,7 @@ public class FinishAuditRollbackTests
 
 
     [Fact]
-    public void SavedChanges_when_commit_and_rollback_both_throw_surfaces_commit_exception_and_clears_tracker()
+    public void SavedChanges_when_commit_and_rollback_both_throw_surfaces_commit_exception()
     {
         using var fixture = new InterceptorFixture();
         using var ctx = fixture.CreateContext();
@@ -41,13 +41,14 @@ public class FinishAuditRollbackTests
         Assert.Equal(CommitAndRollbackThrowingTransaction.CommitMessage, ex.Message);
         Assert.True(tx.RollbackAttempted);
         Assert.True(tx.Disposed);
-        Assert.Empty(ctx.ChangeTracker.Entries());
+        // No audit work was pending, so the tracker is left as the caller had it (#586).
+        Assert.Equal(EntityState.Added, Assert.Single(ctx.ChangeTracker.Entries()).State);
     }
 
 
 
     [Fact]
-    public async Task SavedChangesAsync_when_commit_and_rollback_both_throw_surfaces_commit_exception_and_clears_tracker()
+    public async Task SavedChangesAsync_when_commit_and_rollback_both_throw_surfaces_commit_exception()
     {
         using var fixture = new InterceptorFixture();
         await using var ctx = fixture.CreateContext();
@@ -69,7 +70,8 @@ public class FinishAuditRollbackTests
         Assert.True(tx.RollbackAttempted);
         Assert.False(tx.RollbackToken.CanBeCanceled);
         Assert.True(tx.Disposed);
-        Assert.Empty(ctx.ChangeTracker.Entries());
+        // No audit work was pending, so the tracker is left as the caller had it (#586).
+        Assert.Equal(EntityState.Added, Assert.Single(ctx.ChangeTracker.Entries()).State);
     }
 
 

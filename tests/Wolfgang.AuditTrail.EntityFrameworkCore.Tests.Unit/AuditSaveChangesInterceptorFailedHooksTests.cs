@@ -65,10 +65,9 @@ public class AuditSaveChangesInterceptorFailedHooksTests
         ctx.Customers.Add(new Customer { Name = "Trigger", Email = "t@example.com" });
         Assert.ThrowsAny<Exception>(() => ctx.SaveChanges());
 
-        // Unlike the async version above, a throwing sync SaveChanges leaves
-        // nothing tracked here (verified: ChangeTracker.Entries() is empty at
-        // this point) -- no detach loop needed.
-        Assert.Empty(ctx.ChangeTracker.Entries());
+        // The failed customer is still pending (#586 restores the tracker), so
+        // detach it before the retry, as the async version above does.
+        ctx.ChangeTracker.Clear();
 
         fixture.Options.ValueSerializer = new Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer();
         ctx.Customers.Add(new Customer { Name = "Recovered", Email = "r@example.com" });
