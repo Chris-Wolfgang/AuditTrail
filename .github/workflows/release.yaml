@@ -582,6 +582,16 @@ jobs:
           dotnet restore
           dotnet build --no-restore --configuration Release -p:ContinuousIntegrationBuild=true
 
+      - name: Generate third-party notices
+        # One THIRD-PARTY-NOTICES file per package, from the dependencies this build
+        # restored, so each package lists exactly what it ships with (#624). Also
+        # re-runs the license audit: a disallowed license stops the release here.
+        # 7.0.x above is what the tool needs to launch.
+        shell: pwsh
+        run: |
+          dotnet tool install --global dotnet-project-licenses --version 2.7.1
+          ./scripts/third-party-notices.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'third-party-notices')
+
       - name: Pack NuGet packages
         id: check-packages
         shell: pwsh
@@ -589,6 +599,7 @@ jobs:
           # Create output directory for NuGet packages
           $packagesPath = Join-Path $PWD 'nuget-packages'
           New-Item -ItemType Directory -Force -Path $packagesPath | Out-Null
+          $noticesPath = (Join-Path $env:RUNNER_TEMP 'third-party-notices') + [System.IO.Path]::DirectorySeparatorChar
 
           # Find all .csproj files in the src directory recursively
           $projects = Get-ChildItem -Path 'src' -Recurse -Filter '*.csproj'
@@ -607,7 +618,8 @@ jobs:
           # Iterate through each project and create NuGet package
           foreach ($proj in $projects) {
             Write-Host "📦 Packing $($proj.Name)" -ForegroundColor Cyan
-            dotnet pack $proj.FullName --no-build --configuration Release --output $packagesPath
+            # ThirdPartyNoticesDirectory: the src csprojs pack <dir>/<ProjectName>.md as THIRD-PARTY-NOTICES.md.
+            dotnet pack $proj.FullName --no-build --configuration Release --output $packagesPath "-p:ThirdPartyNoticesDirectory=$noticesPath"
             
             # Check if pack operation failed and exit with error
             if ($LASTEXITCODE -ne 0) {
@@ -625,6 +637,26 @@ jobs:
             exit 0
           }
           
+          # Every package must carry its generated notices (#624): a csproj that lost the
+          # ThirdPartyNoticesDirectory item would otherwise ship without attribution.
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $missingNotices = @()
+          foreach ($package in $packages) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($package.FullName)
+            try {
+              if (-not ($zip.Entries | Where-Object { $_.FullName -eq 'THIRD-PARTY-NOTICES.md' })) {
+                $missingNotices += $package.Name
+              }
+            }
+            finally {
+              $zip.Dispose()
+            }
+          }
+          if ($missingNotices.Count -gt 0) {
+            Write-Error "❌ No THIRD-PARTY-NOTICES.md in: $($missingNotices -join ', ')"
+            exit 1
+          }
+
           # At least one package was created successfully
           Write-Host "✅ NuGet packages created successfully" -ForegroundColor Green
           "has-packages=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
