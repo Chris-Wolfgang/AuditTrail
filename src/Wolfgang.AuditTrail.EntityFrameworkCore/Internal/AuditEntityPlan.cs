@@ -54,7 +54,10 @@ internal sealed class AuditEntityPlan
 
 
 
-    /// <summary>The CLR type's full name, as stored in <see cref="AuditHeader.EntityType"/>.</summary>
+    /// <summary>
+    /// The CLR type's full name (EF Core's entity type name for a shared-type entity), as stored
+    /// in <see cref="AuditHeader.EntityType"/>.
+    /// </summary>
     public string EntityTypeName { get; }
 
 
@@ -107,7 +110,12 @@ internal sealed class AuditEntityPlan
     private static AuditEntityPlan Build(IEntityType entityType)
     {
         var clrType = entityType.ClrType;
-        var entityTypeName = clrType.FullName ?? clrType.Name;
+        // A shared-type entity (an implicit many-to-many join, a property bag) has a
+        // Dictionary<string, object> CLR type shared by every such entity type, so its CLR
+        // name says nothing; EF Core's own name for the type is stable and distinct (#597).
+        var entityTypeName = entityType.HasSharedClrType
+            ? entityType.Name
+            : clrType.FullName ?? clrType.Name;
         var entityTable = entityType.GetSchemaQualifiedTableName() ?? entityType.GetTableName() ?? clrType.Name;
         var keyProperties = entityType.FindPrimaryKey()?.Properties;
 

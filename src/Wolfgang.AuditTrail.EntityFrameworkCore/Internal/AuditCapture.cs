@@ -327,6 +327,9 @@ internal static class AuditCapture
     /// <see cref="BuildHeaders"/> to keep that method within the length limit; it is
     /// one logical step of the same loop, not a reusable operation.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The value serializer cannot record a column's value (#597).
+    /// </exception>
     private static void AddDetails
     (
         AuditHeader header,
@@ -345,7 +348,19 @@ internal static class AuditCapture
             var detailValue = ResolveDetailValue(entry, changed);
 
             var columnWriter = new ColumnValueWriter(detail);
-            detail.ValueType = valueSerializer.Encode(detailValue, changed.ClrType, columnWriter);
+            try
+            {
+                detail.ValueType = valueSerializer.Encode(detailValue, changed.ClrType, columnWriter);
+            }
+            catch (NotSupportedException ex)
+            {
+                // Fail closed (#597): name the entity and column, so the fix is obvious.
+                throw new InvalidOperationException
+                (
+                    $"AuditTrail cannot record {entry.EntityType}.{changed.ColumnName}: {ex.Message}",
+                    ex
+                );
+            }
             header.Details.Add(detail);
         }
     }

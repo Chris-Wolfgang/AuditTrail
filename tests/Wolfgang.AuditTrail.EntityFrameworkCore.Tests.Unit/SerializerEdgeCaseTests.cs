@@ -21,17 +21,34 @@ public class SerializerEdgeCaseTests
 
 
     [Fact]
-    public void StringAuditValueSerializer_Encode_falls_back_to_ToString_for_non_formattable_reference_type()
+    public void StringAuditValueSerializer_Encode_refuses_a_type_it_would_record_only_by_name()
     {
         var sut = new StringAuditValueSerializer();
         var buffer = new InMemoryAuditValueBuffer();
 
         var thing = new NonFormattableThing();
-        var valueType = sut.Encode(thing, thing.GetType(), buffer);
+        var error = Assert.Throws<System.NotSupportedException>(() => sut.Encode(thing, thing.GetType(), buffer));
 
-        Assert.Equal("non-formattable", buffer.ReadText(StringAuditValueSerializer.ValueColumnName));
-        // ResolveValueType falls through to underlying.Name for non-special types.
-        Assert.Equal(nameof(NonFormattableThing), valueType);
+        // Fail closed (#597): nothing is written, and the message names the type.
+        Assert.Contains(typeof(NonFormattableThing).FullName!, error.Message, System.StringComparison.Ordinal);
+        Assert.Null(buffer.ReadText(StringAuditValueSerializer.ValueColumnName));
+        Assert.Equal("non-formattable", thing.ToString());
+    }
+
+
+
+    [Theory]
+    [InlineData("https://example.com/a?b=c")]
+    [InlineData("relative/path")]
+    public void StringAuditValueSerializer_records_a_Uri_as_its_original_string(string text)
+    {
+        var sut = new StringAuditValueSerializer();
+        var buffer = new InMemoryAuditValueBuffer();
+
+        var valueType = sut.Encode(new System.Uri(text, System.UriKind.RelativeOrAbsolute), typeof(System.Uri), buffer);
+
+        Assert.Equal(("Uri", text), (valueType, buffer.ReadText(StringAuditValueSerializer.ValueColumnName)));
+        Assert.Equal(new System.Uri(text, System.UriKind.RelativeOrAbsolute), sut.Decode(buffer, valueType));
     }
 
 
