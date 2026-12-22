@@ -276,7 +276,25 @@ public static class AuditSchemaMigrator
                 .ToList();
         }
 
-        if (!await UnversionedAuditTables.AreVersion1Async(context, cancellationToken).ConfigureAwait(false))
+        bool adopt;
+        try
+        {
+            adopt = await UnversionedAuditTables.AreVersion1Async(context, cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException)
+        {
+            // A concurrent run may have committed its install between this run's version
+            // read and its look at the tables, so they matched no layout it knows. If the
+            // database is now current there is nothing left to do.
+            if (await IsAtVersionAsync(context, targetVersion, cancellationToken).ConfigureAwait(false))
+            {
+                return new List<MigrationCommand>();
+            }
+
+            throw;
+        }
+
+        if (!adopt)
         {
             return GenerateInstallCommands(context)
                 .Concat(GenerateVersionStampCommands(context, installedVersion: 0, targetVersion))
