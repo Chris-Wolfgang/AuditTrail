@@ -71,13 +71,11 @@ internal sealed class ChangeTrackerSnapshot
 
 
     /// <summary>
-    /// Puts the change tracker back in the state <see cref="Capture"/> recorded and detaches
-    /// the audit rows a failed attempt left tracked.
+    /// Puts the user's entries back in the state <see cref="Capture"/> recorded. The caller
+    /// has already detached the failed attempt's audit rows with <see cref="DetachAuditRows"/>.
     /// </summary>
     public void Restore(DbContext context)
     {
-        DetachAddedAuditEntities(context);
-
         foreach (var snapshot in _entries)
         {
             snapshot.Restore(context);
@@ -87,18 +85,33 @@ internal sealed class ChangeTrackerSnapshot
 
 
     /// <summary>
-    /// Detaches every <see cref="AuditHeader"/> / <see cref="AuditDetail"/> still in the
-    /// <see cref="EntityState.Added"/> state. Audit rows are only ever added by an audit
-    /// pass, so an added one belongs to a save that has not committed.
+    /// Detaches the audit rows of one save whatever their state, plus any added audit row:
+    /// audit rows are only ever added by an audit pass, so an added one belongs to a save
+    /// that has not committed.
+    /// The rows are still Added after a failed audit pass, or Unchanged once accepted for the
+    /// <see cref="IAuditRowsWrittenHook"/>s, so both are matched.
     /// </summary>
-    public static void DetachAddedAuditEntities(DbContext context)
+    public static void DetachAuditRows(DbContext context, Guid transactionId)
     {
-        var unsaved = context.ChangeTracker
-            .Entries()
-            .Where(static e => e.State == EntityState.Added && (e.Entity is AuditHeader or AuditDetail))
-            .ToList();
+        var headerIds = new HashSet<Guid>();
+        foreach (var entry in context.ChangeTracker.Entries<AuditHeader>())
+        {
+            if (entry.Entity.TransactionId == transactionId)
+            {
+                headerIds.Add(entry.Entity.HeaderId);
+            }
+        }
 
-        foreach (var entry in unsaved)
+        var rows = context.ChangeTracker
+            .Entries()
+            .Where
+            (
+                e => e.State == EntityState.Added && (e.Entity is AuditHeader or AuditDetail)
+                    || e.Entity is AuditHeader h && headerIds.Contains(h.HeaderId)
+                    || e.Entity is AuditDetail d && headerIds.Contains(d.HeaderId)
+            )
+            .ToList();
+        foreach (var entry in rows)
         {
             entry.State = EntityState.Detached;
         }

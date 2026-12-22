@@ -157,6 +157,7 @@ Three end-to-end samples ship in [`examples/`](./examples):
 | **On-behalf-of user identity** | `AuditHeader.UserId` records the service account; `OnBehalfOfUserId` records the authenticated human (web scenarios). |
 | **Configurable delete capture** | `CaptureDeletedValues = false` (default) writes header only on Delete; `true` writes pre-delete column values for forensic audits. |
 | **Same TransactionId per save** | All header rows produced by a single `SaveChanges` share a `Guid` so consumers can group "what changed together". |
+| **Post-write hook** | `IAuditRowsWrittenHook` is called after a save's audit rows are inserted and before it commits, with the save's `TransactionId` and the rows. Entities it adds (an outbox entry carrying copies of the rows) are saved in the same transaction, unaudited; if it throws, the whole save rolls back. Register hooks in DI: `UseAuditing` picks them up, and an `AuditingDbContext` takes them through its constructor. Audit rows are read-only to a hook. |
 | **Optional bulk-insert fast path** | `IAuditBulkWriter` + `AuditOptions.BulkInsertRowThreshold` let a provider-specific writer bypass EF Core's per-entity insert above a row threshold. The `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` package ships `NpgsqlCopyAuditBulkWriter` (PostgreSQL `COPY`); with no writer registered, every save uses the standard insert path. |
 
 ---

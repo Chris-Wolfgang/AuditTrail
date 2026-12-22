@@ -1,0 +1,3 @@
+type: feature
+
+`IAuditRowsWrittenHook`: a hook called after a save's audit rows are inserted and before its transaction commits, on both `AuditingDbContext` and `AuditSaveChangesInterceptor`, sync and async. It receives the context, the save's audit `TransactionId` and the headers with their details. Entities it adds are saved in the same transaction (unaudited); a throwing hook rolls back the data, the audit rows and its own writes; changing an audit row fails the save. `UseAuditing` resolves registered hooks from DI; `AuditingDbContext` and the interceptor gain constructors that take them. Not called for saves with no audit rows. Under a retrying execution strategy the hooks run again on a retry, after the failed attempt's writes are discarded.

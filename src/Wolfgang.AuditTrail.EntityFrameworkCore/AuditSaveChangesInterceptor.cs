@@ -120,6 +120,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     private readonly IAuditBulkWriter? _bulkWriter;
     private readonly TimeProvider _timeProvider;
     private readonly Func<Guid> _guidProvider;
+    private readonly IAuditRowsWrittenHook[] _rowsWrittenHooks;
 
 
 
@@ -193,12 +194,58 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         TimeProvider? timeProvider,
         Func<Guid>? guidProvider
     )
+        : this(userProvider, options, bulkWriter, timeProvider, guidProvider, rowsWrittenHooks: null)
+    {
+    }
+
+
+
+    /// <summary>
+    /// Initializes a new <see cref="AuditSaveChangesInterceptor"/> with a provider-specific
+    /// bulk insert writer and the <see cref="IAuditRowsWrittenHook"/>s to call after each
+    /// save's audit rows are written. <see cref="DbContextOptionsBuilderExtensions.UseAuditing"/>
+    /// resolves both from the DI container.
+    /// </summary>
+    /// <param name="userProvider">Supplies the <see cref="AuditUser"/> stamped on every header.</param>
+    /// <param name="options">Audit configuration including the value / entity-key serializers.</param>
+    /// <param name="bulkWriter">
+    /// Optional provider-specific bulk-insert writer, consulted only when
+    /// <see cref="Wolfgang.AuditTrail.AuditOptions.BulkInsertRowThreshold"/> is set.
+    /// </param>
+    /// <param name="rowsWrittenHooks">
+    /// Hooks called in order after the audit rows are inserted and before the save commits.
+    /// <c>null</c> or empty means none.
+    /// </param>
+    /// <exception cref="ArgumentException"><paramref name="rowsWrittenHooks"/> contains <see langword="null"/>.</exception>
+    public AuditSaveChangesInterceptor
+    (
+        IAuditUserProvider userProvider,
+        AuditOptions options,
+        IAuditBulkWriter? bulkWriter,
+        IEnumerable<IAuditRowsWrittenHook>? rowsWrittenHooks
+    )
+        : this(userProvider, options, bulkWriter, timeProvider: null, guidProvider: null, rowsWrittenHooks)
+    {
+    }
+
+
+
+    private AuditSaveChangesInterceptor
+    (
+        IAuditUserProvider userProvider,
+        AuditOptions options,
+        IAuditBulkWriter? bulkWriter,
+        TimeProvider? timeProvider,
+        Func<Guid>? guidProvider,
+        IEnumerable<IAuditRowsWrittenHook>? rowsWrittenHooks
+    )
     {
         _userProvider = userProvider ?? throw new ArgumentNullException(nameof(userProvider));
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _bulkWriter = bulkWriter;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _guidProvider = guidProvider ?? Guid.NewGuid;
+        _rowsWrittenHooks = AuditRowsWrittenHooks.ToArray(rowsWrittenHooks, nameof(rowsWrittenHooks));
 
         _options.EnsureDefaultSerializers();
     }
@@ -434,11 +481,18 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             if (pending is { Count: > 0 })
             {
                 EnsureUserEntriesAreSettled(context);
-                AuditCapture.AddAuditEntities(context, pending, _userProvider, _options, txId, _bulkWriter, _timeProvider, _guidProvider);
+                var headers = AuditCapture.AddAuditEntities(context, pending, _userProvider, _options, txId, _bulkWriter, _timeProvider, _guidProvider);
 
                 context.SetItem(SuppressItemsKey, value: true);
-                try     { context.SaveChanges(); }
-                finally { context.RemoveItem(SuppressItemsKey); }
+                try
+                {
+                    context.SaveChanges();
+                    RunRowsWrittenHooks(context, txId, headers);
+                }
+                finally
+                {
+                    context.RemoveItem(SuppressItemsKey);
+                }
             }
 
             ownedTx?.Commit();
@@ -475,7 +529,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             if (pending is { Count: > 0 })
             {
                 EnsureUserEntriesAreSettled(context);
-                await AuditCapture
+                var headers = await AuditCapture
                     .AddAuditEntitiesAsync(context, pending, _userProvider, _options, txId, _bulkWriter, _timeProvider, _guidProvider, cancellationToken)
                     .ConfigureAwait(false);
 
@@ -483,6 +537,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
                 try
                 {
                     await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                    await RunRowsWrittenHooksAsync(context, txId, headers, cancellationToken).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -514,6 +569,40 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
                 await ownedTx.DisposeAsync().ConfigureAwait(false);
             }
             ClearItems(context);
+        }
+    }
+
+
+
+    // Runs while the context is still suppressed, so whatever the hooks add is saved by the
+    // follow-up save below as part of the audit pass, unaudited, before the commit.
+    private void RunRowsWrittenHooks(DbContext context, Guid txId, List<AuditHeader> headers)
+    {
+        if (_rowsWrittenHooks.Length == 0 || headers.Count == 0)
+        {
+            return;
+        }
+
+        AuditRowsWrittenHooks.Run(_rowsWrittenHooks, context, txId, headers);
+        if (context.ChangeTracker.HasChanges())
+        {
+            context.SaveChanges();
+        }
+    }
+
+
+
+    private async Task RunRowsWrittenHooksAsync(DbContext context, Guid txId, List<AuditHeader> headers, CancellationToken cancellationToken)
+    {
+        if (_rowsWrittenHooks.Length == 0 || headers.Count == 0)
+        {
+            return;
+        }
+
+        await AuditRowsWrittenHooks.RunAsync(_rowsWrittenHooks, context, txId, headers, cancellationToken).ConfigureAwait(false);
+        if (context.ChangeTracker.HasChanges())
+        {
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 
