@@ -149,9 +149,10 @@ public static class AuditSchemaMigrator
 
         var targetVersion = upgrades.CurrentVersion;
 
-        var installedVersion = await AuditSchemaVersionStore
-            .ReadInstalledVersionAsync(context, cancellationToken)
+        var recordedVersion = await AuditSchemaVersionStore
+            .ReadInstalledVersionOrNullAsync(context, cancellationToken)
             .ConfigureAwait(false);
+        var installedVersion = recordedVersion ?? 0;
 
         if (installedVersion == targetVersion)
         {
@@ -169,15 +170,8 @@ public static class AuditSchemaMigrator
                 $"{installedVersion}.");
         }
 
-        var schemaCommands = installedVersion == 0
-            ? GenerateInstallCommands(context)
-            : GenerateUpgradeCommands(context, upgrades, installedVersion, targetVersion);
-
-        // The version row is written by a generated command too, so the dry-run script
-        // and a real run execute exactly the same statements.
-        var commands = schemaCommands
-            .Concat(GenerateVersionStampCommands(context, installedVersion, targetVersion))
-            .ToList();
+        var commands = await PlanCommandsAsync(context, upgrades, recordedVersion, targetVersion, cancellationToken)
+            .ConfigureAwait(false);
 
         if (dryRun)
         {
@@ -250,6 +244,80 @@ public static class AuditSchemaMigrator
         {
             return false;
         }
+    }
+
+
+
+    /// <summary>
+    /// The statements that take the database from <paramref name="recordedVersion"/> (null
+    /// when there is no version table) to <paramref name="targetVersion"/>, ending with the
+    /// one that records the new version. The version row is written by a generated command
+    /// too, so the dry-run script and a real run execute exactly the same statements.
+    /// </summary>
+    /// <remarks>
+    /// With no version recorded, audit tables that already exist with version 1's columns
+    /// (#594) are upgraded from version 1, after creating the version table if needed;
+    /// any other existing layout stops the migration with an explanation.
+    /// </remarks>
+    private static async Task<List<MigrationCommand>> PlanCommandsAsync
+    (
+        AuditMigrationsDbContext context,
+        IAuditSchemaUpgrades upgrades,
+        int? recordedVersion,
+        int targetVersion,
+        CancellationToken cancellationToken
+    )
+    {
+        var installedVersion = recordedVersion ?? 0;
+        if (installedVersion > 0)
+        {
+            return GenerateUpgradeCommands(context, upgrades, installedVersion, targetVersion)
+                .Concat(GenerateVersionStampCommands(context, installedVersion, targetVersion))
+                .ToList();
+        }
+
+        if (!await UnversionedAuditTables.AreVersion1Async(context, cancellationToken).ConfigureAwait(false))
+        {
+            return GenerateInstallCommands(context)
+                .Concat(GenerateVersionStampCommands(context, installedVersion: 0, targetVersion))
+                .ToList();
+        }
+
+        var versionTable = recordedVersion is null
+            ? GenerateVersionTableCommands(context)
+            : Array.Empty<MigrationCommand>();
+
+        return versionTable
+            .Concat(GenerateUpgradeCommands(context, upgrades, installedVersion: 1, targetVersion))
+            .Concat(GenerateVersionStampCommands(context, installedVersion: 0, targetVersion))
+            .ToList();
+    }
+
+
+
+    /// <summary>
+    /// Creates only the version table (and its schema), for audit tables adopted at version 1:
+    /// the part of a fresh install that version 1 never had.
+    /// </summary>
+    private static IReadOnlyList<MigrationCommand> GenerateVersionTableCommands(AuditMigrationsDbContext context)
+    {
+        var differ       = context.GetService<IMigrationsModelDiffer>();
+        var sqlGenerator = context.GetService<IMigrationsSqlGenerator>();
+        var targetModel  = GetDesignTimeModel(context);
+
+        var entityType = targetModel.FindEntityType(typeof(AuditSchemaVersion))!;
+        var table      = entityType.GetTableName()!;
+        var schema     = entityType.GetSchema();
+
+        var operations = differ
+            .GetDifferences(source: null, target: targetModel.GetRelationalModel())
+            .Where(o => o is EnsureSchemaOperation ensure && string.Equals(ensure.Name, schema, StringComparison.Ordinal)
+                     || o is CreateTableOperation create
+                        && string.Equals(create.Name, table, StringComparison.Ordinal)
+                        && string.Equals(create.Schema, schema, StringComparison.Ordinal))
+            .ToList();
+
+        return sqlGenerator.Generate(operations, targetModel);
     }
 
 
