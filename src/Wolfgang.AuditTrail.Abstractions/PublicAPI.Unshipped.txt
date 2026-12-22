@@ -1,3 +1,9 @@
 #nullable enable
 Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc.get -> System.DateTime?
 Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc.set -> void
+Wolfgang.AuditTrail.AuditOptions.SaveMode.get -> Wolfgang.AuditTrail.AuditSaveMode
+Wolfgang.AuditTrail.AuditOptions.SaveMode.set -> void
+Wolfgang.AuditTrail.AuditSaveMode
+Wolfgang.AuditTrail.AuditSaveMode.Automatic = 1 -> Wolfgang.AuditTrail.AuditSaveMode
+Wolfgang.AuditTrail.AuditSaveMode.SinglePass = 2 -> Wolfgang.AuditTrail.AuditSaveMode
+Wolfgang.AuditTrail.AuditSaveMode.TwoPass = 0 -> Wolfgang.AuditTrail.AuditSaveMode

@@ -100,4 +100,31 @@ public sealed class AuditOptions
     /// of this threshold.
     /// </remarks>
     public int? BulkInsertRowThreshold { get; set; }
+
+
+
+    /// <summary>
+    /// Whether an audited save writes its audit rows in a second save after the data
+    /// (<see cref="AuditSaveMode.TwoPass"/>, the default), in the same save as the data
+    /// (<see cref="AuditSaveMode.SinglePass"/>), or decides per save
+    /// (<see cref="AuditSaveMode.Automatic"/>).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// In one-save mode the audit rows are added to the change tracker before the save, so
+    /// EF Core writes them in the same <c>SaveChanges</c>, under the same execution strategy,
+    /// with no transaction of AuditTrail's own. A save over
+    /// <see cref="BulkInsertRowThreshold"/> uses two saves under
+    /// <see cref="AuditSaveMode.Automatic"/>, so it keeps the bulk writer; under
+    /// <see cref="AuditSaveMode.SinglePass"/> its rows go in EF Core's batch, so very large
+    /// saves lose the bulk speed-up.
+    /// </para>
+    /// <para>
+    /// In one-save mode the rows are captured before <c>SavingChanges</c> interceptors run on
+    /// <c>AuditingDbContext</c>, as they always are on the interceptor: set columns such as
+    /// <c>ModifiedAt</c> before calling <c>SaveChanges</c>, or in an interceptor registered
+    /// before the audit interceptor.
+    /// </para>
+    /// </remarks>
+    public AuditSaveMode SaveMode { get; set; } = AuditSaveMode.TwoPass;
 }

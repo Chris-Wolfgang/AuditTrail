@@ -78,6 +78,52 @@ internal static class AuditRowsWrittenHooks
 
 
     /// <summary>
+    /// One-save mode (<see cref="AuditSaveMode"/>): the hooks run before the save, while the
+    /// audit rows are still Added, so the check compares the rows with a copy taken first.
+    /// </summary>
+    public static void RunBeforeSave
+    (
+        IAuditRowsWrittenHook[] hooks,
+        DbContext context,
+        Guid transactionId,
+        IReadOnlyList<AuditHeader> headers
+    )
+    {
+        var before = AuditRowCopy.Take(context);
+        var eventData = new AuditRowsWrittenEventData(context, transactionId, headers);
+        foreach (var hook in hooks)
+        {
+            hook.OnAuditRowsWritten(eventData);
+        }
+
+        before.EnsureUnchanged(context);
+    }
+
+
+
+    /// <summary>Async counterpart to <see cref="RunBeforeSave"/>.</summary>
+    public static async Task RunBeforeSaveAsync
+    (
+        IAuditRowsWrittenHook[] hooks,
+        DbContext context,
+        Guid transactionId,
+        IReadOnlyList<AuditHeader> headers,
+        CancellationToken cancellationToken
+    )
+    {
+        var before = AuditRowCopy.Take(context);
+        var eventData = new AuditRowsWrittenEventData(context, transactionId, headers);
+        foreach (var hook in hooks)
+        {
+            await hook.OnAuditRowsWrittenAsync(eventData, cancellationToken).ConfigureAwait(false);
+        }
+
+        before.EnsureUnchanged(context);
+    }
+
+
+
+    /// <summary>
     /// The entries the hooks left pending: everything else was saved or accepted before they ran.
     /// </summary>
     public static List<EntityEntry> PendingEntries(DbContext context)
@@ -122,11 +168,82 @@ internal static class AuditRowsWrittenHooks
 
         if (touched is not null)
         {
-            throw new InvalidOperationException
-            (
-                $"An {nameof(IAuditRowsWrittenHook)} left an {touched.Entity.GetType().Name} in the {touched.State} state. " +
-                "Audit rows are read-only to the hooks: they must not be changed, added or removed. The save was rolled back."
-            );
+            throw ReadOnlyRowsError($"left an {touched.Entity.GetType().Name} in the {touched.State} state");
+        }
+    }
+
+
+
+    private static InvalidOperationException ReadOnlyRowsError(string what)
+    {
+        return new InvalidOperationException
+        (
+            $"An {nameof(IAuditRowsWrittenHook)} {what}. " +
+            "Audit rows are read-only to the hooks: they must not be changed, added or removed. The save was rolled back."
+        );
+    }
+
+
+
+    /// <summary>
+    /// The tracked audit rows and their values, taken before the hooks run in one-save mode,
+    /// where the rows are Added and a changed value leaves no trace in the entry's state.
+    /// </summary>
+    private sealed class AuditRowCopy
+    {
+        private readonly List<(EntityEntry Entry, EntityState State, object?[] Values)> _rows;
+
+
+
+        private AuditRowCopy(List<(EntityEntry Entry, EntityState State, object?[] Values)> rows)
+        {
+            _rows = rows;
+        }
+
+
+
+        public static AuditRowCopy Take(DbContext context)
+        {
+            return new AuditRowCopy(AuditRows(context).Select(static e => (e, e.State, ValuesOf(e))).ToList());
+        }
+
+
+
+        public void EnsureUnchanged(DbContext context)
+        {
+            var now = AuditRows(context);
+            if (now.Count != _rows.Count)
+            {
+                throw ReadOnlyRowsError($"changed the number of tracked audit rows from {_rows.Count} to {now.Count}");
+            }
+
+            foreach (var (entry, state, values) in _rows)
+            {
+                if (entry.State != state || !System.Collections.StructuralComparisons.StructuralEqualityComparer.Equals(values, ValuesOf(entry)))
+                {
+                    throw ReadOnlyRowsError($"changed an {entry.Entity.GetType().Name}");
+                }
+            }
+        }
+
+
+
+        private static List<EntityEntry> AuditRows(DbContext context)
+        {
+            return context.ChangeTracker
+                .Entries()
+                .Where(static e => e.Entity is AuditHeader or AuditDetail)
+                .ToList();
+        }
+
+
+
+        private static object?[] ValuesOf(EntityEntry entry)
+        {
+            return entry.Metadata
+                .GetProperties()
+                .Select(p => entry.Property(p.Name).CurrentValue)
+                .ToArray();
         }
     }
 }
