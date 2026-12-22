@@ -24,4 +24,10 @@ internal sealed class PendingAuditValue
     /// <c>CurrentValue</c> after save and prefers that.
     /// </summary>
     public object? Value { get; init; }
+
+    /// <summary>
+    /// <c>true</c> when the change is recorded without its value (#706); <see cref="Value"/> is
+    /// then always <c>null</c>, so the hidden value is not kept with the pending row.
+    /// </summary>
+    public bool IsRedacted { get; init; }
 }

@@ -9,6 +9,15 @@ namespace Wolfgang.AuditTrail.Entities;
 /// </summary>
 public class AuditDetail
 {
+    /// <summary>
+    /// The <see cref="ValueType"/> of a row whose value was hidden by
+    /// <see cref="AuditRedactAttribute"/> or <c>.AuditRedact()</c>: the column changed, but
+    /// <see cref="ValueText"/> is <see langword="null"/> whatever the value was.
+    /// </summary>
+    public const string RedactedValueType = "Redacted";
+
+
+
     /// <summary>Primary key (identity).</summary>
     public long DetailId { get; set; }
 
@@ -44,7 +53,8 @@ public class AuditDetail
     /// Discriminator identifying the CLR type of the value: <c>String</c>, <c>Int32</c>,
     /// <c>DateTime</c>, <c>Guid</c>, <c>Enum:&lt;AssemblyQualifiedName&gt;</c>, etc.
     /// Enums use the assembly-qualified name (not the bare full type name) so
-    /// consumer-assembly enum types resolve correctly on decode.
+    /// consumer-assembly enum types resolve correctly on decode. A redacted column's row
+    /// holds <see cref="RedactedValueType"/>.
     /// </summary>
     public string ValueType { get; set; } = string.Empty;
 }

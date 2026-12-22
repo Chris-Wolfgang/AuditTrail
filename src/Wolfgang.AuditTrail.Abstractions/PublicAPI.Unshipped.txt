@@ -7,3 +7,6 @@ Wolfgang.AuditTrail.AuditSaveMode
 Wolfgang.AuditTrail.AuditSaveMode.Automatic = 1 -> Wolfgang.AuditTrail.AuditSaveMode
 Wolfgang.AuditTrail.AuditSaveMode.SinglePass = 2 -> Wolfgang.AuditTrail.AuditSaveMode
 Wolfgang.AuditTrail.AuditSaveMode.TwoPass = 0 -> Wolfgang.AuditTrail.AuditSaveMode
+const Wolfgang.AuditTrail.Entities.AuditDetail.RedactedValueType = "Redacted" -> string!
+Wolfgang.AuditTrail.AuditRedactAttribute
+Wolfgang.AuditTrail.AuditRedactAttribute.AuditRedactAttribute() -> void

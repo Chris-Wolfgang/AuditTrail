@@ -66,11 +66,14 @@ it**, not transport or authentication (which the host owns).
 
 - **Threat:** the values written for sensitive columns (passwords, tokens, PII)
   are persisted in plaintext in `AuditDetail`.
-  - **Mitigation:** mark the property (or the whole entity) `[NotAudited]`. The
-    column is then never written to the trail; a change to it alone produces no
-    audit row. **Consumer responsibility:** the library does not guess which
-    columns are sensitive, so decide which properties carry sensitive data and
-    mark them.
+  - **Mitigation:** mark the property `[AuditRedact]` (or `.AuditRedact()`): a
+    change to it still writes a detail row, so the trail shows that it changed,
+    who changed it and when, but the row's value is `null` with the value type
+    `Redacted` (#706). To leave a column out entirely, mark it (or the whole
+    entity) `[NotAudited]`: it is then never written, and a change to it alone
+    produces no audit row. **Consumer responsibility:** the library does not
+    guess which columns are sensitive, so decide which properties carry
+    sensitive data and mark them.
   - **Not supported: masking a value.** The library cannot write a masked or
     hashed form of a column (for example a card number as `********1234`).
     `IAuditValueSerializer` receives the value and its CLR type only, never the
@@ -108,7 +111,8 @@ it**, not transport or authentication (which the host owns).
 2. **Correct user attribution** depends on the consumer wiring
    `IAuditUserProvider` to a trustworthy identity.
 3. **Sensitive values** are kept out of the trail only where the consumer marks
-   the property `[NotAudited]`; value-level masking is not supported (#683).
+   the property `[AuditRedact]` or `[NotAudited]`; masking or hashing a value is
+   not supported (#683).
 
 ## Re-review triggers
 
