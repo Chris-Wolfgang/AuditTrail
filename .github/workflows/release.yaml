@@ -22,9 +22,71 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The release commit must be on main and must have passed every check main's
+  # ruleset requires (#641). Without this, a release published from a tag on a
+  # branch tip, or on a commit whose PR checks failed, would ship packages that
+  # never went through the Linux/macOS/ARM64 stages, DevSkim or the integration
+  # suites - validate-release below runs on Windows only. The checks are read
+  # from the pull request whose merge commit this is: its head SHA is where the
+  # required checks ran.
+  verify-release-commit:
+    name: Verify Release Commit Is on main
+    runs-on: ubuntu-latest
+    if: github.repository != 'Chris-Wolfgang/repo-template'
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require the commit on main with every required check green
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+
+          git merge-base --is-ancestor "$TAG_SHA" origin/main \
+            || fail "The release commit $TAG_SHA is not on main. Releases are cut only from commits that reached main through a pull request."
+
+          mapfile -t required < <(gh api "repos/$REPO/rules/branches/main" \
+            --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context' | tr -d '\r')
+          [ ${#required[@]} -gt 0 ] || fail "Could not read the required checks of main's ruleset - refusing to release unverified."
+
+          pr=$(gh api "repos/$REPO/commits/$TAG_SHA/pulls" \
+            --jq "[.[] | select(.merged_at != null and .merge_commit_sha == \"$TAG_SHA\")][0].number // empty" | tr -d '\r')
+          [ -n "$pr" ] || fail "No merged pull request has $TAG_SHA as its merge commit, so its checks cannot be verified. Tag the merge commit of a pull request."
+          head=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha | tr -d '\r')
+          echo "Release commit $TAG_SHA is the merge of #$pr (head $head)."
+
+          # Latest run of each check name on the PR head: the newest completed_at wins.
+          gh api --paginate "repos/$REPO/commits/$head/check-runs?per_page=100" \
+            --jq '.check_runs[] | [.name, (.conclusion // "pending"), (.completed_at // "")] | @tsv' | tr -d '\r' > check-runs.tsv
+
+          bad=0
+          for check in "${required[@]}"; do
+            latest=$(awk -F'\t' -v n="$check" '$1 == n' check-runs.tsv | sort -t$'\t' -k3,3 | tail -n 1 | cut -f2)
+            case "$latest" in
+              success|neutral|skipped) echo "  ok       $check ($latest)" ;;
+              "") echo "  MISSING  $check"; bad=1 ;;
+              *)  echo "  FAILED   $check ($latest)"; bad=1 ;;
+            esac
+          done
+          [ "$bad" -eq 0 ] || fail "Not every check main's ruleset requires passed on #$pr's head $head."
+          echo "Every required check passed on #$pr."
+
   # Streamlined validation: All frameworks, Windows only
   validate-release:
     name: Validate Release Build
+    needs: verify-release-commit
     runs-on: windows-latest
     if: github.repository != 'Chris-Wolfgang/repo-template'
     steps:
@@ -456,6 +518,7 @@ jobs:
   # pack-and-validate below, so nothing with a leaked secret reaches NuGet.org.
   secrets-scan-release:
     name: "Secrets Scan (gitleaks)"
+    needs: verify-release-commit
     runs-on: ubuntu-latest
     if: github.repository != 'Chris-Wolfgang/repo-template'
     permissions:
