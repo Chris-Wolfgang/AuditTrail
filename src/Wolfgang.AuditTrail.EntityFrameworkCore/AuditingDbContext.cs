@@ -143,7 +143,8 @@ public abstract class AuditingDbContext : DbContext
     /// </param>
     /// <param name="guidProvider">
     /// Supplies <c>AuditHeader.HeaderId</c> and the per-save audit transaction id.
-    /// <c>null</c> (the default) uses <see cref="Guid.NewGuid()"/>.
+    /// <c>null</c> (the default) uses time-ordered GUID v7 values stamped with
+    /// <paramref name="timeProvider"/>'s clock, so new rows append to the key indexes.
     /// </param>
     /// <exception cref="ArgumentNullException">If <paramref name="userProvider"/> or <paramref name="auditOptions"/> is <c>null</c>.</exception>
     protected AuditingDbContext
@@ -210,7 +211,7 @@ public abstract class AuditingDbContext : DbContext
         _auditOptions = auditOptions ?? throw new ArgumentNullException(nameof(auditOptions));
         _bulkWriter = bulkWriter;
         _timeProvider = timeProvider ?? TimeProvider.System;
-        _guidProvider = guidProvider ?? Guid.NewGuid;
+        _guidProvider = guidProvider ?? AuditGuid.Version7(_timeProvider);
         _rowsWrittenHooks = AuditRowsWrittenHooks.ToArray(rowsWrittenHooks, nameof(rowsWrittenHooks));
 
         _auditOptions.EnsureDefaultSerializers();
