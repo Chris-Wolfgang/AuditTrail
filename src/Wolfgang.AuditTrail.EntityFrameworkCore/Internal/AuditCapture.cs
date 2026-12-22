@@ -70,7 +70,7 @@ internal static class AuditCapture
     // Mirrors TryCaptureEntry: audit and [NotAudited] types never produce a header,
     // Inserts and Deletes always do, and an Update only when an audited, non-key
     // property is modified.
-    private static bool WouldCapture(EntityEntry entry)
+    public static bool WouldCapture(EntityEntry entry)
     {
         var plan = AuditEntityPlan.For(entry.Metadata);
         if (!plan.IsAudited)
@@ -349,6 +349,16 @@ internal static class AuditCapture
             header.Details.Add(detail);
         }
     }
+
+
+
+    /// <summary>
+    /// <c>true</c> when a save of <paramref name="headerCount"/> headers would use
+    /// <paramref name="bulkWriter"/>. <see cref="AuditSaveMode.Automatic"/> keeps such a save
+    /// on two passes so it keeps the bulk writer.
+    /// </summary>
+    public static bool BulkWriterApplies(DbContext context, AuditOptions options, IAuditBulkWriter? bulkWriter, int headerCount)
+        => TryGetBulkWriter(context, options, bulkWriter, headerCount, out _);
 
 
 

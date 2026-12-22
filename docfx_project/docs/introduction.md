@@ -20,6 +20,7 @@ The audit rows are written **in the same transaction** as the user's save, throu
 - **Configurable schema and table names** - `AuditOptions.Schema`, `HeaderTableName`, `DetailTableName`.
 - **Schema install and upgrade** - the `audittrail migrate` CLI command (built from source) creates or upgrades just the audit tables as a deployment step; `VerifyAuditSchemaAsync()` checks the installed version at startup, and the first audited save checks it as a backstop.
 - **Post-write hook** - `IAuditRowsWrittenHook` runs after a save's audit rows are inserted and before it commits, so an outbox entry carrying copies of the rows is written in the same transaction. A throwing hook rolls the whole save back.
+- **One-save mode** - `AuditOptions.SaveMode` can write the audit rows in the same `SaveChanges` as the data when the database sets no audited value (`Automatic` decides per save, `SinglePass` always), with no owned transaction. The default, `TwoPass`, is unchanged.
 - **Optional PostgreSQL bulk path** - `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` writes large batches with `COPY` above `AuditOptions.BulkInsertRowThreshold`.
 
 ## Getting Help
