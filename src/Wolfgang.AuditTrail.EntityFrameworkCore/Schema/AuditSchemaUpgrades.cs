@@ -54,6 +54,7 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
         {
             1 => AddHeaderOrdinal(context),
             2 => WidenDetailValueType(context),
+            3 => AddHeaderOccurredAtUtc(context),
             _ => throw new NotSupportedException
             (
                 $"No upgrade step is defined from audit schema version {fromVersion}. " +
@@ -147,6 +148,29 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
                     MaxLength  = 256,
                     IsNullable = false,
                 },
+            },
+        };
+    }
+
+
+
+    private static IReadOnlyList<MigrationOperation> AddHeaderOccurredAtUtc(AuditSchemaUpgradeContext context)
+    {
+        // Version 4 adds AuditHeader.OccurredAtUtc: when the change happened at its
+        // source, for imported rows (#566). Nullable with no default, so existing rows
+        // read null ("same as AuditedAtUtc") and adding it rewrites no data: a
+        // metadata-only change on SQL Server, PostgreSQL, MySQL/MariaDB and SQLite.
+        // Precision matches the model's HasPrecision(6), as AuditedAtUtc's does.
+        return new MigrationOperation[]
+        {
+            new AddColumnOperation
+            {
+                Table      = context.HeaderTable,
+                Schema     = context.Schema,
+                Name       = nameof(AuditHeader.OccurredAtUtc),
+                ClrType    = typeof(DateTime),
+                IsNullable = true,
+                Precision  = 6,
             },
         };
     }

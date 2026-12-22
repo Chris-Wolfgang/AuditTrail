@@ -8,6 +8,7 @@ CREATE TABLE "AuditHeader" (
     "TransactionId" TEXT NOT NULL,
     "Ordinal" INTEGER NOT NULL DEFAULT 0,
     "AuditedAtUtc" TEXT NOT NULL,
+    "OccurredAtUtc" TEXT NULL,
     "UserId" TEXT NOT NULL,
     "OnBehalfOfUserId" TEXT NULL,
     "EntityType" TEXT NOT NULL,
@@ -38,6 +39,6 @@ CREATE INDEX "IX_AuditHeader_TransactionId" ON "AuditHeader" ("TransactionId");
 CREATE INDEX "IX_AuditHeader_TransactionId_Ordinal" ON "AuditHeader" ("TransactionId", "Ordinal");
 
 INSERT INTO "__AuditSchemaVersion" ("Id", "Version")
-VALUES (1, 3);
+VALUES (1, 4);
 SELECT changes();
 

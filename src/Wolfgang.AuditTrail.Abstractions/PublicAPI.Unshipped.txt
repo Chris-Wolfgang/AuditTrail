@@ -1,1 +1,3 @@
 #nullable enable
+Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc.get -> System.DateTime?
+Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc.set -> void
