@@ -136,7 +136,7 @@ try {
     } finally {
         if (Test-Path -LiteralPath $rulesetErr) {
             # Capture stderr before deletion so the warning below has
-            # diagnostic content. Mirrors Fix-BranchRuleset.ps1 (~line 115).
+            # diagnostic content.
             $rulesetErrText = (Get-Content -LiteralPath $rulesetErr -Raw -ErrorAction SilentlyContinue)
             Remove-Item -LiteralPath $rulesetErr -Force
         }
