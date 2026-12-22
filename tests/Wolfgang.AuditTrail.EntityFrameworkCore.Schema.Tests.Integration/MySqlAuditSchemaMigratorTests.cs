@@ -26,6 +26,38 @@ public sealed class MySqlAuditSchemaMigratorTests
 
 
 
+    [Fact]
+    public async Task A_compressed_install_uses_the_compressed_row_format_and_a_second_run_has_nothing_to_do()
+    {
+        string connectionString;
+        await using (var probe = await _fixture.CreateContextAsync(BuildOptions()))
+        {
+            connectionString = probe.Database.GetConnectionString()!;
+        }
+
+        var dbOptions = new DbContextOptionsBuilder<AuditMigrationsDbContext>()
+            .UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))
+            .Options;
+        await using var context = new AuditMigrationsDbContext(dbOptions, BuildOptions(), new AuditMigrationsOptions { Compression = AuditTableCompression.Row });
+
+        var firstDryRun = await AuditSchemaMigrator.RunAsync(context, dryRun: true);
+        await AuditSchemaMigrator.RunAsync(context);
+        var secondDryRun = await AuditSchemaMigrator.RunAsync(context, dryRun: true);
+
+        var formats = await context.Database
+            .SqlQueryRaw<string>
+            (
+                "SELECT DISTINCT ROW_FORMAT AS Value FROM information_schema.TABLES " +
+                "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('AuditHeader', 'AuditDetail')"
+            )
+            .ToListAsync();
+        Assert.Contains("ROW_FORMAT=COMPRESSED", firstDryRun, StringComparison.Ordinal);
+        Assert.Equal(["Compressed"], formats);
+        Assert.Equal(string.Empty, secondDryRun);
+    }
+
+
+
     /// <summary>
     /// Pins the documented MySQL caveat to observed behaviour instead of
     /// leaving it as a claim in a doc comment: MySQL implicitly commits DDL, so

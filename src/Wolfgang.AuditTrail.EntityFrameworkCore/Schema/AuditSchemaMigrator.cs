@@ -155,7 +155,8 @@ public static class AuditSchemaMigrator
 
         if (installedVersion == targetVersion)
         {
-            return string.Empty;
+            // The schema is current, but compression is checked on every run (#568).
+            return await CompressAsync(context, dryRun, cancellationToken).ConfigureAwait(false);
         }
 
         if (installedVersion > targetVersion)
@@ -182,7 +183,8 @@ public static class AuditSchemaMigrator
         {
             // Every command already ends in the provider's statement terminator. Joining
             // with another one would leave empty statements, which MySQL rejects.
-            return string.Join("\n", commands.Select(c => c.CommandText));
+            var compression = await AuditTableCompressor.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
+            return string.Join("\n", commands.Select(c => c.CommandText).Concat(compression));
         }
 
         try
@@ -199,6 +201,29 @@ public static class AuditSchemaMigrator
             }
         }
 
+        return await CompressAsync(context, dryRun: false, cancellationToken).ConfigureAwait(false);
+    }
+
+
+
+    /// <summary>
+    /// Applies <see cref="AuditMigrationsOptions.Compression"/> once the tables exist, or in
+    /// a dry run returns its statements (empty when there is nothing to do).
+    /// </summary>
+    private static async Task<string> CompressAsync
+    (
+        AuditMigrationsDbContext context,
+        bool dryRun,
+        CancellationToken cancellationToken
+    )
+    {
+        var statements = await AuditTableCompressor.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
+        if (dryRun)
+        {
+            return string.Join("\n", statements);
+        }
+
+        await AuditTableCompressor.ApplyAsync(context, statements, cancellationToken).ConfigureAwait(false);
         return string.Empty;
     }
 
