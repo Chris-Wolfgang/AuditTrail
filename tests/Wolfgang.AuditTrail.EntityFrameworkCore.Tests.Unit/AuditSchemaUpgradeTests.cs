@@ -598,6 +598,57 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
 
 
+    [Fact]
+    public void StepFrom_when_upgrading_from_version_3_carries_a_sparse_OccurredAtUtc_onto_the_column()
+    {
+        using var context = new SparseHeaderContext(_connection, _options);
+        var upgradeContext = AuditSchemaUpgradeContext.FromModel(context.GetService<IDesignTimeModel>().Model);
+
+        var add = Assert.IsType<AddColumnOperation>(Assert.Single(AuditSchemaUpgrades.Instance.StepFrom(3, upgradeContext)));
+
+        Assert.Equal(true, add[AuditMigrationsOptions.SqlServerSparseAnnotation]);
+    }
+
+
+
+    [Fact]
+    public void StepFrom_when_upgrading_from_version_3_without_sparse_sets_no_sparse_annotation()
+    {
+        using var context = CreateContext();
+        var upgradeContext = AuditSchemaUpgradeContext.FromModel(DesignTimeModel(context));
+
+        var add = Assert.IsType<AddColumnOperation>(Assert.Single(AuditSchemaUpgrades.Instance.StepFrom(3, upgradeContext)));
+
+        Assert.Null(add[AuditMigrationsOptions.SqlServerSparseAnnotation]);
+    }
+
+
+
+    [Fact]
+    public void A_sparse_request_on_a_provider_other_than_SQL_Server_leaves_the_model_without_the_annotation()
+    {
+        var options = new DbContextOptionsBuilder<AuditMigrationsDbContext>().UseSqlite(_connection).Options;
+        using var context = new AuditMigrationsDbContext(options, _options, new AuditMigrationsOptions { SparseOccurredAtUtc = true });
+
+        var property = DesignTimeModel(context).FindEntityType(typeof(AuditHeader))!.FindProperty(nameof(AuditHeader.OccurredAtUtc))!;
+
+        Assert.Null(property.FindAnnotation(AuditMigrationsOptions.SqlServerSparseAnnotation));
+    }
+
+
+
+    [Fact]
+    public void AuditMigrationsDbContext_rejects_null_migrations_options()
+    {
+        var options = new DbContextOptionsBuilder<AuditMigrationsDbContext>().UseSqlite(_connection).Options;
+
+        var error = Assert.Throws<ArgumentNullException>(() => new AuditMigrationsDbContext(options, _options, null!));
+
+        Assert.Equal("migrationsOptions", error.ParamName);
+    }
+
+
+
     /// <summary>
     /// The shipping 3 -> 4 step on a real SQLite database. A version-3 header table is
     /// made by installing and then dropping the column version 4 adds. The rows already
@@ -1047,6 +1098,44 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
             var header = modelBuilder.Entity<AuditHeader>().Metadata;
             header.RemoveIndex(header.GetIndexes().Single(i => i.Properties.Any(p => string.Equals(p.Name, nameof(AuditHeader.Ordinal), StringComparison.Ordinal))));
+        }
+    }
+
+
+
+    /// <summary>
+    /// The audit model with <c>OccurredAtUtc</c> marked sparse, as
+    /// <see cref="AuditMigrationsDbContext"/> marks it on SQL Server (#567).
+    /// </summary>
+    private sealed class SparseHeaderContext : DbContext
+    {
+        private readonly SqliteConnection _connection;
+        private readonly AuditOptions _options;
+
+
+
+        public SparseHeaderContext(SqliteConnection connection, AuditOptions options)
+        {
+            _connection = connection;
+            _options    = options;
+        }
+
+
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.UseSqlite(_connection);
+        }
+
+
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ApplyAuditing(_options);
+            modelBuilder
+                .Entity<AuditHeader>()
+                .Property(h => h.OccurredAtUtc)
+                .HasAnnotation(AuditMigrationsOptions.SqlServerSparseAnnotation, value: true);
         }
     }
 

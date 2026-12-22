@@ -1,5 +1,6 @@
 using System;
 using Microsoft.EntityFrameworkCore;
+using Wolfgang.AuditTrail.Entities;
 #if NET8_0_OR_GREATER
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -39,10 +40,39 @@ public sealed class AuditMigrationsDbContext : DbContext
     /// <see cref="AuditOptions"/> that drive table/schema naming.
     /// </summary>
     public AuditMigrationsDbContext(DbContextOptions<AuditMigrationsDbContext> dbOptions, AuditOptions options)
+        : this(dbOptions, options, new AuditMigrationsOptions())
+    {
+    }
+
+
+
+    /// <summary>
+    /// Constructs the migrations context with a provider-configured
+    /// <see cref="DbContextOptions{TContext}"/>, the <see cref="AuditOptions"/> that drive
+    /// table/schema naming, and the deployment-time <see cref="AuditMigrationsOptions"/>.
+    /// </summary>
+    /// <param name="dbOptions">The provider-configured options.</param>
+    /// <param name="options">The schema and table names.</param>
+    /// <param name="migrationsOptions">Deployment-time choices such as <see cref="AuditMigrationsOptions.SparseOccurredAtUtc"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="migrationsOptions"/> is <see langword="null"/>.</exception>
+    public AuditMigrationsDbContext
+    (
+        DbContextOptions<AuditMigrationsDbContext> dbOptions,
+        AuditOptions options,
+        AuditMigrationsOptions migrationsOptions
+    )
         : base(dbOptions)
     {
         Options = options ?? throw new ArgumentNullException(nameof(options));
+        MigrationsOptions = migrationsOptions ?? throw new ArgumentNullException(nameof(migrationsOptions));
     }
+
+
+
+    /// <summary>
+    /// The deployment-time choices applied when the audit tables are created.
+    /// </summary>
+    public AuditMigrationsOptions MigrationsOptions { get; }
 
 
 
@@ -72,6 +102,17 @@ public sealed class AuditMigrationsDbContext : DbContext
 
         // Audit entities exactly as the consumer's AuditingDbContext sees them.
         modelBuilder.ApplyAuditing(Options);
+
+        // Storage-only: the annotation EF's SQL Server provider writes as SPARSE. Set only
+        // for that provider, so no other provider's model carries a foreign annotation.
+        if (MigrationsOptions.SparseOccurredAtUtc
+            && string.Equals(Database.ProviderName, AuditMigrationsOptions.SqlServerProviderName, StringComparison.Ordinal))
+        {
+            modelBuilder
+                .Entity<AuditHeader>()
+                .Property(h => h.OccurredAtUtc)
+                .HasAnnotation(AuditMigrationsOptions.SqlServerSparseAnnotation, value: true);
+        }
 
         // Version-tracking row. Single-row table; key is the constant 1.
         modelBuilder.Entity<AuditSchemaVersion>(b =>
