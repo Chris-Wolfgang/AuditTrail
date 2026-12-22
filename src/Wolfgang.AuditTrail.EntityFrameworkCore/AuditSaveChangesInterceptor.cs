@@ -184,7 +184,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     /// </param>
     /// <param name="guidProvider">
     /// Supplies <c>AuditHeader.HeaderId</c> and the per-save audit transaction id.
-    /// <c>null</c> (the default) uses <see cref="Guid.NewGuid()"/>.
+    /// <c>null</c> (the default) uses time-ordered GUID v7 values stamped with
+    /// <paramref name="timeProvider"/>'s clock, so new rows append to the key indexes.
     /// </param>
     public AuditSaveChangesInterceptor
     (
@@ -244,7 +245,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _bulkWriter = bulkWriter;
         _timeProvider = timeProvider ?? TimeProvider.System;
-        _guidProvider = guidProvider ?? Guid.NewGuid;
+        _guidProvider = guidProvider ?? AuditGuid.Version7(_timeProvider);
         _rowsWrittenHooks = AuditRowsWrittenHooks.ToArray(rowsWrittenHooks, nameof(rowsWrittenHooks));
 
         _options.EnsureDefaultSerializers();
