@@ -52,6 +52,55 @@ public sealed class SqlServerAuditSchemaMigratorTests
 
 
     [Fact]
+    public async Task A_sparse_install_creates_OccurredAtUtc_as_a_sparse_column()
+    {
+        await using var context = await CreateSparseContextAsync(sparse: true);
+
+        await AuditSchemaMigrator.RunAsync(context);
+
+        Assert.True(await IsOccurredAtUtcSparseAsync(context));
+    }
+
+
+
+    [Fact]
+    public async Task A_default_install_leaves_OccurredAtUtc_a_plain_nullable_column()
+    {
+        await using var context = await CreateSparseContextAsync(sparse: false);
+
+        await AuditSchemaMigrator.RunAsync(context);
+
+        Assert.False(await IsOccurredAtUtcSparseAsync(context));
+    }
+
+
+
+    /// <summary>
+    /// The version 3 to 4 step adds the column as sparse too, so an upgraded database matches
+    /// a fresh sparse install. A version-3 database is made by installing and then dropping
+    /// the column version 4 adds.
+    /// </summary>
+    [Fact]
+    public async Task A_sparse_upgrade_from_version_3_adds_OccurredAtUtc_as_a_sparse_column()
+    {
+        await using var context = await CreateSparseContextAsync(sparse: true);
+        await AuditSchemaMigrator.RunAsync(context);
+        await context.Database.ExecuteSqlRawAsync
+        (
+            "ALTER TABLE [AuditHeader] DROP COLUMN [OccurredAtUtc]; " +
+            $"UPDATE [{AuditSchemaConstants.VersionTableName}] SET [Version] = 3;"
+        );
+
+        await AuditSchemaMigrator.RunAsync(context);
+
+        var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
+        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.True(await IsOccurredAtUtcSparseAsync(context));
+    }
+
+
+
+    [Fact]
     public Task Concurrent_runs_against_an_empty_database_all_succeed()
     {
         return AssertConcurrentRunsAllSucceedAsync
@@ -60,5 +109,37 @@ public sealed class SqlServerAuditSchemaMigratorTests
                 .UseSqlServer(connectionString)
                 .Options
         );
+    }
+
+
+
+    private async Task<AuditMigrationsDbContext> CreateSparseContextAsync(bool sparse)
+    {
+        string connectionString;
+        await using (var probe = await _fixture.CreateContextAsync(BuildOptions()))
+        {
+            connectionString = probe.Database.GetConnectionString()!;
+        }
+
+        var options = new DbContextOptionsBuilder<AuditMigrationsDbContext>()
+            .UseSqlServer(connectionString)
+            .Options;
+
+        return new AuditMigrationsDbContext(options, BuildOptions(), new AuditMigrationsOptions { SparseOccurredAtUtc = sparse });
+    }
+
+
+
+    private static async Task<bool> IsOccurredAtUtcSparseAsync(AuditMigrationsDbContext context)
+    {
+        var flags = await context.Database
+            .SqlQueryRaw<bool>
+            (
+                "SELECT c.is_sparse AS [Value] FROM sys.columns c " +
+                "WHERE c.object_id = OBJECT_ID(N'dbo.AuditHeader') AND c.name = N'OccurredAtUtc'"
+            )
+            .ToListAsync();
+
+        return Assert.Single(flags);
     }
 }

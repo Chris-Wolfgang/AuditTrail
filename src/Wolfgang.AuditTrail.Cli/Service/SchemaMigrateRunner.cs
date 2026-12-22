@@ -42,21 +42,16 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
 
         var dbContextOptions = BuildDbContextOptions(options);
 
-        // The header goes to stderr so stdout holds only what the run produces: with
-        // --dry-run that is the SQL script, which can be redirected to a file and applied.
-#pragma warning disable CA1849, VSTHRD103, S6966 // McMaster IConsole has no async overloads
-        console.Error.WriteLine($"audittrail migrate — provider: {options.Provider}");
-        console.Error.WriteLine($"  Schema:        {options.Schema ?? "<provider default>"}");
-        console.Error.WriteLine($"  Header table:  {options.HeaderTableName}");
-        console.Error.WriteLine($"  Detail table:  {options.DetailTableName}");
-        console.Error.WriteLine($"  Dry run:       {options.DryRun}");
-        console.Error.WriteLine();
-#pragma warning restore CA1849, VSTHRD103, S6966
+        WriteHeader(options, console);
 
         // MA0004: `await using var` cannot ConfigureAwait the implicit DisposeAsync.
         // Use the explicit ConfiguredAsyncDisposable form so dispose doesn't resume
         // on a captured SynchronizationContext.
-        var context = new AuditMigrationsDbContext(dbContextOptions, auditOptions);
+        var migrationsOptions = new AuditMigrationsOptions
+        {
+            SparseOccurredAtUtc = options.SparseOccurredAtUtc && options.Provider == DatabaseProvider.SqlServer,
+        };
+        var context = new AuditMigrationsDbContext(dbContextOptions, auditOptions, migrationsOptions);
         await using var configured = context.ConfigureAwait(false);
         var script = await AuditSchemaMigrator
             .RunAsync(context, options.DryRun, cancellationToken)
@@ -74,6 +69,32 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
         {
             console.WriteLine("Migrations applied (or already current).");
         }
+#pragma warning restore CA1849, VSTHRD103, S6966
+    }
+
+
+
+    // The header goes to stderr so stdout holds only what the run produces: with
+    // --dry-run that is the SQL script, which can be redirected to a file and applied.
+    private static void WriteHeader(MigrateOptions options, IConsole console)
+    {
+#pragma warning disable CA1849, VSTHRD103, S6966 // McMaster IConsole has no async overloads
+        console.Error.WriteLine($"audittrail migrate — provider: {options.Provider}");
+        console.Error.WriteLine($"  Schema:        {options.Schema ?? "<provider default>"}");
+        console.Error.WriteLine($"  Header table:  {options.HeaderTableName}");
+        console.Error.WriteLine($"  Detail table:  {options.DetailTableName}");
+        console.Error.WriteLine($"  Dry run:       {options.DryRun}");
+        if (options.SparseOccurredAtUtc)
+        {
+            console.Error.WriteLine
+            (
+                options.Provider == DatabaseProvider.SqlServer
+                    ? "  Sparse:        AuditHeader.OccurredAtUtc (applies when the column is created; an existing column is left as it is)"
+                    : "  Sparse:        ignored: --sparse-occurred-at applies to SQL Server only"
+            );
+        }
+
+        console.Error.WriteLine();
 #pragma warning restore CA1849, VSTHRD103, S6966
     }
 

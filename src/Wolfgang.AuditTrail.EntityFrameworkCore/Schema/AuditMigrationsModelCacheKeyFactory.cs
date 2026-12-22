@@ -27,7 +27,8 @@ internal sealed class AuditMigrationsModelCacheKeyFactory : IModelCacheKeyFactor
             DesignTime:      designTime,
             Schema:          options.Schema,
             HeaderTableName: options.HeaderTableName,
-            DetailTableName: options.DetailTableName);
+            DetailTableName: options.DetailTableName,
+            SparseOccurredAtUtc: ((AuditMigrationsDbContext)context).MigrationsOptions.SparseOccurredAtUtc);
     }
 }
 

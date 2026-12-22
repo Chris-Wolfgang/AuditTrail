@@ -48,6 +48,9 @@ internal class Migrate
 
 
 
+    [Option("--sparse-occurred-at", Description = "SQL Server only: create AuditHeader.OccurredAtUtc as a SPARSE column (0 bytes when NULL, 12 when set). Pays off when fewer than about two thirds of the rows are imported history. Applies when the column is created; other providers ignore it.")]
+    public bool SparseOccurredAt { get; set; }
+
     [Option("--dry-run", Description = "Print the complete SQL script to stdout, version-row write included, but do not apply it.")]
     public bool DryRun { get; set; }
 
@@ -113,7 +116,8 @@ internal class Migrate
             Schema:            string.IsNullOrWhiteSpace(Schema) ? null : Schema,
             HeaderTableName:   HeaderTable,
             DetailTableName:   DetailTable,
-            DryRun:            DryRun
+            DryRun:            DryRun,
+            SparseOccurredAtUtc: SparseOccurredAt
         );
     }
 

@@ -24,3 +24,9 @@ Wolfgang.AuditTrail.AuditSaveChangesInterceptor.AuditSaveChangesInterceptor(Wolf
 Wolfgang.AuditTrail.IAuditRowsWrittenHook
 Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten(Wolfgang.AuditTrail.AuditRowsWrittenEventData! eventData) -> void
 Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync(Wolfgang.AuditTrail.AuditRowsWrittenEventData! eventData, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.AuditMigrationsDbContext(Microsoft.EntityFrameworkCore.DbContextOptions<Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext!>! dbOptions, Wolfgang.AuditTrail.AuditOptions! options, Wolfgang.AuditTrail.Schema.AuditMigrationsOptions! migrationsOptions) -> void
+Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.MigrationsOptions.get -> Wolfgang.AuditTrail.Schema.AuditMigrationsOptions!
+Wolfgang.AuditTrail.Schema.AuditMigrationsOptions
+Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.AuditMigrationsOptions() -> void
+Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc.get -> bool
+Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc.set -> void
