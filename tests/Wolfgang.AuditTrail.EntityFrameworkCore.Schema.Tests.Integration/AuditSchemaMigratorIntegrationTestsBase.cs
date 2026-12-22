@@ -79,7 +79,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
             })));
 
             var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-            Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+            Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
         }
     }
 
@@ -110,7 +110,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         Assert.Contains(tables, t => string.Equals(t.Name, AuditSchemaConstants.VersionTableName, StringComparison.Ordinal));
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
     }
 
 
@@ -158,7 +158,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         await AuditSchemaMigrator.RunAsync(context);
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
     }
 
 
@@ -216,7 +216,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         await ExecuteWholeScriptAsync(context, script);
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
         Assert.Equal(string.Empty, await AuditSchemaMigrator.RunAsync(context, dryRun: true));
     }
 
@@ -232,7 +232,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         await ExecuteWholeScriptAsync(context, script);
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
         Assert.Equal(string.Empty, await AuditSchemaMigrator.RunAsync(context, dryRun: true));
     }
 
@@ -269,7 +269,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         Assert.Equal(freshSchema, upgradedSchema);
 
         var version = await upgraded.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
     }
 
 
@@ -417,7 +417,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         Assert.Equal(headerId, detailRow.HeaderId);
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
 
         // Throws unless the upgrade created the index under the model's name.
         await StubSchemaUpgrades.DropOrdinalIndexAsync(context);

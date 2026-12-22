@@ -46,7 +46,7 @@ public sealed class AuditSchemaMigratorConcurrentRunTests : IDisposable
 
         await using var verify = CreateContext();
         var version = await verify.Set<AuditSchemaVersion>().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
     }
 
 

@@ -18,7 +18,7 @@ public sealed class AuditSchemaVersion
 
     /// <summary>
     /// The installed schema version. Increments only when a release bumps
-    /// <see cref="AuditSchemaConstants.CurrentSchemaVersion"/> and ships the
+    /// <see cref="AuditSchemaConstants.LatestSchemaVersion"/> and ships the
     /// matching upgrade step.
     /// </summary>
     public int Version { get; set; }

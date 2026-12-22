@@ -336,7 +336,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
         Assert.Equal
         (
-            AuditSchemaConstants.CurrentSchemaVersion,
+            AuditSchemaConstants.LatestSchemaVersion,
             await ReadVersionAsync()
         );
 
@@ -702,7 +702,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
         await using var verify = CreateContext();
         var times = await verify.Set<AuditHeader>().AsNoTracking().OrderBy(h => h.EntityKey).Select(h => h.OccurredAtUtc).ToListAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, await ReadVersionAsync());
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, await ReadVersionAsync());
         Assert.Equal(new DateTime?[] { null, occurred }, times);
     }
 
@@ -826,7 +826,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
 
     /// <summary>
-    /// Fails the moment <see cref="AuditSchemaConstants.CurrentSchemaVersion"/>
+    /// Fails the moment <see cref="AuditSchemaConstants.LatestSchemaVersion"/>
     /// is raised without the matching arm being added to
     /// <see cref="AuditSchemaUpgrades.StepFrom"/>.
     /// </summary>
@@ -840,7 +840,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
         // stays honest if the version moves.
         var currentVersion = AuditSchemaUpgrades.Instance.CurrentVersion;
 
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, currentVersion);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, currentVersion);
 
         AssertEveryVersionBelowCurrentHasAStep(AuditSchemaUpgrades.Instance, upgradeContext);
     }

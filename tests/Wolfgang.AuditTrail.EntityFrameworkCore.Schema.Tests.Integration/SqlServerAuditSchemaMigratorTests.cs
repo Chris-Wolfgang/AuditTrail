@@ -46,7 +46,7 @@ public sealed class SqlServerAuditSchemaMigratorTests
         await AuditSchemaMigrator.RunAsync(context);
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
     }
 
 
@@ -94,7 +94,7 @@ public sealed class SqlServerAuditSchemaMigratorTests
         await AuditSchemaMigrator.RunAsync(context);
 
         var version = await context.Set<AuditSchemaVersion>().AsNoTracking().SingleAsync();
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, version.Version);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
         Assert.True(await IsOccurredAtUtcSparseAsync(context));
     }
 
