@@ -40,3 +40,8 @@ static Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion.get -
 Wolfgang.AuditTrail.AuditRedactBuilderExtensions
 static Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder!
 static Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact<TProperty>(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>!
+Wolfgang.AuditTrail.AuditNameBuilderExtensions
+static Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder! builder, string! name) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder!
+static Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder! builder, string! name) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder!
+static Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName<TEntity>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity!>! builder, string! name) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity!>!
+static Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName<TProperty>(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>! builder, string! name) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>!

@@ -1,0 +1,2 @@
+type: feature
+New `[AuditName]` attribute and `HasAuditName(...)` fluent method set the name written to `AuditHeader.EntityType` (on an entity) or `AuditDetail.ColumnName` (on a property), so a history keeps one name after a class or property is renamed. A name on a complex property prefixes its members. The fluent form wins over the attribute. The first audited save fails if two audited entity types, or two audited properties of one type, end up with the same name (#738).

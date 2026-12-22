@@ -39,6 +39,20 @@ public sealed class DocExampleCompilerLogicTests
 
 
 
+    [Theory]
+    [InlineData("[AuditName(\"X\")]\npublic class Client { }", true)]
+    [InlineData("\n  [Obsolete]\n  [Serializable]\n  internal sealed class C { }", true)]
+    [InlineData("public sealed class C { }", true)]
+    [InlineData("[Fact]\nvar x = 1;", false)]
+    [InlineData("var x = new[] { 1 };", false)]
+    [InlineData("[Obsolete]", false)]
+    public void IsTypeDeclaration_looks_past_attribute_lines(string code, bool expected)
+    {
+        Assert.Equal(expected, DocExampleCompiler.IsTypeDeclaration(code));
+    }
+
+
+
     [Fact]
     public void ContainsWord_matches_whole_word_only()
     {

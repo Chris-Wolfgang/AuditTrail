@@ -17,6 +17,7 @@ The audit rows are written **in the same transaction** as the user's save, throu
 - **Two integration models** - derive from `AuditingDbContext`, or attach the auto-transaction `AuditSaveChangesInterceptor` to a context that already has another base class (for example `IdentityDbContext<TUser>`).
 - **Opt-out with `[NotAudited]` or `.NotAudited()`** - on an entity class to exclude the entity, or on a property to exclude one column. The fluent `.NotAudited()` on `EntityTypeBuilder` or `PropertyBuilder` does the same from `OnModelCreating`, for classes you can't change.
 - **Redaction with `[AuditRedact]` or `.AuditRedact()`** - on a property whose value must not be stored: a change still writes its detail row (who and when), with a `null` value and the value type `Redacted`.
+- **Stable names with `[AuditName]` or `HasAuditName(...)`** - the name written to `EntityType` or `ColumnName`, so an entity's or property's history keeps one name after the class or property is renamed.
 - **Pluggable serializers** - `IAuditValueSerializer` (detail values) and `IAuditEntityKeySerializer` (entity keys); the defaults are `StringAuditValueSerializer` and `PipeDelimitedEntityKeySerializer`.
 - **Configurable schema and table names** - `AuditOptions.Schema`, `HeaderTableName`, `DetailTableName`.
 - **Schema install and upgrade** - the `audittrail migrate` CLI command (built from source) creates or upgrades just the audit tables as a deployment step; `VerifyAuditSchemaAsync()` checks the installed version at startup, and the first audited save checks it as a backstop.

@@ -24,6 +24,8 @@ internal sealed class AuditEntityPlan
 {
     private const string AnnotationName = "Wolfgang.AuditTrail:AuditEntityPlan";
 
+    private const string ValidatedAnnotationName = "Wolfgang.AuditTrail:AuditNamesValidated";
+
 
 
     private AuditEntityPlan
@@ -55,8 +57,9 @@ internal sealed class AuditEntityPlan
 
 
     /// <summary>
-    /// The CLR type's full name (EF Core's entity type name for a shared-type entity), as stored
-    /// in <see cref="AuditHeader.EntityType"/>.
+    /// The name stored in <see cref="AuditHeader.EntityType"/>: the audit name when one is set
+    /// (#738), otherwise the CLR type's full name (EF Core's entity type name for a shared-type
+    /// entity).
     /// </summary>
     public string EntityTypeName { get; }
 
@@ -95,7 +98,19 @@ internal sealed class AuditEntityPlan
 
 
     /// <summary>The plan for <paramref name="entityType"/>, built on first use.</summary>
+    /// <exception cref="InvalidOperationException">
+    /// Two audited entity types, or two audited properties of one entity type, have the same
+    /// audit name (#738).
+    /// </exception>
     public static AuditEntityPlan For(IEntityType entityType)
+    {
+        EnsureNamesAreUnique(entityType.Model);
+        return ForModelChecked(entityType);
+    }
+
+
+
+    private static AuditEntityPlan ForModelChecked(IEntityType entityType)
     {
         return entityType.GetOrAddRuntimeAnnotationValue
         (
@@ -107,15 +122,58 @@ internal sealed class AuditEntityPlan
 
 
 
+    // Checked once per model, before any plan is used: two types or two properties writing the
+    // same name would merge their histories. Not cached when it fails, so every save fails.
+    private static void EnsureNamesAreUnique(IModel model)
+    {
+        model.GetOrAddRuntimeAnnotationValue
+        (
+            ValidatedAnnotationName,
+            static m =>
+            {
+                var problems = new List<string>();
+                var plans = m!.GetEntityTypes().Select(ForModelChecked).Where(static p => p.IsAudited).ToList();
+                foreach (var group in plans.GroupBy(static p => p.EntityTypeName, StringComparer.Ordinal).Where(static g => g.Count() > 1))
+                {
+                    problems.Add($"{group.Count()} audited entity types are recorded as '{group.Key}'.");
+                }
+
+                foreach (var plan in plans)
+                {
+                    foreach (var group in plan.Properties.GroupBy(static p => p.ColumnName, StringComparer.Ordinal).Where(static g => g.Count() > 1))
+                    {
+                        problems.Add($"{plan.EntityTypeName} has {group.Count()} audited properties recorded as '{group.Key}'.");
+                    }
+                }
+
+                if (problems.Count > 0)
+                {
+                    throw new InvalidOperationException
+                    (
+                        "AuditTrail audit names must be unique, or the histories of different entity types or properties would merge: "
+                        + string.Join(" ", problems)
+                        + " Change [AuditName] / HasAuditName(...) so each name is used once."
+                    );
+                }
+
+                return true;
+            },
+            model
+        );
+    }
+
+
+
     private static AuditEntityPlan Build(IEntityType entityType)
     {
         var clrType = entityType.ClrType;
         // A shared-type entity (an implicit many-to-many join, a property bag) has a
         // Dictionary<string, object> CLR type shared by every such entity type, so its CLR
         // name says nothing; EF Core's own name for the type is stable and distinct (#597).
-        var entityTypeName = entityType.HasSharedClrType
-            ? entityType.Name
-            : clrType.FullName ?? clrType.Name;
+        // #738: an audit name, fluent first, keeps the history's name after a rename.
+        var entityTypeName = AuditNameAnnotation.Find(entityType)
+            ?? (entityType.HasSharedClrType ? null : clrType.GetCustomAttribute<AuditNameAttribute>(inherit: false)?.Name)
+            ?? (entityType.HasSharedClrType ? entityType.Name : clrType.FullName ?? clrType.Name);
         var entityTable = entityType.GetSchemaQualifiedTableName() ?? entityType.GetTableName() ?? clrType.Name;
         var keyProperties = entityType.FindPrimaryKey()?.Properties;
 
@@ -134,7 +192,7 @@ internal sealed class AuditEntityPlan
         {
             if (!property.IsPrimaryKey() && !HasNotAuditedMarker(property))
             {
-                properties.Add(new AuditedProperty(property, ResolveMappedColumnName(property), HasRedactMarker(property)));
+                properties.Add(new AuditedProperty(property, AuditNameOf(property) ?? ResolveMappedColumnName(property), HasRedactMarker(property)));
             }
         }
 
@@ -218,7 +276,7 @@ internal sealed class AuditEntityPlan
         {
             if (!HasNotAuditedMarker(property))
             {
-                properties.Add(new AuditedProperty(property, ResolveMappedColumnName(property), HasRedactMarker(property), path));
+                properties.Add(new AuditedProperty(property, ComplexMemberName(property, path), HasRedactMarker(property), path));
             }
         }
 
@@ -233,6 +291,34 @@ internal sealed class AuditEntityPlan
 
     private static bool HasNotAuditedMarker(IProperty property)
         => NotAuditedAnnotation.IsSet(property) || HasNotAuditedAttribute(property);
+
+
+
+#if NET8_0_OR_GREATER
+    // #738: a name on any complex property in the path prefixes its members: the path's names
+    // (audit name or property name) and the member's are joined by '_'. With no name in the path,
+    // the member's own audit name or its mapped column name is used.
+    private static string ComplexMemberName(IProperty property, IReadOnlyList<IComplexProperty> path)
+    {
+        if (!path.Any(static c => AuditNameOf(c) is not null))
+        {
+            return AuditNameOf(property) ?? ResolveMappedColumnName(property);
+        }
+
+        return string.Join
+        (
+            "_",
+            path.Select(static c => AuditNameOf(c) ?? c.Name).Append(AuditNameOf(property) ?? property.Name)
+        );
+    }
+#endif
+
+
+
+    // Fluent first, then the attribute (#738).
+    private static string? AuditNameOf(IPropertyBase property)
+        => AuditNameAnnotation.Find(property)
+            ?? property.PropertyInfo?.GetCustomAttribute<AuditNameAttribute>(inherit: false)?.Name;
 
 
 

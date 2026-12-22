@@ -10,3 +10,7 @@ Wolfgang.AuditTrail.AuditSaveMode.TwoPass = 0 -> Wolfgang.AuditTrail.AuditSaveMo
 const Wolfgang.AuditTrail.Entities.AuditDetail.RedactedValueType = "Redacted" -> string!
 Wolfgang.AuditTrail.AuditRedactAttribute
 Wolfgang.AuditTrail.AuditRedactAttribute.AuditRedactAttribute() -> void
+const Wolfgang.AuditTrail.AuditNameAttribute.MaxLength = 256 -> int
+Wolfgang.AuditTrail.AuditNameAttribute
+Wolfgang.AuditTrail.AuditNameAttribute.AuditNameAttribute(string! name) -> void
+Wolfgang.AuditTrail.AuditNameAttribute.Name.get -> string!
