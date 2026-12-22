@@ -22,6 +22,15 @@ public sealed class AuditOptions
     /// <c>null</c> (the default) uses the provider's default schema: <c>dbo</c> on
     /// SQL Server, <c>public</c> on PostgreSQL, none on SQLite/MySQL.
     /// </summary>
+    /// <remarks>
+    /// The schema migrator (<c>audittrail migrate</c>) builds the audit tables from these
+    /// options alone, not from your <see cref="T:Microsoft.EntityFrameworkCore.DbContext"/>'s model. A
+    /// <c>HasDefaultSchema</c> call, a naming convention (snake_case and the like) or a
+    /// column override on the audit entities in your <c>OnModelCreating</c> is not applied to
+    /// the tables it creates, so the application would look for tables or columns that do not
+    /// exist. Set the schema here, and leave the audit tables' names and columns to these
+    /// options.
+    /// </remarks>
     public string? Schema { get; set; }
 
 
