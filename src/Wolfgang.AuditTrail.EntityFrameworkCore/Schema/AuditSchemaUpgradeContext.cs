@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Entities;
 
 namespace Wolfgang.AuditTrail.Schema;
@@ -37,12 +38,35 @@ internal sealed class AuditSchemaUpgradeContext
 
 
 
-    private AuditSchemaUpgradeContext(IModel model, string headerTable, string detailTable, string? schema)
+    /// <summary>
+    /// The EF Core provider the step targets (<c>DatabaseFacade.ProviderName</c>), for the steps
+    /// that need provider-specific SQL; <see langword="null"/> when unknown.
+    /// </summary>
+    public string? ProviderName { get; }
+
+
+
+    /// <summary>The provider's identifier quoting; <see langword="null"/> when unknown.</summary>
+    public ISqlGenerationHelper? Sql { get; }
+
+
+
+    private AuditSchemaUpgradeContext
+    (
+        IModel model,
+        string headerTable,
+        string detailTable,
+        string? schema,
+        string? providerName,
+        ISqlGenerationHelper? sql
+    )
     {
-        Model       = model;
-        HeaderTable = headerTable;
-        DetailTable = detailTable;
-        Schema      = schema;
+        Model        = model;
+        HeaderTable  = headerTable;
+        DetailTable  = detailTable;
+        Schema       = schema;
+        ProviderName = providerName;
+        Sql          = sql;
     }
 
 
@@ -51,12 +75,14 @@ internal sealed class AuditSchemaUpgradeContext
     /// Reads the audit table and schema names out of <paramref name="model"/>.
     /// </summary>
     /// <param name="model">The design-time model of the migrations context.</param>
+    /// <param name="providerName">The provider the steps target, for steps with provider-specific SQL.</param>
+    /// <param name="sql">The provider's identifier quoting, for the same steps.</param>
     /// <exception cref="ArgumentNullException">If <paramref name="model"/> is <c>null</c>.</exception>
     /// <exception cref="InvalidOperationException">
     /// If the model does not map the audit entities to tables, which would mean
     /// the migrations context was built without <c>ApplyAuditing</c>.
     /// </exception>
-    public static AuditSchemaUpgradeContext FromModel(IModel model)
+    public static AuditSchemaUpgradeContext FromModel(IModel model, string? providerName = null, ISqlGenerationHelper? sql = null)
     {
         ArgumentNullException.ThrowIfNull(model);
 
@@ -68,7 +94,9 @@ internal sealed class AuditSchemaUpgradeContext
             model,
             header.Table,
             detail.Table,
-            header.Schema
+            header.Schema,
+            providerName,
+            sql
         );
     }
 

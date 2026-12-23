@@ -404,7 +404,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
         // Install straight to a version this build does not know about, then
         // ask the shipping migrator to run against it.
         var future = new StubUpgrades(
-            currentVersion: 5,
+            currentVersion: AuditSchemaConstants.LatestSchemaVersion + 1,
             step: (_, _) => Array.Empty<MigrationOperation>());
 
         await using (var install = CreateContext())
@@ -417,7 +417,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await AuditSchemaMigrator.RunAsync(context));
 
-        Assert.Contains("version 5", exception.Message, StringComparison.Ordinal);
+        Assert.Contains($"version {AuditSchemaConstants.LatestSchemaVersion + 1}", exception.Message, StringComparison.Ordinal);
         Assert.Contains("Downgrading", exception.Message, StringComparison.Ordinal);
     }
 
@@ -671,6 +671,10 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
         await ExecuteScriptAsync
         (
             "ALTER TABLE \"AuditHeader\" DROP COLUMN \"OccurredAtUtc\";" +
+            // Version 3 predates AuditSeq (version 5) too.
+            "DROP TRIGGER \"AuditHeader_AuditSeq\";" +
+            "DROP INDEX \"IX_AuditHeader_AuditSeq\";" +
+            "ALTER TABLE \"AuditHeader\" DROP COLUMN \"AuditSeq\";" +
             "INSERT INTO \"AuditHeader\" (\"HeaderId\", \"TransactionId\", \"Ordinal\", \"AuditedAtUtc\", \"UserId\", " +
             "\"EntityType\", \"EntityTable\", \"EntityKey\", \"Operation\") VALUES " +
             $"('{oldHeader.ToString().ToUpperInvariant()}', '{Guid.NewGuid().ToString().ToUpperInvariant()}', 0, '2026-12-20 12:00:00', 'tester', 'Order', 'Orders', '1', 'I');"

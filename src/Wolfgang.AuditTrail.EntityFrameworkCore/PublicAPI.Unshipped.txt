@@ -8,7 +8,7 @@ Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.AuditSchemaVersio
 Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.ExpectedVersion.get -> int
 Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException.InstalledVersion.get -> int
 *REMOVED*const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion = 2 -> int
-const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion = 4 -> int
+const Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion = 5 -> int
 Wolfgang.AuditTrail.NotAuditedBuilderExtensions
 static Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder!
 static Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder!

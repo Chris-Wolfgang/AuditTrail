@@ -14,3 +14,5 @@ const Wolfgang.AuditTrail.AuditNameAttribute.MaxLength = 256 -> int
 Wolfgang.AuditTrail.AuditNameAttribute
 Wolfgang.AuditTrail.AuditNameAttribute.AuditNameAttribute(string! name) -> void
 Wolfgang.AuditTrail.AuditNameAttribute.Name.get -> string!
+Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq.get -> long
+Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq.set -> void

@@ -90,6 +90,8 @@ internal sealed class StubSchemaUpgrades : IAuditSchemaUpgrades
         var model = context.GetService<IDesignTimeModel>().Model;
         var names = AuditSchemaUpgradeContext.FromModel(model);
 
+        await DropAuditSeqAsync(context, model, names, cancellationToken);
+
         var dropIndex = new DropIndexOperation
         {
             Name   = OrdinalIndexName(model),
@@ -139,6 +141,75 @@ internal sealed class StubSchemaUpgrades : IAuditSchemaUpgrades
                 + " DROP COLUMN " + sql.DelimitIdentifier(column);
 
             await context.Database.ExecuteSqlRawAsync(dropColumn, cancellationToken);
+        }
+    }
+
+
+
+    /// <summary>
+    /// Takes away everything schema version 5 added for <c>AuditHeader.AuditSeq</c> (#571), in
+    /// whatever form the provider has it after an install: the index, and on SQL Server the
+    /// default and its sequence, on MySQL the AUTO_INCREMENT primary key (HeaderId becomes the
+    /// primary key again), on SQLite the trigger.
+    /// </summary>
+    private static async Task DropAuditSeqAsync
+    (
+        AuditMigrationsDbContext context,
+        IModel model,
+        AuditSchemaUpgradeContext names,
+        CancellationToken cancellationToken
+    )
+    {
+        var sql    = context.GetService<ISqlGenerationHelper>();
+        var table  = sql.DelimitIdentifier(names.HeaderTable, names.Schema);
+        var seq    = sql.DelimitIdentifier(nameof(AuditHeader.AuditSeq));
+        var index  = model.FindEntityType(typeof(AuditHeader))!
+            .GetIndexes()
+            .Single(i => i.Properties.Count == 1 && string.Equals(i.Properties[0].Name, nameof(AuditHeader.AuditSeq), StringComparison.Ordinal))
+            .GetDatabaseName()!;
+        var provider = context.Database.ProviderName ?? string.Empty;
+
+        var statements = new List<string>();
+        if (provider.Contains("SqlServer", StringComparison.Ordinal))
+        {
+            var qualified = table.Replace("'", "''", StringComparison.Ordinal);
+            var sequence  = (names.Schema is null ? string.Empty : sql.DelimitIdentifier(names.Schema) + ".")
+                + sql.DelimitIdentifier(names.HeaderTable + "_AuditSeq");
+            statements.Add($"DROP INDEX {sql.DelimitIdentifier(index)} ON {table};");
+            statements.Add
+            (
+                "DECLARE @df sysname = (SELECT d.name FROM sys.default_constraints AS d JOIN sys.columns AS c " +
+                "ON d.parent_object_id = c.object_id AND d.parent_column_id = c.column_id " +
+                $"WHERE d.parent_object_id = OBJECT_ID(N'{qualified}') AND c.name = N'AuditSeq'); " +
+                $"EXEC(N'ALTER TABLE {qualified} DROP CONSTRAINT [' + @df + N']');"
+            );
+            statements.Add($"ALTER TABLE {table} DROP COLUMN {seq};");
+            statements.Add($"DROP SEQUENCE {sequence};");
+        }
+        else if (provider.Contains("MySql", StringComparison.OrdinalIgnoreCase))
+        {
+            var id     = sql.DelimitIdentifier(nameof(AuditHeader.HeaderId));
+            var unique = names.HeaderTable.Length + 12 <= 64 ? "UX_" + names.HeaderTable + "_HeaderId" : ("UX_" + names.HeaderTable + "_HeaderId").Substring(0, 64);
+            statements.Add($"ALTER TABLE {table} MODIFY {seq} bigint NOT NULL, DROP PRIMARY KEY, ADD PRIMARY KEY ({id});");
+            statements.Add($"ALTER TABLE {table} DROP INDEX {sql.DelimitIdentifier(unique)}, DROP INDEX {sql.DelimitIdentifier(index)}, DROP COLUMN {seq};");
+        }
+        else if (provider.Contains("Sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            statements.Add($"DROP TRIGGER {sql.DelimitIdentifier(names.HeaderTable + "_AuditSeq")};");
+            statements.Add($"DROP INDEX {sql.DelimitIdentifier(index, names.Schema)};");
+            statements.Add($"ALTER TABLE {table} DROP COLUMN {seq};");
+        }
+        else
+        {
+            statements.Add($"DROP INDEX {sql.DelimitIdentifier(index, names.Schema)};");
+            statements.Add($"ALTER TABLE {table} DROP COLUMN {seq};");
+        }
+
+        foreach (var statement in statements)
+        {
+#pragma warning disable EF1002 // Built from delimited model identifiers; not user input.
+            await context.Database.ExecuteSqlRawAsync(statement, cancellationToken);
+#pragma warning restore EF1002
         }
     }
 

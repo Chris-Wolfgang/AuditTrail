@@ -177,8 +177,8 @@ public static class AuditSchemaMigrator
         {
             // Every command already ends in the provider's statement terminator. Joining
             // with another one would leave empty statements, which MySQL rejects.
-            var compression = await AuditTableCompressor.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
-            return string.Join("\n", commands.Select(c => c.CommandText).Concat(compression));
+            var finishing = await GenerateFinishingAsync(context, cancellationToken).ConfigureAwait(false);
+            return string.Join("\n", commands.Select(c => c.CommandText).Concat(finishing));
         }
 
         try
@@ -201,8 +201,10 @@ public static class AuditSchemaMigrator
 
 
     /// <summary>
-    /// Applies <see cref="AuditMigrationsOptions.Compression"/> once the tables exist, or in
-    /// a dry run returns its statements (empty when there is nothing to do).
+    /// Finishes <see cref="Entities.AuditHeader.AuditSeq"/> where the model cannot
+    /// (<see cref="AuditSeqLayout"/>, #571) and applies
+    /// <see cref="AuditMigrationsOptions.Compression"/> once the tables exist, or in a dry run
+    /// returns their statements (empty when there is nothing to do).
     /// </summary>
     private static async Task<string> CompressAsync
     (
@@ -211,7 +213,7 @@ public static class AuditSchemaMigrator
         CancellationToken cancellationToken
     )
     {
-        var statements = await AuditTableCompressor.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
+        var statements = await GenerateFinishingAsync(context, cancellationToken).ConfigureAwait(false);
         if (dryRun)
         {
             return string.Join("\n", statements);
@@ -219,6 +221,19 @@ public static class AuditSchemaMigrator
 
         await AuditTableCompressor.ApplyAsync(context, statements, cancellationToken).ConfigureAwait(false);
         return string.Empty;
+    }
+
+
+
+    private static async Task<IReadOnlyList<string>> GenerateFinishingAsync
+    (
+        AuditMigrationsDbContext context,
+        CancellationToken cancellationToken
+    )
+    {
+        var layout      = await AuditSeqLayout.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
+        var compression = await AuditTableCompressor.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
+        return layout.Concat(compression).ToList();
     }
 
 
@@ -379,7 +394,12 @@ public static class AuditSchemaMigrator
     {
         var sqlGenerator   = context.GetService<IMigrationsSqlGenerator>();
         var targetModel    = GetDesignTimeModel(context);
-        var upgradeContext = AuditSchemaUpgradeContext.FromModel(targetModel);
+        var upgradeContext = AuditSchemaUpgradeContext.FromModel
+        (
+            targetModel,
+            context.Database.ProviderName,
+            context.GetService<ISqlGenerationHelper>()
+        );
 
         var commands = new List<MigrationCommand>();
 

@@ -15,6 +15,29 @@ public class AuditHeader
 
 
     /// <summary>
+    /// The order the database stored this row in, assigned by the database (schema version 5,
+    /// #571): sort by it to read the audit trail in insert order, which <see cref="HeaderId"/>
+    /// and <see cref="AuditedAtUtc"/> cannot guarantee (several application servers, imported
+    /// rows).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Never set it: the database numbers each new row. After a save it holds the stored value,
+    /// except on SQLite, where a trigger numbers the row after the insert and the saved object
+    /// keeps 0 (query the row for its number). Rows written by a bulk writer keep 0 in memory.
+    /// </para>
+    /// <para>
+    /// Rows that existed before the upgrade to schema version 5 are numbered in
+    /// (<see cref="AuditedAtUtc"/>, <see cref="TransactionId"/>, <see cref="Ordinal"/>) order.
+    /// Tables created outside <c>audittrail migrate</c> on MySQL, MariaDB or SQLite hold 0 until
+    /// the command next runs, which numbers them.
+    /// </para>
+    /// </remarks>
+    public long AuditSeq { get; set; }
+
+
+
+    /// <summary>
     /// Shared by every header row produced by a single <c>SaveChanges</c> call. Lets
     /// consumers reconstruct "what changed together" without joining on timestamps.
     /// </summary>

@@ -155,7 +155,7 @@ public sealed class UnversionedAuditTablesTests : IDisposable
         var ordinalIndexes = new List<string>();
         await using (var command = _connection.CreateCommand())
         {
-            command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'index' AND sql LIKE '%Ordinal%'";
+            command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'index' AND (sql LIKE '%Ordinal%' OR sql LIKE '%AuditSeq%')";
             await using var reader = await command.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
@@ -172,6 +172,7 @@ public sealed class UnversionedAuditTablesTests : IDisposable
             string.Concat(ordinalIndexes.Select(i => $"DROP INDEX \"{i}\";")) +
             "ALTER TABLE \"AuditHeader\" DROP COLUMN \"Ordinal\";" +
             "ALTER TABLE \"AuditHeader\" DROP COLUMN \"OccurredAtUtc\";" +
+            "ALTER TABLE \"AuditHeader\" DROP COLUMN \"AuditSeq\";" +
             versionTable
         );
     }

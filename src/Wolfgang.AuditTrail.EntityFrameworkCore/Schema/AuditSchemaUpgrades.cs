@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Entities;
 
 namespace Wolfgang.AuditTrail.Schema;
@@ -55,6 +56,7 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
             1 => AddHeaderOrdinal(context),
             2 => WidenDetailValueType(context),
             3 => AddHeaderOccurredAtUtc(context),
+            4 => AddHeaderAuditSeq(context),
             _ => throw new NotSupportedException
             (
                 $"No upgrade step is defined from audit schema version {fromVersion}. " +
@@ -183,6 +185,156 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
         }
 
         return new MigrationOperation[] { add };
+    }
+
+
+
+    private static IReadOnlyList<MigrationOperation> AddHeaderAuditSeq(AuditSchemaUpgradeContext context)
+    {
+        // Version 5 adds AuditHeader.AuditSeq, the insert order the database assigns (#571).
+        // The rows already there are numbered in the order they were written -- (AuditedAtUtc,
+        // TransactionId, Ordinal) -- in one UPDATE (the library is prerelease, so tables are
+        // small), and new rows continue after them. How new rows are numbered matches what
+        // ApplyAuditing gives a fresh install (see ConfigureAuditSeq):
+        // - SQL Server: a sequence default starting after the existing rows. The table keeps
+        //   HeaderId as its clustered key; moving the clustered key rebuilds the table, so it
+        //   is not done here. The AuditSeq index is unique but not clustered.
+        // - PostgreSQL: the column becomes an identity column, its counter set past the rows.
+        // - Others (MySQL/MariaDB, SQLite): NOT NULL DEFAULT 0 and a plain index; the migrator's
+        //   AuditSeqLayout then numbers the rows and adds AUTO_INCREMENT or the SQLite trigger,
+        //   which it also does for tables created outside the migrator.
+        var provider = context.ProviderName ?? string.Empty;
+        if (string.Equals(provider, AuditMigrationsOptions.SqlServerProviderName, StringComparison.Ordinal))
+        {
+            return SqlServerAuditSeq(context);
+        }
+
+        if (provider.Contains("Npgsql", StringComparison.Ordinal))
+        {
+            return PostgresAuditSeq(context);
+        }
+
+        return new MigrationOperation[]
+        {
+            new AddColumnOperation
+            {
+                Table        = context.HeaderTable,
+                Schema       = context.Schema,
+                Name         = nameof(AuditHeader.AuditSeq),
+                ClrType      = typeof(long),
+                IsNullable   = false,
+                DefaultValue = 0L,
+            },
+            new CreateIndexOperation
+            {
+                Table   = context.HeaderTable,
+                Schema  = context.Schema,
+                Name    = AuditSeqIndexName(context),
+                Columns = new[] { nameof(AuditHeader.AuditSeq) },
+            },
+        };
+    }
+
+
+
+    private static IReadOnlyList<MigrationOperation> SqlServerAuditSeq(AuditSchemaUpgradeContext context)
+    {
+        var sql      = RequireSql(context);
+        var table    = sql.DelimitIdentifier(context.HeaderTable, context.Schema);
+        var seq      = sql.DelimitIdentifier(nameof(AuditHeader.AuditSeq));
+        var sequence = ModelBuilderExtensions.SqlServerName(context.Schema, ModelBuilderExtensions.AuditSeqSequenceName(context.HeaderTable));
+        var index    = sql.DelimitIdentifier(AuditSeqIndexName(context));
+        var constraint = sql.DelimitIdentifier("DF_" + context.HeaderTable + "_AuditSeq");
+
+        // SQL Server compiles a whole batch before running any of it, and a dry-run script may
+        // be applied as one batch, so every statement that names AuditSeq (added by the first)
+        // or Ordinal (added by version 2, possibly earlier in the same script) runs through
+        // EXEC, which compiles it when it runs. CREATE SEQUENCE takes only a literal start,
+        // hence the dynamic SQL built in a variable (EXEC() accepts variables and literals,
+        // not a CAST).
+        return Sql
+        (
+            $"ALTER TABLE {table} ADD {seq} bigint NULL;",
+            Deferred($"WITH numbered AS (SELECT {seq}, ROW_NUMBER() OVER (ORDER BY {OrderBy(sql)}) AS n FROM {table}) UPDATE numbered SET {seq} = n;"),
+            Deferred
+            (
+                $"DECLARE @start bigint = (SELECT COALESCE(MAX({seq}), 0) + 1 FROM {table}); " +
+                $"DECLARE @create nvarchar(max) = N'CREATE SEQUENCE {sequence.Replace("'", "''", StringComparison.Ordinal)} AS bigint START WITH ' + CAST(@start AS nvarchar(20)) + N';'; " +
+                "EXEC(@create);"
+            ),
+            Deferred($"ALTER TABLE {table} ADD CONSTRAINT {constraint} DEFAULT (NEXT VALUE FOR {sequence}) FOR {seq};"),
+            Deferred($"ALTER TABLE {table} ALTER COLUMN {seq} bigint NOT NULL;"),
+            Deferred($"CREATE UNIQUE NONCLUSTERED INDEX {index} ON {table} ({seq});")
+        );
+    }
+
+
+
+    // Runs a statement through EXEC so SQL Server compiles it only when it runs.
+    private static string Deferred(string statement) => $"EXEC(N'{statement.Replace("'", "''", StringComparison.Ordinal)}');";
+
+
+
+    private static IReadOnlyList<MigrationOperation> PostgresAuditSeq(AuditSchemaUpgradeContext context)
+    {
+        var sql   = RequireSql(context);
+        var table = sql.DelimitIdentifier(context.HeaderTable, context.Schema);
+        var seq   = sql.DelimitIdentifier(nameof(AuditHeader.AuditSeq));
+        var index = sql.DelimitIdentifier(AuditSeqIndexName(context));
+        var id    = sql.DelimitIdentifier(nameof(AuditHeader.HeaderId));
+
+        // pg_get_serial_sequence parses its first argument as a (quoted) name and takes the
+        // second literally, so the table goes in delimited and the column as it is.
+        return Sql
+        (
+            $"ALTER TABLE {table} ADD COLUMN {seq} bigint;",
+            $"UPDATE {table} AS t SET {seq} = numbered.n FROM (SELECT {id}, ROW_NUMBER() OVER (ORDER BY {OrderBy(sql)}) AS n FROM {table}) AS numbered WHERE t.{id} = numbered.{id};",
+            $"ALTER TABLE {table} ALTER COLUMN {seq} SET NOT NULL;",
+            $"ALTER TABLE {table} ALTER COLUMN {seq} ADD GENERATED BY DEFAULT AS IDENTITY;",
+            $"SELECT setval(pg_get_serial_sequence('{table.Replace("'", "''", StringComparison.Ordinal)}', '{nameof(AuditHeader.AuditSeq)}'), (SELECT COALESCE(MAX({seq}), 0) + 1 FROM {table}), false);",
+            $"CREATE UNIQUE INDEX {index} ON {table} ({seq});"
+        );
+    }
+
+
+
+    /// <summary>The insert order of rows written before AuditSeq existed.</summary>
+    internal static string OrderBy(ISqlGenerationHelper sql)
+        => string.Join
+        (
+            ", ",
+            sql.DelimitIdentifier(nameof(AuditHeader.AuditedAtUtc)),
+            sql.DelimitIdentifier(nameof(AuditHeader.TransactionId)),
+            sql.DelimitIdentifier(nameof(AuditHeader.Ordinal))
+        );
+
+
+
+    /// <exception cref="InvalidOperationException">If the context carries no SQL generation helper.</exception>
+    private static ISqlGenerationHelper RequireSql(AuditSchemaUpgradeContext context)
+        => context.Sql
+            ?? throw new InvalidOperationException("The audit schema upgrade to version 5 needs the provider's SQL generation helper.");
+
+
+
+    private static MigrationOperation[] Sql(params string[] statements)
+        => statements.Select(static s => (MigrationOperation)new SqlOperation { Sql = s }).ToArray();
+
+
+
+    /// <summary>The database name of the model's AuditSeq index: the name a fresh install gives it.</summary>
+    /// <exception cref="InvalidOperationException">If the model does not declare that index.</exception>
+    internal static string AuditSeqIndexName(AuditSchemaUpgradeContext context)
+    {
+        var index = context.Model.FindEntityType(typeof(AuditHeader))?
+            .GetIndexes()
+            .FirstOrDefault(i => i.Properties.Count == 1 && string.Equals(i.Properties[0].Name, nameof(AuditHeader.AuditSeq), StringComparison.Ordinal));
+
+        return index?.GetDatabaseName()
+            ?? throw new InvalidOperationException
+            (
+                "The audit migrations model declares no AuditSeq index on AuditHeader. " +
+                "The model must be built through ApplyAuditing.");
     }
 
 

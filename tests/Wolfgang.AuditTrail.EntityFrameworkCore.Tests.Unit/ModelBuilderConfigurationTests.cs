@@ -189,7 +189,7 @@ public sealed class ModelBuilderConfigurationTests : IDisposable
 
 
     [Fact]
-    public void Header_has_exactly_the_four_configured_indexes()
+    public void Header_has_exactly_the_five_configured_indexes()
     {
         var indexes = Header().GetIndexes()
             .Select(i => string.Join(",", i.Properties.Select(p => p.Name)))
@@ -199,8 +199,9 @@ public sealed class ModelBuilderConfigurationTests : IDisposable
         Assert.Contains($"{nameof(AuditHeader.TransactionId)},{nameof(AuditHeader.Ordinal)}", indexes);
         Assert.Contains(nameof(AuditHeader.AuditedAtUtc), indexes);
         Assert.Contains($"{nameof(AuditHeader.EntityType)},{nameof(AuditHeader.EntityKey)}", indexes);
-        // Exactly these four — no extra index slips in unnoticed.
-        Assert.Equal(4, indexes.Count);
+        Assert.Contains(nameof(AuditHeader.AuditSeq), indexes);
+        // Exactly these five — no extra index slips in unnoticed.
+        Assert.Equal(5, indexes.Count);
     }
 
 

@@ -156,6 +156,31 @@ The migrator runs on .NET 8 and later. An application that targets `net6.0` upgr
 audit tables by running the `audittrail` CLI from a deployment machine or pipeline; the
 CLI needs only the connection string, not the application.
 
+### Insert order (`AuditSeq`)
+
+`AuditHeader.AuditSeq` (schema version 5) is the order the database stored each header in,
+numbered by the database: sort by it to read the trail in insert order, which neither the ids
+nor `AuditedAtUtc` can promise once several servers write or rows are imported. Never set it.
+EF reads it back after an insert, so a saved header carries its number, except on SQLite,
+where a trigger numbers the row just after the insert and the saved object keeps 0.
+
+How each provider numbers it:
+
+| Provider | New rows | Table layout on a fresh install |
+|---|---|---|
+| SQL Server | sequence `<HeaderTable>_AuditSeq` as the column default | clustered on `AuditSeq` (fill factor 100); `HeaderId` is a non-clustered primary key |
+| PostgreSQL | identity column | `HeaderId` primary key; unique index on `AuditSeq` |
+| MySQL / MariaDB | `AUTO_INCREMENT` | `AuditSeq` is the primary key (InnoDB clusters on it); `HeaderId` is unique |
+| SQLite | `AFTER INSERT` trigger copying the `rowid` | `HeaderId` primary key; index on `AuditSeq` |
+
+The upgrade to version 5 numbers the rows already there in the order they were written
+(`AuditedAtUtc`, then `TransactionId`, then `Ordinal`), in one statement, and new rows continue
+after them. On SQL Server an upgraded table keeps `HeaderId` as its clustered key; only a fresh
+install clusters on `AuditSeq`. On MySQL the upgrade moves the primary key, which rebuilds the
+table. On MySQL, MariaDB and SQLite, tables you create yourself (`EnsureCreated` or your own
+migration) hold 0 in `AuditSeq` until `audittrail migrate` next runs; it numbers them and adds
+the `AUTO_INCREMENT` key or the trigger, and it checks this on every run.
+
 ### Audit ids
 
 `AuditHeader.HeaderId` and `TransactionId` are time-ordered GUID v7 values by default, so new
