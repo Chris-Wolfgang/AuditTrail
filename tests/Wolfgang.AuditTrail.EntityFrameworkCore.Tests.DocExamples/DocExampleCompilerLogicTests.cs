@@ -48,6 +48,8 @@ public sealed class DocExampleCompilerLogicTests
     [InlineData("[Obsolete]", false)]
     public void IsTypeDeclaration_looks_past_attribute_lines(string code, bool expected)
     {
+        ArgumentNullException.ThrowIfNull(code);
+
         Assert.Equal(expected, DocExampleCompiler.IsTypeDeclaration(code));
     }
 
