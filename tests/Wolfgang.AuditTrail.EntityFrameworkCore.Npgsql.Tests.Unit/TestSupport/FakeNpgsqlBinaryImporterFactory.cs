@@ -15,12 +15,15 @@ internal sealed class FakeNpgsqlBinaryImporterFactory : INpgsqlBinaryImporterFac
 
     public List<FakeNpgsqlBinaryImporter> CreatedImporters { get; } = new();
 
+    /// <summary>Passed to every importer this factory creates; see <see cref="FakeNpgsqlBinaryImporter.FailOnWrite"/>.</summary>
+    public int? FailOnWrite { get; init; }
+
 
 
     public INpgsqlBinaryImporter BeginBinaryImport(NpgsqlConnection connection, string copyFromCommand)
     {
         CopyCommands.Add(copyFromCommand);
-        var importer = new FakeNpgsqlBinaryImporter();
+        var importer = new FakeNpgsqlBinaryImporter { FailOnWrite = FailOnWrite };
         CreatedImporters.Add(importer);
         return importer;
     }
