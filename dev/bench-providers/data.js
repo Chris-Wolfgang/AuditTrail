@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798075159600,
+  "lastUpdate": 1798075163358,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -13670,6 +13670,42 @@ window.BENCHMARK_DATA = {
             "value": 58503051.166666664,
             "unit": "ns",
             "range": "± 5481332.212231469"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2915e2f485aee18abab566155535e7ef30894cee",
+          "message": "test(npgsql): prove a bulk save uses COPY and rolls back with the data (#736)\n\nThe COPY integration tests counted rows after a successful save, which the EF\ninsert fallback would pass as well, and never rolled back. New tests wrap the\nreal writer in a counting decorator:\n\n- a save at the threshold writes through COPY once; one below it does not;\n- after the caller's transaction rolls back, no customer, header or detail\n  row is left (async and sync), with the COPY write counted inside it.\n\nCloses #612\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T20:09:56-05:00",
+          "tree_id": "2790c707501030a031883618f46b0918924d0bf9",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/2915e2f485aee18abab566155535e7ef30894cee"
+        },
+        "date": 1798075162113,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16839655,
+            "unit": "ns",
+            "range": "± 1158456.7230574477"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 79835246,
+            "unit": "ns",
+            "range": "± 1839752.4359350635"
           }
         ]
       }
