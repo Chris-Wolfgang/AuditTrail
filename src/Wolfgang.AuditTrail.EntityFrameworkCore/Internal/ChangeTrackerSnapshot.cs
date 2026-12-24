@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Wolfgang.AuditTrail.Entities;
 
 namespace Wolfgang.AuditTrail.Internal;
@@ -113,7 +114,7 @@ internal sealed class ChangeTrackerSnapshot
             EntityState state,
             PropertyValues currentValues,
             PropertyValues? originalValues,
-            HashSet<string> modifiedProperties,
+            HashSet<IProperty> modifiedProperties,
             HashSet<string> temporaryProperties
         )
         {
@@ -135,7 +136,7 @@ internal sealed class ChangeTrackerSnapshot
 
         private PropertyValues? OriginalValues { get; }
 
-        private HashSet<string> ModifiedProperties { get; }
+        private HashSet<IProperty> ModifiedProperties { get; }
 
         private HashSet<string> TemporaryProperties { get; }
 
@@ -143,14 +144,15 @@ internal sealed class ChangeTrackerSnapshot
 
         public static EntrySnapshot Capture(EntityEntry entry)
         {
-            var modified = new HashSet<string>(StringComparer.Ordinal);
+            // By metadata, not by name: members of two complex types can share a name.
+            var modified = new HashSet<IProperty>();
             var temporary = new HashSet<string>(StringComparer.Ordinal);
 
-            foreach (var property in entry.Properties)
+            foreach (var property in EntryProperties.All(entry))
             {
                 if (property.IsModified)
                 {
-                    modified.Add(property.Metadata.Name);
+                    modified.Add(property.Metadata);
                 }
 
                 if (property.IsTemporary)
@@ -221,12 +223,12 @@ internal sealed class ChangeTrackerSnapshot
             // leaves the entry with no modified property (which would make it Unchanged).
             // This runs only when a failed save is rolled back for a retry, not on every
             // save, so the LINQ iterator and delegate allocations are immaterial.
-            foreach (var property in entry.Properties.Where(p => ModifiedProperties.Contains(p.Metadata.Name)))
+            foreach (var property in EntryProperties.All(entry).Where(p => ModifiedProperties.Contains(p.Metadata)))
             {
                 property.IsModified = true;
             }
 
-            foreach (var property in entry.Properties.Where(p => p.IsModified && !ModifiedProperties.Contains(p.Metadata.Name)))
+            foreach (var property in EntryProperties.All(entry).Where(p => p.IsModified && !ModifiedProperties.Contains(p.Metadata)))
             {
                 property.IsModified = false;
             }
