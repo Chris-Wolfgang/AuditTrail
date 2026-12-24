@@ -1,1 +1,9 @@
 #nullable enable
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_DateTimeOffset_round_trips(System.DateTimeOffset? value) -> bool
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Decimal_round_trips(decimal? value) -> bool
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Guid_round_trips(System.Guid? value) -> bool
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Int32_round_trips(int? value) -> bool
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_NaN_round_trips() -> void
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_NegativeInfinity_round_trips() -> void
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_PositiveInfinity_round_trips() -> void
+Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Values_encoded_in_one_culture_decode_the_same_in_another(string! encodeCulture, string! decodeCulture) -> void
