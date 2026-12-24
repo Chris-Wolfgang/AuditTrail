@@ -325,8 +325,8 @@ if (-not $SkipSecurity) {
     if (Restore-LocalTools) {
         dotnet devskim analyze `
             --source-code . `
-            --file-format text `
-            --output-file devskim-results.txt `
+            --file-format sarif `
+            --output-file devskim-results.sarif `
             --ignore-rule-ids DS176209 `
             --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**"
         # Mirror pr.yaml, where a non-zero exit fails the DevSkim step.
@@ -335,7 +335,7 @@ if (-not $SkipSecurity) {
     }
 
     if (-not $devskimRan) {
-        if (Test-Path "devskim-results.txt") { Get-Content "devskim-results.txt" -Raw | Write-Host }
+        if (Test-Path "devskim-results.sarif") { Get-Content "devskim-results.sarif" -Raw | Write-Host }
         if ($null -eq $devskimExit) {
             # Restore-LocalTools failed, so DevSkim never ran and there is no exit code.
             Write-Fail "DevSkim did not run: dotnet tool restore failed (see .config/dotnet-tools.json)"
@@ -344,22 +344,39 @@ if (-not $SkipSecurity) {
             Write-Fail "DevSkim did not complete successfully (exit code $devskimExit)"
         }
         $failed += "DevSkim"
-        Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
+        Remove-Item "devskim-results.sarif" -ErrorAction SilentlyContinue
     }
-    elseif (Test-Path "devskim-results.txt") {
-        $results = Get-Content "devskim-results.txt" -Raw
-        if ($results -and $results -match '(?i)(error|critical|high)') {
-            Write-Host $results
-            Write-Fail "DevSkim found security issues"
+    else {
+        # Any finding fails, whatever its severity. The two rule/path pairs are the ones
+        # pr.yaml drops ("Fail on any DevSkim finding", which gives the reasons) - change
+        # both together.
+        $sarif = $null
+        if (Test-Path "devskim-results.sarif") {
+            $sarif = Get-Content "devskim-results.sarif" -Raw | ConvertFrom-Json
+        }
+        if (-not $sarif -or -not $sarif.runs) {
+            Write-Fail "DevSkim wrote no usable SARIF"
             $failed += "DevSkim"
         }
         else {
-            Write-Pass "No critical security issues found"
+            $findings = @(foreach ($result in $sarif.runs.results) {
+                if (-not $result) { continue }
+                $at   = $result.locations[0].physicalLocation
+                $file = $at.artifactLocation.uri -replace '\\', '/'
+                if ($result.ruleId -eq 'DS173237' -and $file -match '^\.github/workflows/[^/]+\.yaml$') { continue }
+                if ($result.ruleId -eq 'DS162092' -and $file -like 'tests/*') { continue }
+                "${file}:$($at.region.startLine) $($result.ruleId) [$($result.level)] $($result.message.text)"
+            })
+            if ($findings.Count -gt 0) {
+                $findings | Write-Host
+                Write-Fail "DevSkim found $($findings.Count) issue(s); any finding fails"
+                $failed += "DevSkim"
+            }
+            else {
+                Write-Pass "No DevSkim findings"
+            }
         }
-        Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
-    }
-    else {
-        Write-Pass "No security issues found"
+        Remove-Item "devskim-results.sarif" -ErrorAction SilentlyContinue
     }
 }
 
