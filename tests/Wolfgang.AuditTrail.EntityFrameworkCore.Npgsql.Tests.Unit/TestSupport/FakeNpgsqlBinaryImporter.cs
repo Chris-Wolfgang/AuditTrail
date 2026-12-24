@@ -11,11 +11,24 @@ internal sealed class FakeNpgsqlBinaryImporter : INpgsqlBinaryImporter
 {
     public List<List<object?>> Rows { get; } = new();
 
+    /// <summary>
+    /// The <see cref="NpgsqlDbType"/> of every value in <see cref="Rows"/>, at the same
+    /// position; <c>null</c> where <c>WriteNull</c> wrote the value.
+    /// </summary>
+    public List<List<NpgsqlDbType?>> Types { get; } = new();
+
+    /// <summary>When set, the write with this 1-based number throws.</summary>
+    public int? FailOnWrite { get; init; }
+
+    private int _writes;
+
     public bool Completed { get; private set; }
 
     public bool Disposed { get; private set; }
 
     private List<object?>? _currentRow;
+
+    private List<NpgsqlDbType?>? _currentTypes;
 
 
 
@@ -23,6 +36,8 @@ internal sealed class FakeNpgsqlBinaryImporter : INpgsqlBinaryImporter
     {
         _currentRow = new List<object?>();
         Rows.Add(_currentRow);
+        _currentTypes = new List<NpgsqlDbType?>();
+        Types.Add(_currentTypes);
     }
 
     public Task StartRowAsync(CancellationToken cancellationToken)
@@ -31,7 +46,7 @@ internal sealed class FakeNpgsqlBinaryImporter : INpgsqlBinaryImporter
         return Task.CompletedTask;
     }
 
-    public void Write<T>(T value, NpgsqlDbType npgsqlDbType) => CurrentRow().Add(value);
+    public void Write<T>(T value, NpgsqlDbType npgsqlDbType) => Record(value, npgsqlDbType);
 
     public Task WriteAsync<T>(T value, NpgsqlDbType npgsqlDbType, CancellationToken cancellationToken)
     {
@@ -39,7 +54,7 @@ internal sealed class FakeNpgsqlBinaryImporter : INpgsqlBinaryImporter
         return Task.CompletedTask;
     }
 
-    public void WriteNull() => CurrentRow().Add(null);
+    public void WriteNull() => Record(null, null);
 
     public Task WriteNullAsync(CancellationToken cancellationToken)
     {
@@ -61,6 +76,19 @@ internal sealed class FakeNpgsqlBinaryImporter : INpgsqlBinaryImporter
     {
         Disposed = true;
         return ValueTask.CompletedTask;
+    }
+
+
+
+    private void Record(object? value, NpgsqlDbType? type)
+    {
+        if (++_writes == FailOnWrite)
+        {
+            throw new InvalidOperationException("Injected write failure.");
+        }
+
+        CurrentRow().Add(value);
+        _currentTypes!.Add(type);
     }
 
 

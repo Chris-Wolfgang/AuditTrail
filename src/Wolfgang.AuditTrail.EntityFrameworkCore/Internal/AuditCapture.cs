@@ -81,7 +81,7 @@ internal static class AuditCapture
         return entry.State switch
         {
             EntityState.Added or EntityState.Deleted => true,
-            EntityState.Modified => entry.Properties.Any
+            EntityState.Modified => EntryProperties.All(entry).Any
             (
                 static p => p.IsModified && !p.Metadata.IsPrimaryKey() && !IsNotAuditedProperty(p.Metadata)
             ),
@@ -396,7 +396,7 @@ internal static class AuditCapture
         // capacity hint (actual count is <= this, since PK/[NotAudited]
         // properties get filtered out below) at no extra enumeration cost.
         var values = new List<PendingAuditValue>(entry.CurrentValues.Properties.Count);
-        foreach (var property in entry.Properties)
+        foreach (var property in EntryProperties.All(entry))
         {
             if (IsNotAuditedProperty(property.Metadata))
             {
@@ -459,8 +459,36 @@ internal static class AuditCapture
         => NotAuditedPropertyCache.GetOrAdd
         (
             metadata,
-            static property => property.PropertyInfo?.GetCustomAttribute<NotAuditedAttribute>(inherit: false) is not null
+#if NET8_0_OR_GREATER
+            static property => HasNotAuditedAttribute(property) || IsInNotAuditedComplexType(property)
+#else
+            static property => HasNotAuditedAttribute(property)
+#endif
         );
+
+
+
+    private static bool HasNotAuditedAttribute(IPropertyBase metadata)
+        => metadata.PropertyInfo?.GetCustomAttribute<NotAuditedAttribute>(inherit: false) is not null;
+
+
+
+#if NET8_0_OR_GREATER
+    // [NotAudited] on a complex type's class, or on the property that holds it, excludes
+    // every member, at any nesting depth.
+    private static bool IsInNotAuditedComplexType(IProperty metadata)
+    {
+        for (var type = metadata.DeclaringType as IComplexType; type is not null; type = type.ComplexProperty.DeclaringType as IComplexType)
+        {
+            if (IsNotAuditedType(type.ClrType) || HasNotAuditedAttribute(type.ComplexProperty))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+#endif
 
 
 
@@ -483,13 +511,14 @@ internal static class AuditCapture
         // to the property's primary table mapping. EF Core 8+ moved the
         // declaring-type accessor from DeclaringEntityType (obsolete) to
         // DeclaringType (returns ITypeBase) which the conditional below picks
-        // depending on TFM.
+        // depending on TFM. A complex type's members are columns of the entity
+        // that contains it.
 #if NET8_0_OR_GREATER
-        if (metadata.DeclaringType is IEntityType entityType)
+        var entityType = metadata.DeclaringType.ContainingEntityType;
 #else
         var entityType = metadata.DeclaringEntityType;
-        if (entityType is not null)
 #endif
+        if (entityType is not null)
         {
             var storeObject = StoreObjectIdentifier.Create(entityType, StoreObjectType.Table);
             if (storeObject is not null)
@@ -526,7 +555,7 @@ internal static class AuditCapture
         {
             ColumnName   = GetMappedColumnName(property),
             ClrType      = property.Metadata.ClrType,
-            PropertyName = property.Metadata.Name,
+            Property     = property,
             Value        = value,
         };
     }
@@ -548,17 +577,7 @@ internal static class AuditCapture
             return changed.Value;
         }
 
-        try
-        {
-            return entry.Entry.Property(changed.PropertyName).CurrentValue;
-        }
-        catch (InvalidOperationException)
-        {
-            // The entry is no longer tracking this property (rare — e.g. owned
-            // entity re-shaping mid-save). Fall back to the pre-save snapshot
-            // so the audit row is still emitted, just with the pre-save value.
-            return changed.Value;
-        }
+        return changed.Property.CurrentValue;
     }
 
 

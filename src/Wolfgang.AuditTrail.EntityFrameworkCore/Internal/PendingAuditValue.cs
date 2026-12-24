@@ -1,4 +1,5 @@
 using System;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Wolfgang.AuditTrail.Internal;
 
@@ -9,12 +10,12 @@ internal sealed class PendingAuditValue
     public required Type ClrType { get; init; }
 
     /// <summary>
-    /// CLR property name on the tracked entity. Used to re-read
-    /// <c>CurrentValue</c> at materialize time for Inserts/Updates so
-    /// database-generated columns (defaults, computed, identity) reflect
-    /// the post-save value instead of the pre-save CLR default.
+    /// The tracked property, read again for Inserts/Updates once the save has run so
+    /// database-generated columns (defaults, computed, identity) record the post-save value
+    /// instead of the pre-save CLR default. Held as the entry rather than looked up by name,
+    /// because a complex type's members cannot be found by name on the entity.
     /// </summary>
-    public required string PropertyName { get; init; }
+    public required PropertyEntry Property { get; init; }
 
     /// <summary>
     /// Pre-captured value. For Deletes this is the only authoritative source
