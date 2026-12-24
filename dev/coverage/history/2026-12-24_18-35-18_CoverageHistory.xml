@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<coverage version="1.0" date="2026-12-24_18-35-18" tag="971_51644847328">
+  <assembly name="Wolfgang.AuditTrail.Abstractions">
+    <class name="Wolfgang.AuditTrail.AuditOptions" coveredlines="7" coverablelines="7" totallines="103" coveredbranches="0" totalbranches="0" coveredcodeelements="7" fullcoveredcodeelements="7" totalcodeelements="7" />
+    <class name="Wolfgang.AuditTrail.AuditUser" coveredlines="1" coverablelines="1" totallines="18" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.AuditTrail.AuditValueColumn" coveredlines="1" coverablelines="1" totallines="13" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.AuditTrail.Entities.AuditDetail" coveredlines="6" coverablelines="6" totallines="50" coveredbranches="0" totalbranches="0" coveredcodeelements="6" fullcoveredcodeelements="6" totalcodeelements="6" />
+    <class name="Wolfgang.AuditTrail.Entities.AuditHeader" coveredlines="11" coverablelines="11" totallines="89" coveredbranches="0" totalbranches="0" coveredcodeelements="11" fullcoveredcodeelements="11" totalcodeelements="11" />
+  </assembly>
+  <assembly name="Wolfgang.AuditTrail.EntityFrameworkCore">
+    <class name="Wolfgang.AuditTrail.AuditingDbContext" coveredlines="147" coverablelines="151" totallines="543" coveredbranches="27" totalbranches="30" coveredcodeelements="21" fullcoveredcodeelements="19" totalcodeelements="21" />
+    <class name="Wolfgang.AuditTrail.AuditSaveChangesInterceptor" coveredlines="199" coverablelines="199" totallines="680" coveredbranches="78" totalbranches="90" coveredcodeelements="21" fullcoveredcodeelements="21" totalcodeelements="21" />
+    <class name="Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions" coveredlines="6" coverablelines="6" totallines="87" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.AuditTrail.Internal.AuditCapture" coveredlines="187" coverablelines="189" totallines="597" coveredbranches="98" totalbranches="114" coveredcodeelements="23" fullcoveredcodeelements="21" totalcodeelements="23" />
+    <class name="Wolfgang.AuditTrail.Internal.AuditOptionsDefaultsExtensions" coveredlines="3" coverablelines="3" totallines="23" coveredbranches="4" totalbranches="4" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.AuditTrail.Internal.ChangeTrackerSnapshot" coveredlines="82" coverablelines="82" totallines="245" coveredbranches="38" totalbranches="38" coveredcodeelements="16" fullcoveredcodeelements="16" totalcodeelements="16" />
+    <class name="Wolfgang.AuditTrail.Internal.ColumnValueWriter" coveredlines="12" coverablelines="12" totallines="48" coveredbranches="2" totalbranches="2" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.AuditTrail.Internal.DbContextItemBag" coveredlines="12" coverablelines="12" totallines="62" coveredbranches="7" totalbranches="8" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Wolfgang.AuditTrail.Internal.EntryProperties" coveredlines="5" coverablelines="5" totallines="51" coveredbranches="2" totalbranches="2" coveredcodeelements="3" fullcoveredcodeelements="3" totalcodeelements="3" />
+    <class name="Wolfgang.AuditTrail.Internal.PendingAuditEntry" coveredlines="6" coverablelines="6" totallines="31" coveredbranches="0" totalbranches="0" coveredcodeelements="6" fullcoveredcodeelements="6" totalcodeelements="6" />
+    <class name="Wolfgang.AuditTrail.Internal.PendingAuditValue" coveredlines="4" coverablelines="4" totallines="27" coveredbranches="0" totalbranches="0" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+    <class name="Wolfgang.AuditTrail.ModelBuilderExtensions" coveredlines="41" coverablelines="41" totallines="115" coveredbranches="4" totalbranches="4" coveredcodeelements="3" fullcoveredcodeelements="3" totalcodeelements="3" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext" coveredlines="19" coverablelines="19" totallines="85" coveredbranches="1" totalbranches="2" coveredcodeelements="4" fullcoveredcodeelements="4" totalcodeelements="4" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKey" coveredlines="8" coverablelines="8" totallines="21" coveredbranches="0" totalbranches="0" coveredcodeelements="6" fullcoveredcodeelements="6" totalcodeelements="6" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKeyFactory" coveredlines="8" coverablelines="8" totallines="36" coveredbranches="0" totalbranches="0" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaCheck" coveredlines="47" coverablelines="47" totallines="185" coveredbranches="17" totalbranches="18" coveredcodeelements="7" fullcoveredcodeelements="7" totalcodeelements="7" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaInstaller" coveredlines="45" coverablelines="45" totallines="163" coveredbranches="24" totalbranches="24" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaMigrator" coveredlines="115" coverablelines="115" totallines="392" coveredbranches="14" totalbranches="14" coveredcodeelements="9" fullcoveredcodeelements="9" totalcodeelements="9" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaUpgradeContext" coveredlines="30" coverablelines="30" totallines="110" coveredbranches="4" totalbranches="4" coveredcodeelements="7" fullcoveredcodeelements="7" totalcodeelements="7" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaUpgrades" coveredlines="71" coverablelines="71" totallines="177" coveredbranches="9" totalbranches="10" coveredcodeelements="6" fullcoveredcodeelements="6" totalcodeelements="6" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaVersion" coveredlines="2" coverablelines="2" totallines="25" coveredbranches="0" totalbranches="0" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException" coveredlines="23" coverablelines="23" totallines="96" coveredbranches="4" totalbranches="4" coveredcodeelements="7" fullcoveredcodeelements="7" totalcodeelements="7" />
+    <class name="Wolfgang.AuditTrail.Schema.AuditSchemaVersionStore" coveredlines="56" coverablelines="56" totallines="239" coveredbranches="15" totalbranches="16" coveredcodeelements="11" fullcoveredcodeelements="11" totalcodeelements="11" />
+    <class name="Wolfgang.AuditTrail.Schema.DbContextAuditSchemaExtensions" coveredlines="9" coverablelines="9" totallines="117" coveredbranches="0" totalbranches="0" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.AuditTrail.Schema.TableNotFoundIndicators" coveredlines="15" coverablelines="15" totallines="44" coveredbranches="5" totalbranches="6" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.AuditTrail.Schema.VersionTableProbe" coveredlines="90" coverablelines="91" totallines="215" coveredbranches="24" totalbranches="26" coveredcodeelements="8" fullcoveredcodeelements="7" totalcodeelements="8" />
+    <class name="Wolfgang.AuditTrail.Serializers.PipeDelimitedEntityKeySerializer" coveredlines="39" coverablelines="39" totallines="121" coveredbranches="29" totalbranches="30" coveredcodeelements="5" fullcoveredcodeelements="5" totalcodeelements="5" />
+    <class name="Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer" coveredlines="79" coverablelines="79" totallines="187" coveredbranches="103" totalbranches="106" coveredcodeelements="8" fullcoveredcodeelements="8" totalcodeelements="8" />
+    <class name="Wolfgang.AuditTrail.ServiceCollectionExtensions" coveredlines="11" coverablelines="11" totallines="64" coveredbranches="2" totalbranches="2" coveredcodeelements="1" fullcoveredcodeelements="1" totalcodeelements="1" />
+  </assembly>
+  <assembly name="Wolfgang.AuditTrail.TestKit.Xunit">
+    <class name="Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1" coveredlines="85" coverablelines="86" totallines="310" coveredbranches="17" totalbranches="28" coveredcodeelements="39" fullcoveredcodeelements="38" totalcodeelements="39" />
+    <class name="Wolfgang.AuditTrail.TestKit.Xunit.ExistingLocalTimeArbitrary" coveredlines="5" coverablelines="5" totallines="37" coveredbranches="2" totalbranches="2" coveredcodeelements="2" fullcoveredcodeelements="2" totalcodeelements="2" />
+    <class name="Wolfgang.AuditTrail.TestKit.Xunit.InMemoryAuditValueBuffer" coveredlines="4" coverablelines="4" totallines="25" coveredbranches="2" totalbranches="2" coveredcodeelements="3" fullcoveredcodeelements="3" totalcodeelements="3" />
+  </assembly>
+</coverage>
