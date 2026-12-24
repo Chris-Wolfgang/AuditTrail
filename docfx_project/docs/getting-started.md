@@ -86,6 +86,44 @@ public class AppDbContext : IdentityDbContext<AppUser>
 | Context inherits from `IdentityDbContext<TUser>` or another base | Model 2 (interceptor) |
 | `EnableRetryOnFailure` is enabled on the connection | Model 1 (the interceptor throws at runtime with retrying strategies) |
 
+### Who made the change (`IAuditUserProvider`)
+
+Every audit header records a user. The app decides where that user comes from: register an
+`IAuditUserProvider`, and AuditTrail calls its `GetCurrentUser()` on every save. The provider
+is a singleton, so it works the same with `AddDbContext`, `AddDbContextPool` and
+`AddDbContextFactory`. Read the user inside `GetCurrentUser()` from something that knows the
+current request or job, not in the constructor.
+
+| App | Provider |
+|---|---|
+| Desktop, console or service running as the user | `EnvironmentAuditUserProvider` (OS account; `includeDomain: true` for `DOMAIN\name`) |
+| App that sets `Thread.CurrentPrincipal` (WPF/WinForms sign-in, WCF, jobs run as a user) | `CurrentPrincipalAuditUserProvider` (optional fallback id, otherwise it throws) |
+| Job, import or seeding under one known identity; tests | `FixedAuditUserProvider` |
+| ASP.NET Core | your own provider reading `IHttpContextAccessor` (a prebuilt one is planned, #746) |
+
+```csharp
+// A provider with constructor arguments is registered as an instance first;
+// AddEfCoreAuditing keeps it.
+services.AddSingleton<IAuditUserProvider>(new FixedAuditUserProvider(new AuditUser("nightly-import")));
+services.AddEfCoreAuditing<FixedAuditUserProvider>();
+```
+
+```csharp
+// ASP.NET Core: read the signed-in user on each save.
+public sealed class HttpContextUserProvider(IHttpContextAccessor accessor) : IAuditUserProvider
+{
+    public AuditUser GetCurrentUser()
+        => new(accessor.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous");
+}
+
+services.AddHttpContextAccessor();
+services.AddEfCoreAuditing<HttpContextUserProvider>();
+```
+
+A provider registered as scoped by hand can't be used by a pooled or factory-built context,
+because those build their options once from the root provider; `UseAuditing` says so when it
+happens.
+
 ### Create the audit tables
 
 Installing and upgrading the audit tables is a deployment step, not something the

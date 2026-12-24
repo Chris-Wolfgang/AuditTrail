@@ -30,13 +30,15 @@ public class AddEfCoreAuditingTests
 
 
     [Fact]
-    public void AddEfCoreAuditing_registers_user_provider_as_scoped()
+    public void AddEfCoreAuditing_registers_user_provider_as_singleton()
     {
+        // #599: one provider for every save, so pooled and factory-built contexts (whose
+        // options come from the root provider) can use it; it reads the user per call.
         var services = new ServiceCollection();
 
         services.AddEfCoreAuditing<DefaultCtorTestUserProvider>();
 
-        using var sp = services.BuildServiceProvider();
+        using var sp = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
         IAuditUserProvider firstScope;
         IAuditUserProvider secondScope;
@@ -44,15 +46,14 @@ public class AddEfCoreAuditingTests
         using (var scope = sp.CreateScope())
         {
             firstScope = scope.ServiceProvider.GetRequiredService<IAuditUserProvider>();
-            var alsoFirst = scope.ServiceProvider.GetRequiredService<IAuditUserProvider>();
-            Assert.Same(firstScope, alsoFirst); // same within a scope
         }
         using (var scope = sp.CreateScope())
         {
             secondScope = scope.ServiceProvider.GetRequiredService<IAuditUserProvider>();
         }
 
-        Assert.NotSame(firstScope, secondScope); // distinct across scopes
+        Assert.Same(firstScope, secondScope);
+        Assert.Same(firstScope, sp.GetRequiredService<IAuditUserProvider>()); // root resolves it too
     }
 
 

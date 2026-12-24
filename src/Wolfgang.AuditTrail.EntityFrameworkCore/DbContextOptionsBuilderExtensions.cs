@@ -79,11 +79,36 @@ public static class DbContextOptionsBuilderExtensions
         ArgumentNullException.ThrowIfNull(optionsBuilder);
         ArgumentNullException.ThrowIfNull(serviceProvider);
 
-        var userProvider = serviceProvider.GetRequiredService<IAuditUserProvider>();
+        var userProvider = ResolveUserProvider(serviceProvider);
         var options = serviceProvider.GetRequiredService<AuditOptions>();
         var bulkWriter = serviceProvider.GetService<IAuditBulkWriter>();
         var rowsWrittenHooks = serviceProvider.GetServices<IAuditRowsWrittenHook>();
 
         return optionsBuilder.AddInterceptors(new AuditSaveChangesInterceptor(userProvider, options, bulkWriter, rowsWrittenHooks));
+    }
+
+
+
+    // AddDbContextPool and AddDbContextFactory build the options once, from the root provider,
+    // where a scoped IAuditUserProvider cannot be resolved (#599). Say how to fix it rather than
+    // leave the container's message alone.
+    private static IAuditUserProvider ResolveUserProvider(IServiceProvider serviceProvider)
+    {
+        try
+        {
+            return serviceProvider.GetRequiredService<IAuditUserProvider>();
+        }
+        catch (InvalidOperationException exception)
+        {
+            throw new InvalidOperationException
+            (
+                $"Could not resolve {nameof(IAuditUserProvider)}: {exception.Message} " +
+                "Register it with services.AddEfCoreAuditing<TUserProvider>(), which adds it as a singleton. " +
+                "AddDbContextPool and AddDbContextFactory build the context options once from the root " +
+                "provider, so a provider registered as scoped cannot be used there; have the provider read " +
+                "the current user when GetCurrentUser() is called (for example through an accessor) instead.",
+                exception
+            );
+        }
     }
 }
