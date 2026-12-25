@@ -39,8 +39,8 @@ internal static class EntryProperties
 
 
 #if NET8_0_OR_GREATER
-    // Per entity type of a model, like the caches in AuditCapture; bounded by the models an
-    // application builds.
+    // Per entity type of a model; bounded by the models an application builds. Used by
+    // ChangeTrackerSnapshot, which needs every property; capture walks AuditEntityPlan.
     private static readonly ConcurrentDictionary<IEntityType, bool> HasComplexProperties = new();
 
 
