@@ -32,7 +32,8 @@ internal sealed class AuditEntityPlan
         string entityTypeName,
         string entityTable,
         IReadOnlyList<AuditedProperty> properties,
-        IReadOnlyList<IProperty>? keyProperties
+        IReadOnlyList<IProperty>? keyProperties,
+        IReadOnlyList<string> storeGeneratedMembers
     )
     {
         IsAudited = isAudited;
@@ -40,6 +41,7 @@ internal sealed class AuditEntityPlan
         EntityTable = entityTable;
         Properties = properties;
         KeyProperties = keyProperties;
+        StoreGeneratedMembers = storeGeneratedMembers;
     }
 
 
@@ -75,6 +77,20 @@ internal sealed class AuditEntityPlan
 
 
 
+    /// <summary>
+    /// The key and audited properties whose saved value the database sets, as
+    /// <c>Type.Property</c>: a save of this type needs the second pass to read them back
+    /// (<see cref="AuditSaveMode"/>). Empty for a type that is not audited.
+    /// </summary>
+    public IReadOnlyList<string> StoreGeneratedMembers { get; }
+
+
+
+    /// <summary><c>true</c> when a save of this type needs the second pass.</summary>
+    public bool NeedsTwoPasses => StoreGeneratedMembers.Count > 0;
+
+
+
     /// <summary>The plan for <paramref name="entityType"/>, built on first use.</summary>
     public static AuditEntityPlan For(IEntityType entityType)
     {
@@ -102,7 +118,7 @@ internal sealed class AuditEntityPlan
 
         if (!isAudited)
         {
-            return new AuditEntityPlan(isAudited: false, entityTypeName, entityTable, Array.Empty<AuditedProperty>(), keyProperties);
+            return new AuditEntityPlan(isAudited: false, entityTypeName, entityTable, Array.Empty<AuditedProperty>(), keyProperties, Array.Empty<string>());
         }
 
         var properties = new List<AuditedProperty>();
@@ -121,7 +137,47 @@ internal sealed class AuditEntityPlan
         }
 #endif
 
-        return new AuditEntityPlan(isAudited: true, entityTypeName, entityTable, properties, keyProperties);
+        var storeGenerated = (keyProperties ?? Array.Empty<IProperty>())
+            .Concat(properties.Select(static p => p.Metadata))
+            .Where(static p => NeedsStoreValue(p, new HashSet<IProperty>()))
+            .Select(p => clrType.Name + "." + p.Name)
+            .ToArray();
+
+        return new AuditEntityPlan(isAudited: true, entityTypeName, entityTable, properties, keyProperties, storeGenerated);
+    }
+
+
+
+    // Errs toward true: a wrong true costs a round trip, a wrong false records a temporary
+    // or default value. Only a Guid that EF Core generates in the app is known to be final
+    // before the save: one generated on add, on a key that is not a foreign key or through a
+    // value generator, with no default or computed SQL. EF Core leaves any other value
+    // generated on add, a non-key Guid without a generator included, to the database. The
+    // default-value annotation is read directly: GetDefaultValue() reports the CLR default when
+    // none is configured. A foreign key takes its value from the principal key it points at,
+    // so it needs the database when that does.
+    private static bool NeedsStoreValue(IProperty property, HashSet<IProperty> visited)
+    {
+        if (!visited.Add(property))
+        {
+            return false;
+        }
+
+        if (property.ValueGenerated != ValueGenerated.Never && !IsGeneratedInTheApp(property))
+        {
+            return true;
+        }
+
+        foreach (var foreignKey in property.GetContainingForeignKeys())
+        {
+            var index = foreignKey.Properties.ToList().IndexOf(property);
+            if (NeedsStoreValue(foreignKey.PrincipalKey.Properties[index], visited))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
 
@@ -178,6 +234,19 @@ internal sealed class AuditEntityPlan
 
     private static bool HasNotAuditedAttribute(IPropertyBase metadata)
         => metadata.PropertyInfo?.GetCustomAttribute<NotAuditedAttribute>(inherit: false) is not null;
+
+
+
+    private static bool IsGeneratedInTheApp(IProperty property)
+    {
+        var clrType = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
+        return property.ValueGenerated == ValueGenerated.OnAdd
+            && clrType == typeof(Guid)
+            && property.GetDefaultValueSql() is null
+            && property.GetComputedColumnSql() is null
+            && property.FindAnnotation(RelationalAnnotationNames.DefaultValue) is null
+            && ((property.IsKey() && !property.IsForeignKey()) || property.GetValueGeneratorFactory() is not null);
+    }
 
 
 

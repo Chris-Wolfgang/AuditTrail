@@ -246,18 +246,28 @@ public abstract class AuditingDbContext : DbContext
         // verifySucceeded looks for AuditHeader rows tagged with our TransactionId —
         // and none would exist, so a transient commit-lost failure could cause the
         // strategy to retry the user save.
+        SinglePassAudit.ThrowIfHookIsSaving(this);
         if (!AuditCapture.HasPending(this))
         {
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
-        EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
+        var singlePass = AuditSavePlanner.UseSinglePass(this, _auditOptions, _bulkWriter);
+        if (!singlePass)
+        {
+            EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
+        }
 
 #if NET8_0_OR_GREATER
         // Backstop for a schema 'audittrail migrate' has not brought to this build's
         // version: checked once per model and connection string, then remembered.
         AuditSchemaCheck.EnsureCurrent(this, _auditOptions);
 #endif
+
+        if (singlePass)
+        {
+            return SaveSinglePass(acceptAllChangesOnSuccess);
+        }
 
         // TransactionId is generated once and threaded through state so a retrying
         // execution strategy can detect "the commit actually succeeded but the response
@@ -275,6 +285,51 @@ public abstract class AuditingDbContext : DbContext
         }
 
         return SaveThroughStrategy(auditTransactionId);
+    }
+
+
+
+    /// <summary>
+    /// One-save mode (<see cref="AuditOptions.SaveMode"/>): the audit rows are added before
+    /// the save and written by it, under EF Core's own execution strategy and transaction.
+    /// A failed save leaves the user's entries pending, as any failed save does, and takes
+    /// its audit rows out of the tracker.
+    /// </summary>
+    private int SaveSinglePass(bool acceptAllChangesOnSuccess)
+    {
+        var audit = new SinglePassAudit(_guidProvider());
+        try
+        {
+            audit.Add(this, AuditCapture.CapturePending(this, _auditOptions), _userProvider, _auditOptions, _timeProvider, _guidProvider, _rowsWrittenHooks);
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch
+        {
+            audit.Undo(this);
+            throw;
+        }
+    }
+
+
+
+    /// <summary>Async counterpart to <see cref="SaveSinglePass"/>.</summary>
+    private async Task<int> SaveSinglePassAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+    {
+        var audit = new SinglePassAudit(_guidProvider());
+        try
+        {
+            await audit
+                .AddAsync(this, AuditCapture.CapturePending(this, _auditOptions), _userProvider, _auditOptions, _timeProvider, _guidProvider, _rowsWrittenHooks, cancellationToken)
+                .ConfigureAwait(false);
+            return await base
+                .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            audit.Undo(this);
+            throw;
+        }
     }
 
 
@@ -329,6 +384,7 @@ public abstract class AuditingDbContext : DbContext
         }
 
         // See SaveChanges for the no-op short-circuit rationale.
+        SinglePassAudit.ThrowIfHookIsSaving(this);
         if (!AuditCapture.HasPending(this))
         {
             return await base
@@ -336,13 +392,22 @@ public abstract class AuditingDbContext : DbContext
                 .ConfigureAwait(false);
         }
 
-        EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
+        var singlePass = AuditSavePlanner.UseSinglePass(this, _auditOptions, _bulkWriter);
+        if (!singlePass)
+        {
+            EnsureAcceptAllChangesOnSuccess(acceptAllChangesOnSuccess);
+        }
 
 #if NET8_0_OR_GREATER
         await AuditSchemaCheck
             .EnsureCurrentAsync(this, _auditOptions, cancellationToken)
             .ConfigureAwait(false);
 #endif
+
+        if (singlePass)
+        {
+            return await SaveSinglePassAsync(acceptAllChangesOnSuccess, cancellationToken).ConfigureAwait(false);
+        }
 
         var auditTransactionId = _guidProvider();
         _hooksRan = false;
