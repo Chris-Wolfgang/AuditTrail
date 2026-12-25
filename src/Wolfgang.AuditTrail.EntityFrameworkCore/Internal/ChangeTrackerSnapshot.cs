@@ -93,14 +93,14 @@ internal sealed class ChangeTrackerSnapshot
     /// </summary>
     public static void DetachAuditRows(DbContext context, Guid transactionId)
     {
-        var headerIds = new HashSet<Guid>();
-        foreach (var entry in context.ChangeTracker.Entries<AuditHeader>())
-        {
-            if (entry.Entity.TransactionId == transactionId)
-            {
-                headerIds.Add(entry.Entity.HeaderId);
-            }
-        }
+        var headerIds = new HashSet<Guid>
+        (
+            context.ChangeTracker
+                .Entries<AuditHeader>()
+                .Select(e => e.Entity)
+                .Where(h => h.TransactionId == transactionId)
+                .Select(h => h.HeaderId)
+        );
 
         var rows = context.ChangeTracker
             .Entries()
