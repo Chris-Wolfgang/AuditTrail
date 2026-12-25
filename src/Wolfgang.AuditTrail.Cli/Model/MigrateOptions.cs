@@ -15,6 +15,10 @@ namespace Wolfgang.AuditTrail.Cli.Model;
 /// <param name="HeaderTableName">Override for the audit-header table name.</param>
 /// <param name="DetailTableName">Override for the audit-detail table name.</param>
 /// <param name="DryRun">If <c>true</c>, print SQL to stdout instead of executing.</param>
+/// <param name="SparseOccurredAtUtc">
+/// SQL Server only: create <c>AuditHeader.OccurredAtUtc</c> as a <c>SPARSE</c> column.
+/// Other providers ignore it.
+/// </param>
 internal sealed record MigrateOptions
 (
     string ConnectionString,
@@ -22,5 +26,6 @@ internal sealed record MigrateOptions
     string? Schema,
     string HeaderTableName,
     string DetailTableName,
-    bool DryRun
+    bool DryRun,
+    bool SparseOccurredAtUtc = false
 );

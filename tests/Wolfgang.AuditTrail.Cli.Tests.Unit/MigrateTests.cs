@@ -185,6 +185,26 @@ public class MigrateTests
 
     // ── Option pass-through ──────────────────────────────────────────────────
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OnExecuteAsync_passes_sparse_occurred_at_through_to_runner(bool sparse)
+    {
+        var migrate = new Migrate
+        {
+            ConnectionString = "Server=.;Database=x",
+            Provider         = "sqlserver",
+            SparseOccurredAt = sparse,
+        };
+
+        var (exit, runner, _) = await RunAsync(migrate);
+
+        Assert.Equal(ExitCode.Success, exit);
+        Assert.Equal(sparse, runner.CapturedOptions!.SparseOccurredAtUtc);
+    }
+
+
+
     [Fact]
     public async Task OnExecuteAsync_passes_dry_run_through_to_runner()
     {
