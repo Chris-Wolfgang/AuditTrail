@@ -27,6 +27,7 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
         NpgsqlDbType.Text,        // EntityTable
         NpgsqlDbType.Text,        // EntityKey
         NpgsqlDbType.Text,        // Operation
+        NpgsqlDbType.TimestampTz, // OccurredAtUtc
     };
 
     private static readonly NpgsqlDbType?[] DetailTypes =
@@ -47,7 +48,10 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
         using var context = CreateContext();
         var factory = new FakeNpgsqlBinaryImporterFactory();
 
-        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, NewHeader("on-behalf", "Widget"));
+        var header = NewHeader("on-behalf", "Widget");
+        header.OccurredAtUtc = new DateTime(2026, 12, 1, 8, 30, 0, DateTimeKind.Utc);
+
+        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, header);
 
         Assert.Equal(HeaderTypes, Assert.Single(factory.CreatedImporters[0].Types));
         Assert.Equal(DetailTypes, Assert.Single(factory.CreatedImporters[1].Types));
@@ -65,7 +69,9 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
 
         await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, NewHeader(onBehalfOf: null, valueText: null));
 
-        Assert.Null(Assert.Single(factory.CreatedImporters[0].Types)[5]);
+        var headerTypes = Assert.Single(factory.CreatedImporters[0].Types);
+        Assert.Null(headerTypes[5]);
+        Assert.Null(headerTypes[10]);
         Assert.Null(Assert.Single(factory.CreatedImporters[1].Types)[2]);
     }
 
@@ -104,6 +110,26 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnTypeTests
         var importer = Assert.Single(factory.CreatedImporters);
         Assert.True(importer.Disposed);
         Assert.False(importer.Completed);
+    }
+
+
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_set_OccurredAtUtc_is_written_last_as_a_timestamptz(bool useAsync)
+    {
+        using var context = CreateContext();
+        var factory = new FakeNpgsqlBinaryImporterFactory();
+        var occurred = new DateTime(2026, 12, 1, 8, 30, 0, DateTimeKind.Utc);
+        var header = NewHeader("on-behalf", "Widget");
+        header.OccurredAtUtc = occurred;
+
+        await WriteAsync(new NpgsqlCopyAuditBulkWriter(factory), context, useAsync, header);
+
+        var importer = factory.CreatedImporters[0];
+        Assert.Equal(occurred, Assert.Single(importer.Rows)[10]);
+        Assert.Equal(NpgsqlDbType.TimestampTz, Assert.Single(importer.Types)[10]);
     }
 
 

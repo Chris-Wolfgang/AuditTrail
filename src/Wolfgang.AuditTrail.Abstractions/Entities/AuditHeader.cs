@@ -38,8 +38,28 @@ public class AuditHeader
 
 
 
-    /// <summary>UTC timestamp captured when the interceptor wrote the row.</summary>
+    /// <summary>
+    /// UTC time this audit store recorded the row: when the interceptor wrote it, or when
+    /// an import inserted it. For the time the change happened at its source, see
+    /// <see cref="OccurredAtUtc"/>.
+    /// </summary>
     public DateTime AuditedAtUtc { get; set; }
+
+
+
+    /// <summary>
+    /// UTC time the change happened at its source, when that differs from when this store
+    /// recorded it (<see cref="AuditedAtUtc"/>): an offline client's history imported when
+    /// it syncs, a backfill, or a migrated legacy audit. <see langword="null"/> means the
+    /// same as <see cref="AuditedAtUtc"/>.
+    /// </summary>
+    /// <remarks>
+    /// Audit capture never sets it. A caller that inserts <see cref="AuditHeader"/> rows
+    /// itself, such as an import through a context that maps the audit tables with
+    /// <c>ApplyAuditing</c>, sets it. To order events by when they happened, use
+    /// <c>COALESCE(OccurredAtUtc, AuditedAtUtc)</c>.
+    /// </remarks>
+    public DateTime? OccurredAtUtc { get; set; }
 
 
 

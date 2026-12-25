@@ -14,14 +14,14 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnNameTests
 {
     private const string DefaultHeaderCommand =
         "COPY \"AuditHeader\" (\"HeaderId\", \"TransactionId\", \"Ordinal\", \"AuditedAtUtc\", \"UserId\", " +
-        "\"OnBehalfOfUserId\", \"EntityType\", \"EntityTable\", \"EntityKey\", \"Operation\") FROM STDIN (FORMAT BINARY)";
+        "\"OnBehalfOfUserId\", \"EntityType\", \"EntityTable\", \"EntityKey\", \"Operation\", \"OccurredAtUtc\") FROM STDIN (FORMAT BINARY)";
 
     private const string DefaultDetailCommand =
         "COPY \"AuditDetail\" (\"HeaderId\", \"ColumnName\", \"ValueText\", \"ValueType\") FROM STDIN (FORMAT BINARY)";
 
     private const string SnakeCaseHeaderCommand =
         "COPY \"AuditHeader\" (\"header_id\", \"transaction_id\", \"ordinal\", \"audited_at_utc\", \"user_id\", " +
-        "\"on_behalf_of_user_id\", \"entity_type\", \"entity_table\", \"entity_key\", \"operation\") FROM STDIN (FORMAT BINARY)";
+        "\"on_behalf_of_user_id\", \"entity_type\", \"entity_table\", \"entity_key\", \"operation\", \"occurred_at_utc\") FROM STDIN (FORMAT BINARY)";
 
     private const string SnakeCaseDetailCommand =
         "COPY \"AuditDetail\" (\"header_id\", \"column_name\", \"value_text\", \"value_type\") FROM STDIN (FORMAT BINARY)";
@@ -138,6 +138,7 @@ public sealed class NpgsqlCopyAuditBulkWriterColumnNameTests
             header.Property(h => h.TransactionId).HasColumnName("transaction_id");
             header.Property(h => h.Ordinal).HasColumnName("ordinal");
             header.Property(h => h.AuditedAtUtc).HasColumnName("audited_at_utc");
+            header.Property(h => h.OccurredAtUtc).HasColumnName("occurred_at_utc");
             header.Property(h => h.UserId).HasColumnName("user_id");
             header.Property(h => h.OnBehalfOfUserId).HasColumnName("on_behalf_of_user_id");
             header.Property(h => h.EntityType).HasColumnName("entity_type");

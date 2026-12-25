@@ -75,8 +75,9 @@ internal sealed class StubSchemaUpgrades : IAuditSchemaUpgrades
 
     /// <summary>
     /// Takes a database installed by <see cref="InstallVersionOneAsync"/> back to
-    /// the shape schema version 1 shipped: no <c>AuditHeader.Ordinal</c> column and
-    /// no (TransactionId, Ordinal) index. Rows already in the tables survive.
+    /// the shape schema version 1 shipped: no <c>AuditHeader.Ordinal</c> column, no
+    /// (TransactionId, Ordinal) index, and no <c>AuditHeader.OccurredAtUtc</c> column
+    /// (added in version 4). Rows already in the tables survive.
     /// Uses the provider's own migrations SQL generator, so SQL Server's default
     /// constraint and similar provider details are handled the way EF handles them.
     /// SQLite is the exception for the column: EF's SQLite generator drops a column
@@ -111,6 +112,12 @@ internal sealed class StubSchemaUpgrades : IAuditSchemaUpgrades
                         Table  = names.HeaderTable,
                         Schema = names.Schema,
                     },
+                    new DropColumnOperation
+                    {
+                        Name   = nameof(AuditHeader.OccurredAtUtc),
+                        Table  = names.HeaderTable,
+                        Schema = names.Schema,
+                    },
                 },
                 cancellationToken
             );
@@ -126,10 +133,13 @@ internal sealed class StubSchemaUpgrades : IAuditSchemaUpgrades
         );
 
         var sql = context.GetService<ISqlGenerationHelper>();
-        var dropColumn = "ALTER TABLE " + sql.DelimitIdentifier(names.HeaderTable, names.Schema)
-            + " DROP COLUMN " + sql.DelimitIdentifier(nameof(AuditHeader.Ordinal));
+        foreach (var column in new[] { nameof(AuditHeader.Ordinal), nameof(AuditHeader.OccurredAtUtc) })
+        {
+            var dropColumn = "ALTER TABLE " + sql.DelimitIdentifier(names.HeaderTable, names.Schema)
+                + " DROP COLUMN " + sql.DelimitIdentifier(column);
 
-        await context.Database.ExecuteSqlRawAsync(dropColumn, cancellationToken);
+            await context.Database.ExecuteSqlRawAsync(dropColumn, cancellationToken);
+        }
     }
 
 
