@@ -50,6 +50,7 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
         var migrationsOptions = new AuditMigrationsOptions
         {
             SparseOccurredAtUtc = options.SparseOccurredAtUtc && options.Provider == DatabaseProvider.SqlServer,
+            Compression         = options.Compression,
         };
         var context = new AuditMigrationsDbContext(dbContextOptions, auditOptions, migrationsOptions);
         await using var configured = context.ConfigureAwait(false);
@@ -91,6 +92,16 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
                 options.Provider == DatabaseProvider.SqlServer
                     ? "  Sparse:        AuditHeader.OccurredAtUtc (applies when the column is created; an existing column is left as it is)"
                     : "  Sparse:        ignored: --sparse-occurred-at applies to SQL Server only"
+            );
+        }
+
+        if (options.Compression != AuditTableCompression.None)
+        {
+            console.Error.WriteLine
+            (
+                options.Provider == DatabaseProvider.SqlServer
+                    ? $"  Compression:   {options.Compression} (a table not yet compressed this way is rebuilt; on a large table that takes time and can block writes)"
+                    : "  Compression:   ignored: this provider has no table-level compression"
             );
         }
 

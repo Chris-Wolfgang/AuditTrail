@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Wolfgang.AuditTrail.Cli.Command;
 using Wolfgang.AuditTrail.Cli.Model;
 using Wolfgang.AuditTrail.Cli.Tests.Unit.TestSupport;
+using Wolfgang.AuditTrail.Schema;
 using Xunit;
 
 namespace Wolfgang.AuditTrail.Cli.Tests.Unit;
@@ -201,6 +202,47 @@ public class MigrateTests
 
         Assert.Equal(ExitCode.Success, exit);
         Assert.Equal(sparse, runner.CapturedOptions!.SparseOccurredAtUtc);
+    }
+
+
+
+    [Theory]
+    [InlineData(null, AuditTableCompression.None)]
+    [InlineData("row", AuditTableCompression.Row)]
+    [InlineData("PAGE", AuditTableCompression.Page)]
+    [InlineData(" Page ", AuditTableCompression.Page)]
+    public async Task OnExecuteAsync_passes_the_compress_mode_through_to_runner(string? mode, AuditTableCompression expected)
+    {
+        var migrate = new Migrate
+        {
+            ConnectionString = "Server=.;Database=x",
+            Provider         = "sqlserver",
+            Compress         = mode,
+        };
+
+        var (exit, runner, _) = await RunAsync(migrate);
+
+        Assert.Equal(ExitCode.Success, exit);
+        Assert.Equal(expected, runner.CapturedOptions!.Compression);
+    }
+
+
+
+    [Fact]
+    public async Task OnExecuteAsync_rejects_an_unknown_compress_mode()
+    {
+        var migrate = new Migrate
+        {
+            ConnectionString = "Server=.;Database=x",
+            Provider         = "sqlserver",
+            Compress         = "zip",
+        };
+
+        var (exit, runner, console) = await RunAsync(migrate);
+
+        Assert.Equal(ExitCode.ApplicationError, exit);
+        Assert.Equal(0, runner.CallCount);
+        Assert.Contains("unrecognized --compress mode 'zip'", console.StdErr, StringComparison.Ordinal);
     }
 
 

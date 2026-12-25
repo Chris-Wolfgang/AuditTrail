@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Wolfgang.AuditTrail.Cli.Framework;
 using Wolfgang.AuditTrail.Cli.Model;
 using Wolfgang.AuditTrail.Cli.Service;
+using Wolfgang.AuditTrail.Schema;
 
 namespace Wolfgang.AuditTrail.Cli.Command;
 
@@ -50,6 +51,9 @@ internal class Migrate
 
     [Option("--sparse-occurred-at", Description = "SQL Server only: create AuditHeader.OccurredAtUtc as a SPARSE column (0 bytes when NULL, 12 when set). Pays off when fewer than about two thirds of the rows are imported history. Applies when the column is created; other providers ignore it.")]
     public bool SparseOccurredAt { get; set; }
+
+    [Option("--compress <MODE>", Description = "Compress the audit tables and their indexes: row | page. SQL Server uses DATA_COMPRESSION; MySQL/MariaDB use ROW_FORMAT=COMPRESSED; other providers ignore it. Rebuilds a table that is not yet compressed, which can take a long time on a large table.")]
+    public string? Compress { get; set; }
 
     [Option("--dry-run", Description = "Print the complete SQL script to stdout, version-row write included, but do not apply it.")]
     public bool DryRun { get; set; }
@@ -109,6 +113,12 @@ internal class Migrate
             return null;
         }
 
+        var compression = ResolveCompression(console);
+        if (compression is null)
+        {
+            return null;
+        }
+
         return new MigrateOptions
         (
             ConnectionString:  connectionString,
@@ -117,8 +127,30 @@ internal class Migrate
             HeaderTableName:   HeaderTable,
             DetailTableName:   DetailTable,
             DryRun:            DryRun,
-            SparseOccurredAtUtc: SparseOccurredAt
+            SparseOccurredAtUtc: SparseOccurredAt,
+            Compression:       compression.Value
         );
+    }
+
+
+
+    private AuditTableCompression? ResolveCompression(IConsole console)
+    {
+        if (Compress is null)
+        {
+            return AuditTableCompression.None;
+        }
+
+        switch (Compress.Trim().ToUpperInvariant())
+        {
+            case "ROW":
+                return AuditTableCompression.Row;
+            case "PAGE":
+                return AuditTableCompression.Page;
+            default:
+                WriteError(console, $"Error: unrecognized --compress mode '{Compress}'. Valid values: row, page.");
+                return null;
+        }
     }
 
 

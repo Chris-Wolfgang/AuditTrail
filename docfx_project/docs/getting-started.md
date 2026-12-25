@@ -110,6 +110,17 @@ fresh install, or by the upgrade to schema version 4. An existing column is left
 and other providers ignore the option. Every deployment of one database must pass the same
 choice, and so must any migrations you generate yourself for the audit tables.
 
+`--compress row` or `--compress page` compresses the audit tables and their indexes. Audit
+data is written once, read rarely and repetitive, so it compresses well, at a CPU cost on
+every write. SQL Server uses `DATA_COMPRESSION` (every edition since 2016 SP1); MySQL and
+MariaDB use `ROW_FORMAT=COMPRESSED` for either mode; PostgreSQL and SQLite have no
+table-level compression and ignore the option. A table that is not yet compressed this way
+is rebuilt, which on a large audit table takes time and can block writes; SQL Server
+rebuilds `ONLINE` on editions that support it. The check runs on every migrate, so turning
+compression on later works, and a table already compressed is left alone. From code, set
+`AuditMigrationsOptions.Compression` (and `SparseOccurredAtUtc`) on the
+`AuditMigrationsDbContext` you pass to `AuditSchemaMigrator.RunAsync`.
+
 On .NET 8 and later, check the installed version at startup. A database the command has
 not installed or upgraded fails here with `AuditSchemaVersionMismatchException`, whose
 message names both versions and the `audittrail migrate` command:
