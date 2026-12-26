@@ -276,6 +276,38 @@ public sealed class SchemaMigrateRunnerTests : IDisposable
 
 
     [Fact]
+    public async Task A_recluster_request_on_sql_server_is_reported_with_the_offline_warning()
+    {
+        using var console = new StringConsole();
+        var options = SqliteOptions(dryRun: true) with
+        {
+            Provider = DatabaseProvider.SqlServer,
+            ConnectionString = "Server=tcp:127.0.0.1,1;Database=audit;Connect Timeout=2;ConnectRetryCount=0;Encrypt=true",
+            ReclusterHeader = true,
+        };
+
+        await Assert.ThrowsAnyAsync<Exception>(() => RunAsync(options, console));
+
+        Assert.Contains("Recluster:     header table on AuditSeq (a table not yet clustered this way is rebuilt offline", console.StdErr, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public async Task A_recluster_request_on_sqlite_is_ignored_with_a_message_and_the_install_still_runs()
+    {
+        using var console = new StringConsole();
+        var options = SqliteOptions(dryRun: false) with { ReclusterHeader = true };
+
+        await RunAsync(options, console);
+
+        Assert.Contains("ignored: --recluster-header applies to SQL Server only", console.StdErr, StringComparison.Ordinal);
+        Assert.Contains(HeaderTable, await TableNamesAsync());
+    }
+
+
+
+    [Fact]
     public async Task The_postgresql_provider_connects_with_Npgsql()
     {
         var options = SqliteOptions(dryRun: true) with
