@@ -123,6 +123,7 @@ public sealed class ModelBuilderConfigurationTests : IDisposable
     [Theory]
     [InlineData(nameof(AuditHeader.TransactionId), false, null)]
     [InlineData(nameof(AuditHeader.AuditedAtUtc), false, null)]
+    [InlineData(nameof(AuditHeader.OccurredAtUtc), true, null)]
     [InlineData(nameof(AuditHeader.UserId), false, 256)]
     [InlineData(nameof(AuditHeader.OnBehalfOfUserId), true, 256)]
     [InlineData(nameof(AuditHeader.EntityType), false, 256)]
@@ -133,6 +134,14 @@ public sealed class ModelBuilderConfigurationTests : IDisposable
         var prop = Header().FindProperty(name)!;
         Assert.Equal(nullable, prop.IsNullable);
         Assert.Equal(maxLength, prop.GetMaxLength());
+    }
+
+
+
+    [Fact]
+    public void Header_OccurredAtUtc_has_precision_6_like_AuditedAtUtc()
+    {
+        Assert.Equal(6, Header().FindProperty(nameof(AuditHeader.OccurredAtUtc))!.GetPrecision());
     }
 
 

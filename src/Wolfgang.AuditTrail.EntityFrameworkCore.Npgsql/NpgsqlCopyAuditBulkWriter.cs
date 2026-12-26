@@ -44,6 +44,9 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
         nameof(AuditHeader.EntityTable),
         nameof(AuditHeader.EntityKey),
         nameof(AuditHeader.Operation),
+
+        // Last, so adding it (schema version 4) left every earlier column's position alone.
+        nameof(AuditHeader.OccurredAtUtc),
     ];
 
     // DetailId is intentionally excluded from the column list -- it's a DB-generated
@@ -192,6 +195,7 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
         writer.Write(header.EntityTable, NpgsqlDbType.Text);
         writer.Write(header.EntityKey, NpgsqlDbType.Text);
         writer.Write(EncodeOperation(header.Operation), NpgsqlDbType.Text);
+        WriteNullableTimestamp(writer, header.OccurredAtUtc);
     }
 
 
@@ -208,6 +212,7 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
         await writer.WriteAsync(header.EntityTable, NpgsqlDbType.Text, cancellationToken).ConfigureAwait(false);
         await writer.WriteAsync(header.EntityKey, NpgsqlDbType.Text, cancellationToken).ConfigureAwait(false);
         await writer.WriteAsync(EncodeOperation(header.Operation), NpgsqlDbType.Text, cancellationToken).ConfigureAwait(false);
+        await WriteNullableTimestampAsync(writer, header.OccurredAtUtc, cancellationToken).ConfigureAwait(false);
     }
 
 
@@ -228,6 +233,29 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
         await writer.WriteAsync(detail.ColumnName, NpgsqlDbType.Text, cancellationToken).ConfigureAwait(false);
         await WriteNullableTextAsync(writer, detail.ValueText, cancellationToken).ConfigureAwait(false);
         await writer.WriteAsync(detail.ValueType, NpgsqlDbType.Text, cancellationToken).ConfigureAwait(false);
+    }
+
+
+
+    private static void WriteNullableTimestamp(INpgsqlBinaryImporter writer, DateTime? value)
+    {
+        if (value is null)
+        {
+            writer.WriteNull();
+        }
+        else
+        {
+            writer.Write(value.Value, NpgsqlDbType.TimestampTz);
+        }
+    }
+
+
+
+    private static Task WriteNullableTimestampAsync(INpgsqlBinaryImporter writer, DateTime? value, CancellationToken cancellationToken)
+    {
+        return value is null
+            ? writer.WriteNullAsync(cancellationToken)
+            : writer.WriteAsync(value.Value, NpgsqlDbType.TimestampTz, cancellationToken);
     }
 
 

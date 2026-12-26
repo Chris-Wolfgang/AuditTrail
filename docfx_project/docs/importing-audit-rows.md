@@ -77,9 +77,21 @@ details and let this store assign it. Set `HeaderId` on each detail, or add the 
 
 ## Times
 
-`AuditedAtUtc` is when the source captured the change. Keep the source's value, so the history reads in the order
-it happened rather than the order it arrived. A separate column for the source event time is proposed in
-[#566](https://github.com/Chris-Wolfgang/AuditTrail/issues/566). This page will describe it if that change ships.
+A header has two times:
+
+- `OccurredAtUtc`: when the change happened at its source. Set it to the source's capture time, which is the
+  `AuditedAtUtc` the source recorded.
+- `AuditedAtUtc`: when **this** store recorded the row. Set it to the time of the import, from this store's clock.
+
+So a record created on Monday and edited on Tuesday on an offline device, then synced on Wednesday, reads
+"created Monday, edited Tuesday", while `AuditedAtUtc` keeps Wednesday's receive time. `OccurredAtUtc` comes from
+the source's clock, so treat it like the rest of the imported row: it says when the source claims the change
+happened.
+
+Rows the auditing context captures leave `OccurredAtUtc` null, meaning "same as `AuditedAtUtc`". To list events in
+the order they happened, across captured and imported rows, sort by `COALESCE(OccurredAtUtc, AuditedAtUtc)`.
+
+`OccurredAtUtc` needs audit schema version 4. Upgrade with `audittrail migrate` before the first import that sets it.
 
 ## Treat imported rows as untrusted input
 
@@ -109,6 +121,8 @@ public static async Task ImportAsync(
 {
     // Validate customers and headers against the caller first (see above).
 
+    var importedAtUtc = DateTime.UtcNow;
+
     var incomingIds = headers.Select(h => h.HeaderId).ToList();
     var existingIds = await db.AuditHeaders
         .Where(h => incomingIds.Contains(h.HeaderId))
@@ -124,7 +138,10 @@ public static async Task ImportAsync(
             detail.HeaderId = header.HeaderId;
         }
 
-        db.AuditHeaders.Add(header);            // HeaderId, TransactionId, Ordinal, AuditedAtUtc kept
+        header.OccurredAtUtc ??= header.AuditedAtUtc;   // the source's time
+        header.AuditedAtUtc = importedAtUtc;             // when this store recorded it
+
+        db.AuditHeaders.Add(header);            // HeaderId, TransactionId, Ordinal kept
     }
 
     // Apply the data changes in the same unit of work. AddOrUpdate stands in for your own merge logic.

@@ -578,6 +578,85 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
 
 
+    [Fact]
+    public void StepFrom_when_upgrading_from_version_3_adds_the_nullable_OccurredAtUtc_column()
+    {
+        _options.HeaderTableName = "MyHeader";
+        _options.Schema = "audit";
+
+        using var context = CreateContext();
+        var upgradeContext = AuditSchemaUpgradeContext.FromModel(DesignTimeModel(context));
+
+        var add = Assert.IsType<AddColumnOperation>(Assert.Single(AuditSchemaUpgrades.Instance.StepFrom(3, upgradeContext)));
+
+        Assert.Equal
+        (
+            "audit.MyHeader.OccurredAtUtc DateTime nullable=True precision=6 default=",
+            $"{add.Schema}.{add.Table}.{add.Name} {add.ClrType.Name} nullable={add.IsNullable} precision={add.Precision} default={add.DefaultValue}"
+        );
+    }
+
+
+
+    /// <summary>
+    /// The shipping 3 -> 4 step on a real SQLite database. A version-3 header table is
+    /// made by installing and then dropping the column version 4 adds. The rows already
+    /// there read <see langword="null"/>, and a new row keeps the value it is given.
+    /// </summary>
+    [Fact]
+    public async Task Upgrading_a_version_3_database_adds_OccurredAtUtc_and_keeps_the_header_rows()
+    {
+        var versionThree = new StubUpgrades
+        (
+            currentVersion: 3,
+            step: (_, _) => throw new InvalidOperationException("A fresh install requests no step.")
+        );
+        await using (var install = CreateContext())
+        {
+            await AuditSchemaMigrator.RunAsync(install, versionThree, dryRun: false, CancellationToken.None);
+        }
+
+        var oldHeader = Guid.NewGuid();
+        await ExecuteScriptAsync
+        (
+            "ALTER TABLE \"AuditHeader\" DROP COLUMN \"OccurredAtUtc\";" +
+            "INSERT INTO \"AuditHeader\" (\"HeaderId\", \"TransactionId\", \"Ordinal\", \"AuditedAtUtc\", \"UserId\", " +
+            "\"EntityType\", \"EntityTable\", \"EntityKey\", \"Operation\") VALUES " +
+            $"('{oldHeader.ToString().ToUpperInvariant()}', '{Guid.NewGuid().ToString().ToUpperInvariant()}', 0, '2026-12-20 12:00:00', 'tester', 'Order', 'Orders', '1', 'I');"
+        );
+        Assert.DoesNotContain(nameof(AuditHeader.OccurredAtUtc), await GetColumnNamesAsync("AuditHeader"));
+
+        await using (var context = CreateContext())
+        {
+            await AuditSchemaMigrator.RunAsync(context, AuditSchemaUpgrades.Instance, dryRun: false, CancellationToken.None);
+        }
+
+        var occurred = new DateTime(2026, 12, 1, 8, 30, 0, DateTimeKind.Utc);
+        await using (var seed = CreateContext())
+        {
+            seed.Set<AuditHeader>().Add(new AuditHeader
+            {
+                HeaderId      = Guid.NewGuid(),
+                TransactionId = Guid.NewGuid(),
+                AuditedAtUtc  = new DateTime(2026, 12, 21, 12, 0, 0, DateTimeKind.Utc),
+                OccurredAtUtc = occurred,
+                UserId        = "importer",
+                EntityType    = "Order",
+                EntityTable   = "Orders",
+                EntityKey     = "2",
+                Operation     = AuditOperation.Update,
+            });
+            await seed.SaveChangesAsync();
+        }
+
+        await using var verify = CreateContext();
+        var times = await verify.Set<AuditHeader>().AsNoTracking().OrderBy(h => h.EntityKey).Select(h => h.OccurredAtUtc).ToListAsync();
+        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, await ReadVersionAsync());
+        Assert.Equal(new DateTime?[] { null, occurred }, times);
+    }
+
+
+
     /// <summary>
     /// The shipping 2 -> 3 step on a real SQLite database. SQLite cannot alter a
     /// column, so EF rebuilds the detail table from the current model; the rows
@@ -623,9 +702,12 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
             await seed.SaveChangesAsync();
         }
 
+        // Stops at 3: the install above used today's model, which already has version 4's
+        // column, so the shipping 3 -> 4 step would add it a second time.
+        var upToThree = new StubUpgrades(currentVersion: 3, step: AuditSchemaUpgrades.Instance.StepFrom);
         await using (var context = CreateContext())
         {
-            await AuditSchemaMigrator.RunAsync(context, AuditSchemaUpgrades.Instance, dryRun: false, CancellationToken.None);
+            await AuditSchemaMigrator.RunAsync(context, upToThree, dryRun: false, CancellationToken.None);
         }
 
         Assert.Equal(3, await ReadVersionAsync());

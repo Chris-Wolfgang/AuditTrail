@@ -44,6 +44,9 @@ public static class ModelBuilderExtensions
         // an upgraded v1 database on the same schema rather than differing by a default.
         builder.Property(h => h.Ordinal).IsRequired().HasDefaultValue(0);
         builder.Property(h => h.AuditedAtUtc).HasPrecision(6).IsRequired();
+        // Nullable with no default (schema version 4): adding it to a populated table is
+        // metadata-only on every supported provider, and existing rows read null.
+        builder.Property(h => h.OccurredAtUtc).HasPrecision(6);
         builder.Property(h => h.UserId).HasMaxLength(256).IsRequired();
         builder.Property(h => h.OnBehalfOfUserId).HasMaxLength(256);
         // EntityType / EntityKey are indexed together (see HasIndex below) and
