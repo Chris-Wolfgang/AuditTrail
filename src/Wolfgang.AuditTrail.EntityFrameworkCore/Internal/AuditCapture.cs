@@ -73,7 +73,7 @@ internal static class AuditCapture
     private static bool WouldCapture(EntityEntry entry)
     {
         var clrType = entry.Metadata.ClrType;
-        if (clrType == typeof(AuditHeader) || clrType == typeof(AuditDetail) || IsNotAuditedType(clrType))
+        if (clrType == typeof(AuditHeader) || clrType == typeof(AuditDetail) || IsNotAuditedEntityType(entry.Metadata))
         {
             return false;
         }
@@ -99,7 +99,7 @@ internal static class AuditCapture
             return null;
         }
 
-        if (IsNotAuditedType(clrType))
+        if (IsNotAuditedEntityType(entry.Metadata))
         {
             return null;
         }
@@ -455,14 +455,20 @@ internal static class AuditCapture
 
 
 
+    // [NotAudited] on the CLR type, or .NotAudited() in the model (#690).
+    private static bool IsNotAuditedEntityType(IEntityType entityType)
+        => NotAuditedAnnotation.IsSet(entityType) || IsNotAuditedType(entityType.ClrType);
+
+
+
     private static bool IsNotAuditedProperty(IProperty metadata)
         => NotAuditedPropertyCache.GetOrAdd
         (
             metadata,
 #if NET8_0_OR_GREATER
-            static property => HasNotAuditedAttribute(property) || IsInNotAuditedComplexType(property)
+            static property => NotAuditedAnnotation.IsSet(property) || HasNotAuditedAttribute(property) || IsInNotAuditedComplexType(property)
 #else
-            static property => HasNotAuditedAttribute(property)
+            static property => NotAuditedAnnotation.IsSet(property) || HasNotAuditedAttribute(property)
 #endif
         );
 

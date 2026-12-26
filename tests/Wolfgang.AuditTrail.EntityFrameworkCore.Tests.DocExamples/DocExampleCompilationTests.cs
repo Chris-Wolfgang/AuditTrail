@@ -31,7 +31,7 @@ public sealed class DocExampleCompilationTests
     [Fact]
     public void Source_scan_finds_every_code_block_in_the_library_source()
     {
-        // Exact, so one block that stops being extracted fails here: five <example>
+        // Exact, so one block that stops being extracted fails here: six <example>
         // blocks and the AuditSaveChangesInterceptor registration in <remarks>.
         var examples = DocExampleSource.DiscoverAll();
 
@@ -44,6 +44,7 @@ public sealed class DocExampleCompilationTests
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/DbContextOptionsBuilderExtensions.cs",
+                "Wolfgang.AuditTrail.EntityFrameworkCore/NotAuditedBuilderExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs",
             },
             examples.Select(e => e.File).OrderBy(f => f, StringComparer.Ordinal)
