@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798324937971,
+  "lastUpdate": 1798324942071,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -14102,6 +14102,42 @@ window.BENCHMARK_DATA = {
             "value": 34777662.833333336,
             "unit": "ns",
             "range": "± 1344697.2988529177"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7fe0e0068a3b3d92a7ece1087938d0064a62e4de",
+          "message": "feat: IAuditRowsWrittenHook, called after the audit rows are written and before commit (#752)\n\n* feat: IAuditRowsWrittenHook, called after the audit rows are written and before commit\n\nA hook for work that must commit with the data and its history, such as an\noutbox entry carrying copies of the audit rows (n-tier-architecture#131).\n\n- IAuditRowsWrittenHook: OnAuditRowsWritten (SaveChanges) and\n  OnAuditRowsWrittenAsync (SaveChangesAsync), given AuditRowsWrittenEventData:\n  the DbContext, the save's audit TransactionId and the headers with their\n  details.\n- Both paths: AuditSaveChangesInterceptor and AuditingDbContext each gain a\n  constructor that takes the hooks; UseAuditing resolves every registered\n  hook from DI, in registration order.\n- Runs inside AuditTrail's own transaction, or the caller's when one is\n  open. Entities a hook adds are saved in that transaction as part of the\n  audit pass, so they are not audited.\n- A throwing hook rolls back the data, the audit rows and its own writes.\n  Changing, adding or removing an audit row fails the save\n  (InvalidOperationException) and rolls it back.\n- Not called when a save produced no audit rows.\n- AuditingDbContext under a retrying strategy: the audit rows are accepted\n  before the hooks run, so their own save cannot insert them twice. A failed\n  attempt detaches its audit rows by TransactionId and undoes what the hooks\n  left pending, even when a hook threw part-way, and the retry runs the\n  hooks again. ChangeTrackerSnapshot.DetachAuditRows replaces\n  DetachAddedAuditEntities.\n\nTests (AuditRowsWrittenHookTests, 39): both paths, sync and async: the hook\nsees the transaction id and rows inside the open transaction; its entities\nare saved without audit rows; a throwing hook and a changed audit row roll\neverything back; no audit rows means no call; a hook saving its own\nentities is not audited or called again; a caller's rollback takes the\nhook's writes; registration order; a retried save discards the failed\nattempt's adds, edits and deletes; a commit that fails for good leaves\nnothing tracked; UseAuditing passes DI hooks; null hooks and null event\ndata arguments are rejected. Removing the undo fails 6 of them.\n\nDocExampleCompilationTests' exact list gains IAuditRowsWrittenHook.cs.\n\nLocally: unit net6.0 435, net8.0 520, net10.0 523, net11.0 521; doc\nexamples 28; Npgsql unit 41; provider integration net10.0 34 and net8.0 9; solution build 0 warnings; test assembly 100%\nline coverage, src uncovered lines unchanged.\n\nCloses #687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* refactor: clear the InspectCode findings on the post-write hook\n\nCollect the save's header ids with LINQ, compare the full entity type name\ninstead of splitting it, pass the null hook without an array, and make the\ntest exception public.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-26T17:30:56-05:00",
+          "tree_id": "fa1e2549220fa389e2ddd1d25fad33aa1350b311",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/7fe0e0068a3b3d92a7ece1087938d0064a62e4de"
+        },
+        "date": 1798324940677,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 15547982.166666666,
+            "unit": "ns",
+            "range": "± 511150.93193139473"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 68021608.83333333,
+            "unit": "ns",
+            "range": "± 1115220.2319462884"
           }
         ]
       }
