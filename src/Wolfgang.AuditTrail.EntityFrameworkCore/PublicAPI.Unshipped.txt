@@ -14,3 +14,13 @@ static Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(this Microsoft
 static Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder!
 static Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited<TEntity>(this Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity!>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity!>!
 static Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited<TProperty>(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>!
+Wolfgang.AuditTrail.AuditingDbContext.AuditingDbContext(Microsoft.EntityFrameworkCore.DbContextOptions! options, Wolfgang.AuditTrail.IAuditUserProvider! userProvider, Wolfgang.AuditTrail.AuditOptions! auditOptions, Wolfgang.AuditTrail.IAuditBulkWriter? bulkWriter, System.Collections.Generic.IEnumerable<Wolfgang.AuditTrail.IAuditRowsWrittenHook!>? rowsWrittenHooks) -> void
+Wolfgang.AuditTrail.AuditRowsWrittenEventData
+Wolfgang.AuditTrail.AuditRowsWrittenEventData.AuditRowsWrittenEventData(Microsoft.EntityFrameworkCore.DbContext! dbContext, System.Guid transactionId, System.Collections.Generic.IReadOnlyList<Wolfgang.AuditTrail.Entities.AuditHeader!>! headers) -> void
+Wolfgang.AuditTrail.AuditRowsWrittenEventData.DbContext.get -> Microsoft.EntityFrameworkCore.DbContext!
+Wolfgang.AuditTrail.AuditRowsWrittenEventData.Headers.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.AuditTrail.Entities.AuditHeader!>!
+Wolfgang.AuditTrail.AuditRowsWrittenEventData.TransactionId.get -> System.Guid
+Wolfgang.AuditTrail.AuditSaveChangesInterceptor.AuditSaveChangesInterceptor(Wolfgang.AuditTrail.IAuditUserProvider! userProvider, Wolfgang.AuditTrail.AuditOptions! options, Wolfgang.AuditTrail.IAuditBulkWriter? bulkWriter, System.Collections.Generic.IEnumerable<Wolfgang.AuditTrail.IAuditRowsWrittenHook!>? rowsWrittenHooks) -> void
+Wolfgang.AuditTrail.IAuditRowsWrittenHook
+Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten(Wolfgang.AuditTrail.AuditRowsWrittenEventData! eventData) -> void
+Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync(Wolfgang.AuditTrail.AuditRowsWrittenEventData! eventData, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!

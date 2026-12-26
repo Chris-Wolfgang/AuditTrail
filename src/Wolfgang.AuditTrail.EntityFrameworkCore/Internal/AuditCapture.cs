@@ -154,9 +154,9 @@ internal static class AuditCapture
     /// (when applicable — see <see cref="TryGetBulkWriter"/>) or attaches them to
     /// <paramref name="context"/> for the caller's subsequent <c>SaveChanges</c>. See
     /// <see cref="AddAuditEntitiesAsync"/> for the async counterpart used by the async
-    /// save path.
+    /// save path. Returns the headers, for the <see cref="IAuditRowsWrittenHook"/>s.
     /// </summary>
-    public static void AddAuditEntities
+    public static List<AuditHeader> AddAuditEntities
     (
         DbContext context,
         List<PendingAuditEntry> pending,
@@ -173,13 +173,15 @@ internal static class AuditCapture
         if (TryGetBulkWriter(context, options, bulkWriter, headers.Count, out var writer))
         {
             writer.Write(context, headers);
-            return;
+            return headers;
         }
 
         foreach (var header in headers)
         {
             context.Add(header);
         }
+
+        return headers;
     }
 
 
@@ -189,7 +191,7 @@ internal static class AuditCapture
     /// <see cref="IAuditBulkWriter.WriteAsync"/> instead of blocking on it, when a bulk
     /// write applies. Otherwise identical.
     /// </summary>
-    public static async Task AddAuditEntitiesAsync
+    public static async Task<List<AuditHeader>> AddAuditEntitiesAsync
     (
         DbContext context,
         List<PendingAuditEntry> pending,
@@ -207,13 +209,15 @@ internal static class AuditCapture
         if (TryGetBulkWriter(context, options, bulkWriter, headers.Count, out var writer))
         {
             await writer.WriteAsync(context, headers, cancellationToken).ConfigureAwait(false);
-            return;
+            return headers;
         }
 
         foreach (var header in headers)
         {
             context.Add(header);
         }
+
+        return headers;
     }
 
 

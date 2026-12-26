@@ -66,7 +66,8 @@ public static class DbContextOptionsBuilderExtensions
     /// and <see cref="IAuditUserProvider"/> (register them via
     /// <c>services.AddEfCoreAuditing&lt;TUserProvider&gt;()</c>). An <see cref="IAuditBulkWriter"/>
     /// is picked up automatically if one is registered (e.g. by a provider integration
-    /// package) — optional, absent by default.
+    /// package) — optional, absent by default. Every registered <see cref="IAuditRowsWrittenHook"/>
+    /// is picked up too, in registration order.
     /// </param>
     /// <returns><paramref name="optionsBuilder"/> for chaining.</returns>
     public static DbContextOptionsBuilder UseAuditing
@@ -81,7 +82,8 @@ public static class DbContextOptionsBuilderExtensions
         var userProvider = serviceProvider.GetRequiredService<IAuditUserProvider>();
         var options = serviceProvider.GetRequiredService<AuditOptions>();
         var bulkWriter = serviceProvider.GetService<IAuditBulkWriter>();
+        var rowsWrittenHooks = serviceProvider.GetServices<IAuditRowsWrittenHook>();
 
-        return optionsBuilder.AddInterceptors(new AuditSaveChangesInterceptor(userProvider, options, bulkWriter));
+        return optionsBuilder.AddInterceptors(new AuditSaveChangesInterceptor(userProvider, options, bulkWriter, rowsWrittenHooks));
     }
 }

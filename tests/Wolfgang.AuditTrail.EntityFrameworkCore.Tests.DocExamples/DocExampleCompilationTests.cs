@@ -44,6 +44,7 @@ public sealed class DocExampleCompilationTests
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/DbContextOptionsBuilderExtensions.cs",
+                "Wolfgang.AuditTrail.EntityFrameworkCore/IAuditRowsWrittenHook.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/NotAuditedBuilderExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs",
             },

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -56,8 +57,10 @@ public abstract class AuditingDbContext : DbContext
     private readonly IAuditBulkWriter? _bulkWriter;
     private readonly TimeProvider _timeProvider;
     private readonly Func<Guid> _guidProvider;
+    private readonly IAuditRowsWrittenHook[] _rowsWrittenHooks;
 
     private bool _isAuditingSave;   // recursion guard for the audit-rows pass
+    private bool _hooksRan;   // the current attempt reached the hooks, so what is pending is theirs
 
 
 
@@ -152,6 +155,55 @@ public abstract class AuditingDbContext : DbContext
         TimeProvider? timeProvider,
         Func<Guid>? guidProvider
     )
+        : this(options, userProvider, auditOptions, bulkWriter, timeProvider, guidProvider, rowsWrittenHooks: null)
+    {
+    }
+
+
+
+    /// <summary>
+    /// Initializes a new <see cref="AuditingDbContext"/> with the
+    /// <see cref="IAuditRowsWrittenHook"/>s to call after each save's audit rows are written.
+    /// Take them through the derived context's constructor (for example as
+    /// <c>IEnumerable&lt;IAuditRowsWrittenHook&gt;</c> from DI) and pass them on.
+    /// </summary>
+    /// <param name="options">EF Core <see cref="DbContextOptions"/>.</param>
+    /// <param name="userProvider">Supplies the <see cref="AuditUser"/> stamped on every header.</param>
+    /// <param name="auditOptions">Audit configuration including the value / entity-key serializers.</param>
+    /// <param name="bulkWriter">
+    /// Optional provider-specific bulk-insert writer, consulted only when
+    /// <see cref="Wolfgang.AuditTrail.AuditOptions.BulkInsertRowThreshold"/> is set.
+    /// </param>
+    /// <param name="rowsWrittenHooks">
+    /// Hooks called in order after the audit rows are inserted and before the save commits.
+    /// <c>null</c> or empty means none.
+    /// </param>
+    /// <exception cref="ArgumentNullException">If <paramref name="userProvider"/> or <paramref name="auditOptions"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="rowsWrittenHooks"/> contains <see langword="null"/>.</exception>
+    protected AuditingDbContext
+    (
+        DbContextOptions options,
+        IAuditUserProvider userProvider,
+        AuditOptions auditOptions,
+        IAuditBulkWriter? bulkWriter,
+        IEnumerable<IAuditRowsWrittenHook>? rowsWrittenHooks
+    )
+        : this(options, userProvider, auditOptions, bulkWriter, timeProvider: null, guidProvider: null, rowsWrittenHooks)
+    {
+    }
+
+
+
+    private AuditingDbContext
+    (
+        DbContextOptions options,
+        IAuditUserProvider userProvider,
+        AuditOptions auditOptions,
+        IAuditBulkWriter? bulkWriter,
+        TimeProvider? timeProvider,
+        Func<Guid>? guidProvider,
+        IEnumerable<IAuditRowsWrittenHook>? rowsWrittenHooks
+    )
         : base(options)
     {
         _userProvider = userProvider ?? throw new ArgumentNullException(nameof(userProvider));
@@ -159,6 +211,7 @@ public abstract class AuditingDbContext : DbContext
         _bulkWriter = bulkWriter;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _guidProvider = guidProvider ?? Guid.NewGuid;
+        _rowsWrittenHooks = AuditRowsWrittenHooks.ToArray(rowsWrittenHooks, nameof(rowsWrittenHooks));
 
         _auditOptions.EnsureDefaultSerializers();
     }
@@ -209,6 +262,7 @@ public abstract class AuditingDbContext : DbContext
         // execution strategy can detect "the commit actually succeeded but the response
         // was lost" via VerifyAuditCommitted.
         var auditTransactionId = _guidProvider();
+        _hooksRan = false;
 
         // Honor an existing user transaction: skip the execution-strategy wrap and
         // just run inline; commit/rollback remains the consumer's responsibility.
@@ -247,7 +301,7 @@ public abstract class AuditingDbContext : DbContext
         {
             // The audit pass saves without accepting, so a commit that failed for good
             // leaves its audit rows Added. Detach them, or a later save inserts them.
-            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
+            UndoAuditPass(auditTransactionId);
             throw;
         }
 
@@ -290,6 +344,7 @@ public abstract class AuditingDbContext : DbContext
 #endif
 
         var auditTransactionId = _guidProvider();
+        _hooksRan = false;
 
         if (Database.CurrentTransaction is not null)
         {
@@ -326,7 +381,7 @@ public abstract class AuditingDbContext : DbContext
         catch
         {
             // See SaveThroughStrategy.
-            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
+            UndoAuditPass(auditTransactionId);
             throw;
         }
 
@@ -386,14 +441,25 @@ public abstract class AuditingDbContext : DbContext
 
         try
         {
-            AuditCapture.AddAuditEntities(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider);
+            var headers = AuditCapture.AddAuditEntities(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider);
 
             _isAuditingSave = true;
             base.SaveChanges(acceptAllChangesOnSuccess: false);
+
+            if (HasRowsWrittenHooks(headers))
+            {
+                AcceptAuditRows();
+                _hooksRan = true;
+                AuditRowsWrittenHooks.Run(_rowsWrittenHooks, this, transactionId, headers);
+                if (ChangeTracker.HasChanges())
+                {
+                    base.SaveChanges(acceptAllChangesOnSuccess: false);
+                }
+            }
         }
         catch
         {
-            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
+            UndoAuditPass(transactionId);
             throw;
         }
         finally
@@ -416,7 +482,7 @@ public abstract class AuditingDbContext : DbContext
 
         try
         {
-            await AuditCapture
+            var headers = await AuditCapture
                 .AddAuditEntitiesAsync(this, pending, _userProvider, _auditOptions, transactionId, _bulkWriter, _timeProvider, _guidProvider, cancellationToken)
                 .ConfigureAwait(false);
 
@@ -424,10 +490,25 @@ public abstract class AuditingDbContext : DbContext
             await base
                 .SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken)
                 .ConfigureAwait(false);
+
+            if (HasRowsWrittenHooks(headers))
+            {
+                AcceptAuditRows();
+                _hooksRan = true;
+                await AuditRowsWrittenHooks
+                    .RunAsync(_rowsWrittenHooks, this, transactionId, headers, cancellationToken)
+                    .ConfigureAwait(false);
+                if (ChangeTracker.HasChanges())
+                {
+                    await base
+                        .SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+            }
         }
         catch
         {
-            ChangeTrackerSnapshot.DetachAddedAuditEntities(this);
+            UndoAuditPass(transactionId);
             throw;
         }
         finally
@@ -436,6 +517,50 @@ public abstract class AuditingDbContext : DbContext
         }
 
         return result;
+    }
+
+
+
+    private bool HasRowsWrittenHooks(List<AuditHeader> headers)
+    {
+        return _rowsWrittenHooks.Length > 0 && headers.Count > 0;
+    }
+
+
+
+    /// <summary>
+    /// The audit rows were saved without accepting them, so they are still Added. The hooks
+    /// may save other entities, and that save must not insert the rows again, so mark them
+    /// saved. <see cref="UndoAuditPass"/> detaches them by transaction id if the save fails.
+    /// </summary>
+    private void AcceptAuditRows()
+    {
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State == EntityState.Added && entry.Entity is AuditHeader or AuditDetail)
+            {
+                entry.State = EntityState.Unchanged;
+            }
+        }
+    }
+
+
+
+    /// <summary>
+    /// Undoes what a failed attempt left in the tracker: its audit rows (Added, or Unchanged
+    /// once accepted for the hooks) are detached, and what the hooks added or changed is put
+    /// back. Safe to call more than once. The user's entries were accepted before the audit
+    /// pass, so once the hooks have run everything still pending is theirs, even when a hook
+    /// threw part-way.
+    /// </summary>
+    private void UndoAuditPass(Guid transactionId)
+    {
+        ChangeTrackerSnapshot.DetachAuditRows(this, transactionId);
+        if (_hooksRan)
+        {
+            AuditRowsWrittenHooks.Undo(AuditRowsWrittenHooks.PendingEntries(this));
+            _hooksRan = false;
+        }
     }
 
 
@@ -534,6 +659,7 @@ public abstract class AuditingDbContext : DbContext
         {
             if (_started)
             {
+                Context.UndoAuditPass(TransactionId);
                 _snapshot?.Restore(Context);
             }
 
