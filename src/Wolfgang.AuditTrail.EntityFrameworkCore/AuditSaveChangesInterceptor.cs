@@ -29,9 +29,9 @@ namespace Wolfgang.AuditTrail;
 /// <see cref="AuditingDbContext"/>. Register via:
 /// </para>
 /// <code>
-/// services.AddEfCoreAuditing&lt;MyUserProvider&gt;();
-/// services.AddDbContext&lt;AppDbContext&gt;((sp, opts) =&gt; opts
-///     .UseSqlServer(connStr)
+/// services.AddEfCoreAuditing&lt;ExampleUserProvider&gt;();
+/// services.AddDbContext&lt;ShopDbContext&gt;((sp, opts) =&gt; opts
+///     .UseSqlServer(connectionString)
 ///     .UseAuditing(sp));
 /// </code>
 /// <para>

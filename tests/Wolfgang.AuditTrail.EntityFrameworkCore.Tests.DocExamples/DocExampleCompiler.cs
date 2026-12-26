@@ -83,9 +83,14 @@ public static class DocExampleCompiler
                 // (the snippets are compiled, not run), so their values are irrelevant.
                 // Their TYPES are chosen so the real API calls in the snippets resolve
                 // exactly as a consumer's would.
+                // The context the DI-registration examples register; it is not an
+                // AuditingDbContext, which is the case the interceptor exists for.
+                internal sealed class ShopDbContext : DbContext { }
+
                 internal abstract class DocExampleContext
                 {
                     protected IServiceCollection services = null!;
+                    protected string connectionString = "";
                 }
 
             {{body}}

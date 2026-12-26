@@ -67,7 +67,7 @@ public sealed class DocExample : IXunitSerializable
 public static class DocExampleSource
 {
     /// <summary>
-    /// Finds every <c>&lt;example&gt;&lt;code&gt;</c> block under <c>src/</c>.
+    /// Finds every multi-line <c>&lt;code&gt;</c> block in a doc comment under <c>src/</c>.
     /// </summary>
     public static IReadOnlyList<DocExample> DiscoverAll()
     {
@@ -90,57 +90,72 @@ public static class DocExampleSource
 
 
     private static IEnumerable<DocExample> ExtractFromFile(string file, string relative)
-    {
-        var lines = System.IO.File.ReadAllLines(file);
+        => Extract(System.IO.File.ReadAllLines(file), relative);
 
-        var inExample = false;
+
+    /// <summary>
+    /// Extracts every multi-line <c>&lt;code&gt;</c> block from the doc comments in
+    /// <paramref name="lines"/>: inside <c>&lt;example&gt;</c>, <c>&lt;remarks&gt;</c> or any other
+    /// element, with or without attributes (<c>&lt;code language="csharp"&gt;</c>), and with the
+    /// opening tag on its own line or after <c>&lt;example&gt;</c> on the same line. A
+    /// <c>&lt;code&gt;</c> that opens and closes on one line is inline text, like
+    /// <c>&lt;c&gt;</c>, and is not extracted.
+    /// </summary>
+    internal static IEnumerable<DocExample> Extract(IReadOnlyList<string> lines, string relative)
+    {
         var inCode = false;
         var codeStartLine = 0;
         var buffer = new List<string>();
 
-        for (var i = 0; i < lines.Length; i++)
+        for (var i = 0; i < lines.Count; i++)
         {
             var content = StripDocPrefix(lines[i]);
             if (content is null)
             {
                 // A non-doc line cannot appear inside a well-formed doc block; reset defensively.
-                inExample = false;
                 inCode = false;
                 continue;
             }
 
             var tag = content.Trim();
-            switch (tag)
+            if (!inCode)
             {
-                case "<example>":
-                    inExample = true;
-                    break;
-
-                case "</example>":
-                    inExample = false;
-                    inCode = false;
-                    break;
-
-                case "<code>" when inExample:
+                if (OpensCodeBlock(tag))
+                {
                     inCode = true;
                     buffer.Clear();
                     codeStartLine = i + 2; // first code line, 1-based
-                    break;
+                }
 
-                case "</code>" when inCode:
-                    inCode = false;
-                    yield return new DocExample(relative, codeStartLine, Decode(string.Join("\n", buffer)));
-                    break;
-
-                default:
-                    if (inCode)
-                    {
-                        buffer.Add(content);
-                    }
-
-                    break;
+                continue;
             }
+
+            if (tag.StartsWith("</code>", StringComparison.Ordinal))
+            {
+                inCode = false;
+                yield return new DocExample(relative, codeStartLine, Decode(string.Join("\n", buffer)));
+                continue;
+            }
+
+            buffer.Add(content);
         }
+    }
+
+
+    /// <summary>
+    /// <see langword="true"/> when a trimmed doc line is an opening <c>&lt;code&gt;</c> tag, with
+    /// optional attributes and an optional <c>&lt;example&gt;</c> before it, and nothing after it.
+    /// </summary>
+    internal static bool OpensCodeBlock(string tag)
+    {
+        if (tag.StartsWith("<example>", StringComparison.Ordinal))
+        {
+            tag = tag.Substring("<example>".Length).TrimStart();
+        }
+
+        return tag.EndsWith(">", StringComparison.Ordinal)
+            && (string.Equals(tag, "<code>", StringComparison.Ordinal)
+                || (tag.StartsWith("<code ", StringComparison.Ordinal) && tag.IndexOf('>') == tag.Length - 1));
     }
 
 

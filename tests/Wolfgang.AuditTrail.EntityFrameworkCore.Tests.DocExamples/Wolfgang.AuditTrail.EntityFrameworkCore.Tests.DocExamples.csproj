@@ -35,6 +35,15 @@
          that extension exists for. Referenced only so that example compiles;
          not used by production code. -->
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+
+    <!-- AuditSaveChangesInterceptor's registration example calls UseSqlServer.
+         Referenced only so that example compiles. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.11" />
+
+    <!-- SqlServer brings System.Security.Cryptography.Pkcs through Microsoft.Data.SqlClient;
+         the transitive version has known advisories (NU1902/NU1903), so pin the fixed one
+         as the other SqlServer test projects do. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
