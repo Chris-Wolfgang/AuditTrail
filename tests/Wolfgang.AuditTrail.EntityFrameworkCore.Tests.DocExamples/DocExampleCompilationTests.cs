@@ -45,6 +45,7 @@ public sealed class DocExampleCompilationTests
                 "Wolfgang.AuditTrail.Abstractions/EnvironmentAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.Abstractions/FixedAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs",
+                "Wolfgang.AuditTrail.AspNetCore/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditNameBuilderExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditRedactBuilderExtensions.cs",
