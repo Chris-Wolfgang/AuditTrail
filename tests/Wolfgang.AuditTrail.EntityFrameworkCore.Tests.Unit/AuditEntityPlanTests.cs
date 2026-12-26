@@ -113,7 +113,7 @@ public sealed class AuditEntityPlanTests : IDisposable
         var header = await verify.Set<AuditHeader>().Include(h => h.Details).SingleAsync();
         Assert.Equal
         (
-            ("7", "Breed,animal_name"),
+            (dog.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), "Breed,animal_name"),
             (header.EntityKey, string.Join(",", header.Details.Select(d => d.ColumnName).OrderBy(c => c, StringComparer.Ordinal)))
         );
         Assert.Equal("Collie", (await verify.Set<Dog>().SingleAsync()).Breed);
