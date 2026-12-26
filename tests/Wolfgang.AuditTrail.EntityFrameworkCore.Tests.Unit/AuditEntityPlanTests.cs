@@ -102,7 +102,7 @@ public sealed class AuditEntityPlanTests : IDisposable
             await seed.Database.EnsureCreatedAsync();
         }
 
-        var dog = new Dog { Name = "Rex", Breed = "Collie" };
+        var dog = new Dog { Id = 7, Name = "Rex", Breed = "Collie" };
         await using (var context = new InheritanceContext(Options<InheritanceContext>(), _options))
         {
             context.Add(dog);
@@ -113,9 +113,10 @@ public sealed class AuditEntityPlanTests : IDisposable
         var header = await verify.Set<AuditHeader>().Include(h => h.Details).SingleAsync();
         Assert.Equal
         (
-            (dog.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), "Breed,animal_name"),
+            ("7", "Breed,animal_name"),
             (header.EntityKey, string.Join(",", header.Details.Select(d => d.ColumnName).OrderBy(c => c, StringComparer.Ordinal)))
         );
+        Assert.Equal("Collie", (await verify.Set<Dog>().SingleAsync()).Breed);
     }
 
 
@@ -147,6 +148,7 @@ public sealed class AuditEntityPlanTests : IDisposable
             (basket.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), "Label"),
             (header.EntityKey, string.Join(",", header.Details.Select(d => d.ColumnName)))
         );
+        Assert.Equal("A1", Assert.Single((await verify.Set<Basket>().SingleAsync()).Items).Sku);
     }
 #endif
 
