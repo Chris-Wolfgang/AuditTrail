@@ -1,24 +1,24 @@
 Summary
-  Generated on: 12/26/2026 - 21:18:22
-  Coverage date: 12/26/2026 - 21:18:17
+  Generated on: 12/26/2026 - 22:35:08
+  Coverage date: 12/26/2026 - 22:35:03
   Parser: Cobertura
   Assemblies: 3
-  Classes: 37
-  Files: 37
-  Line coverage: 99.4%
-  Covered lines: 1491
-  Uncovered lines: 8
-  Coverable lines: 1499
-  Total lines: 5431
-  Branch coverage: 90.7% (532 of 586)
-  Covered branches: 532
-  Total branches: 586
-  Method coverage: 100% (267 of 267)
-  Full method coverage: 97.7% (261 of 267)
-  Covered methods: 267
-  Fully covered methods: 261
-  Total methods: 267
-  Tag: 999_52009868515
+  Classes: 41
+  Files: 41
+  Line coverage: 99.7%
+  Covered lines: 1687
+  Uncovered lines: 4
+  Coverable lines: 1691
+  Total lines: 6144
+  Branch coverage: 92.4% (616 of 666)
+  Covered branches: 616
+  Total branches: 666
+  Method coverage: 100% (305 of 305)
+  Full method coverage: 98.6% (301 of 305)
+  Covered methods: 305
+  Fully covered methods: 301
+  Total methods: 305
+  Tag: 1012_52018493197
 
 Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.AuditOptions                                          100%
@@ -27,19 +27,23 @@ Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.Entities.AuditDetail                                  100%
   Wolfgang.AuditTrail.Entities.AuditHeader                                  100%
 
-Wolfgang.AuditTrail.EntityFrameworkCore                                    99.4%
-  Wolfgang.AuditTrail.AuditingDbContext                                    97.3%
+Wolfgang.AuditTrail.EntityFrameworkCore                                    99.8%
+  Wolfgang.AuditTrail.AuditingDbContext                                     100%
+  Wolfgang.AuditTrail.AuditRowsWrittenEventData                             100%
   Wolfgang.AuditTrail.AuditSaveChangesInterceptor                           100%
   Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions                     100%
   Wolfgang.AuditTrail.Internal.AuditCapture                                98.9%
   Wolfgang.AuditTrail.Internal.AuditOptionsDefaultsExtensions               100%
+  Wolfgang.AuditTrail.Internal.AuditRowsWrittenHooks                        100%
   Wolfgang.AuditTrail.Internal.ChangeTrackerSnapshot                        100%
   Wolfgang.AuditTrail.Internal.ColumnValueWriter                            100%
   Wolfgang.AuditTrail.Internal.DbContextItemBag                             100%
   Wolfgang.AuditTrail.Internal.EntryProperties                              100%
+  Wolfgang.AuditTrail.Internal.NotAuditedAnnotation                         100%
   Wolfgang.AuditTrail.Internal.PendingAuditEntry                            100%
   Wolfgang.AuditTrail.Internal.PendingAuditValue                            100%
   Wolfgang.AuditTrail.ModelBuilderExtensions                                100%
+  Wolfgang.AuditTrail.NotAuditedBuilderExtensions                           100%
   Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext                       100%
   Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKey                   100%
   Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKeyFactory            100%
@@ -58,7 +62,7 @@ Wolfgang.AuditTrail.EntityFrameworkCore                                    99.4%
   Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer                100%
   Wolfgang.AuditTrail.ServiceCollectionExtensions                           100%
 
-Wolfgang.AuditTrail.TestKit.Xunit                                          98.9%
-  Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<T>   98.8%
+Wolfgang.AuditTrail.TestKit.Xunit                                          99.2%
+  Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<T>   99.2%
   Wolfgang.AuditTrail.TestKit.Xunit.ExistingLocalTimeArbitrary              100%
   Wolfgang.AuditTrail.TestKit.Xunit.InMemoryAuditValueBuffer                100%
