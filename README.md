@@ -24,9 +24,10 @@ The header/detail-per-column schema is the same shape that [Z.EntityFramework.Pl
 | `Wolfgang.AuditTrail.Abstractions` | Shared contracts (interfaces, attributes, entity types). No EF Core dependency. |
 | `Wolfgang.AuditTrail.EntityFrameworkCore` | `AuditingDbContext` base class, auto-transaction `AuditSaveChangesInterceptor`, default serializers, DI helpers. Depends on EF Core 6+ Relational. |
 | `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` | Optional PostgreSQL add-on: `NpgsqlCopyAuditBulkWriter`, an `IAuditBulkWriter` that writes large audit batches with the `COPY` protocol. Register with `services.AddNpgsqlAuditBulkWriter()`. |
+| `Wolfgang.AuditTrail.AspNetCore` | Optional ASP.NET Core add-on: `HttpContextAuditUserProvider`, which records the user signed in to the current request. Register with `services.AddHttpContextAuditUser()`. |
 | `Wolfgang.AuditTrail.TestKit.Xunit` | xunit contract-test bases (FsCheck-powered) for validating custom `IAuditValueSerializer` implementations. |
 
-The four library packages above are published to NuGet.org under the **`Wolfgang.AuditTrail.*`** prefix.
+The five library packages above are published to NuGet.org under the **`Wolfgang.AuditTrail.*`** prefix.
 
 ```bash
 dotnet add package Wolfgang.AuditTrail.EntityFrameworkCore
@@ -168,13 +169,14 @@ Three end-to-end samples ship in [`examples/`](./examples):
 
 ## 🎯 Supported Frameworks
 
-This repo ships four NuGet packages, each with its own TFM matrix:
+This repo ships five NuGet packages, each with its own TFM matrix:
 
 | Package | Target Frameworks |
 |---|---|
 | `Wolfgang.AuditTrail.Abstractions` | `netstandard2.0`, `net8.0`, `net10.0`, `net11.0` |
 | `Wolfgang.AuditTrail.EntityFrameworkCore` | `net6.0`, `net8.0`, `net10.0`, `net11.0` |
 | `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` | `net8.0`, `net10.0`, `net11.0` |
+| `Wolfgang.AuditTrail.AspNetCore` | `net8.0`, `net10.0`, `net11.0` |
 | `Wolfgang.AuditTrail.TestKit.Xunit` | `netstandard2.0`, `net8.0`, `net10.0`, `net11.0` |
 
 The `audittrail` CLI (`src/Wolfgang.AuditTrail.Cli`) targets `net10.0` and is built from source; it isn't published to NuGet (see [Packages](#-packages)).
@@ -187,11 +189,12 @@ See each package's NuGet page for the authoritative per-TFM compatibility matrix
 
 ## 🧪 Testing
 
-Eleven test projects + the shipped TestKit contract base, spanning unit, integration, and specialty suites:
+Twelve test projects + the shipped TestKit contract base, spanning unit, integration, and specialty suites:
 
 - **`tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit`** — SQLite in-memory, fast, runs on every PR.
 - **`tests/Wolfgang.AuditTrail.Cli.Tests.Unit`** — CLI command/option parsing and error-path coverage.
 - **`tests/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Unit`** — unit tests for the Npgsql `COPY` bulk writer.
+- **`tests/Wolfgang.AuditTrail.AspNetCore.Tests.Unit`** — unit tests for the ASP.NET Core user provider.
 - **`tests/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Integration`** — the `COPY` bulk writer against a real PostgreSQL container. Opt-in via `RunIntegrationTests=true`.
 - **`tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Integration`** — Testcontainers against SQL Server 2022, PostgreSQL 16, MySQL 8.0, Oracle and Db2. Opt-in via `RunIntegrationTests=true`; the dedicated [`integration.yaml`](./.github/workflows/integration.yaml) workflow runs them on Linux with Docker pre-installed.
 - **`tests/Wolfgang.AuditTrail.EntityFrameworkCore.Schema.Tests.Integration`** — schema-installer/migrator behavior against real provider containers.

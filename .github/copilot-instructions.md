@@ -18,9 +18,11 @@ root/
 │   ├── Wolfgang.AuditTrail.Abstractions/          # Shared contracts, no EF Core dependency
 │   ├── Wolfgang.AuditTrail.EntityFrameworkCore/   # AuditingDbContext, interceptor, serializers, schema installer
 │   ├── Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/ # Optional PostgreSQL COPY bulk writer
+│   ├── Wolfgang.AuditTrail.AspNetCore/            # Optional ASP.NET Core signed-in-user provider
 │   ├── Wolfgang.AuditTrail.Cli/                   # `audittrail migrate` CLI (not yet packed/published)
 │   └── Wolfgang.AuditTrail.TestKit.Xunit/         # Shipped xunit contract-test base for custom serializers
 ├── tests/
+│   ├── Wolfgang.AuditTrail.AspNetCore.Tests.Unit/
 │   ├── Wolfgang.AuditTrail.Cli.Tests.Unit/
 │   ├── Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit/       # SQLite in-memory, runs on every PR
 │   ├── Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Unit/
@@ -79,5 +81,5 @@ pwsh ./scripts/format.ps1           # apply fixes
 
 - Follow `.editorconfig` (Allman braces, file-scoped namespaces, 4-space indent) and CLAUDE.md-style conventions already present throughout `src/` — 3 blank lines between members, multi-line argument lists with the opening paren on its own line.
 - New async code must carry `ConfigureAwait(false)` on every `await` (including `await foreach`), thread `CancellationToken` through, and never use sync I/O — `BannedSymbols.txt` enforces this.
-- Public API changes need a corresponding entry in `PublicAPI.Unshipped.txt` for the affected project (Abstractions, EntityFrameworkCore, EntityFrameworkCore.Npgsql, and TestKit.Xunit all run `Microsoft.CodeAnalysis.PublicApiAnalyzers`).
+- Public API changes need a corresponding entry in `PublicAPI.Unshipped.txt` for the affected project (Abstractions, AspNetCore, EntityFrameworkCore, EntityFrameworkCore.Npgsql, and TestKit.Xunit all run `Microsoft.CodeAnalysis.PublicApiAnalyzers`).
 - Before submitting changes: `dotnet build -c Release` (0 warnings), `dotnet test -c Release`, and `dotnet format --verify-no-changes` should all pass locally — CI runs the same gates plus the full 3-OS matrix.

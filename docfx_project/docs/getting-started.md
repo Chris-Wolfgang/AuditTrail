@@ -99,7 +99,7 @@ current request or job, not in the constructor.
 | Desktop, console or service running as the user | `EnvironmentAuditUserProvider` (OS account; `includeDomain: true` for `DOMAIN\name`) |
 | App that sets `Thread.CurrentPrincipal` (WPF/WinForms sign-in, WCF, jobs run as a user) | `CurrentPrincipalAuditUserProvider` (optional fallback id, otherwise it throws) |
 | Job, import or seeding under one known identity; tests | `FixedAuditUserProvider` |
-| ASP.NET Core | your own provider reading `IHttpContextAccessor` (a prebuilt one is planned, #746) |
+| ASP.NET Core | `HttpContextAuditUserProvider`, from the `Wolfgang.AuditTrail.AspNetCore` package |
 
 ```csharp
 // A provider with constructor arguments is registered as an instance first;
@@ -109,16 +109,20 @@ services.AddEfCoreAuditing<FixedAuditUserProvider>();
 ```
 
 ```csharp
-// ASP.NET Core: read the signed-in user on each save.
-public sealed class HttpContextUserProvider(IHttpContextAccessor accessor) : IAuditUserProvider
+// ASP.NET Core: record the user signed in to the current request.
+services.AddHttpContextAuditUser(options =>
 {
-    public AuditUser GetCurrentUser()
-        => new(accessor.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous");
-}
-
-services.AddHttpContextAccessor();
-services.AddEfCoreAuditing<HttpContextUserProvider>();
+    options.FallbackUserId = "anonymous"; // omit to fail a save when nobody is signed in
+});
+services.AddEfCoreAuditing<HttpContextAuditUserProvider>();
 ```
+
+`HttpContextAuditUserProvider` records the `ClaimTypes.NameIdentifier` claim, or the identity's
+name when the user has no such claim. Set `UserIdClaimType` to read another claim (`"sub"` for
+JWTs with `MapInboundClaims = false`) and `OnBehalfOfClaimType` to record an impersonated user.
+`FallbackUserId` covers anonymous requests and saves outside a request, such as in a background
+service. A signed-in user with neither the claim nor a name fails the save rather than being
+recorded as the fallback.
 
 A provider registered as scoped by hand can't be used by a pooled or factory-built context,
 because those build their options once from the root provider; `UseAuditing` says so when it

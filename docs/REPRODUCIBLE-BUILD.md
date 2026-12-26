@@ -86,6 +86,7 @@ metadata. Up to v0.4.1 it is `Copyright (c) Chris Wolfgang` (no year), set in ea
    dotnet pack src/Wolfgang.AuditTrail.Abstractions/Wolfgang.AuditTrail.Abstractions.csproj -c Release -p:ContinuousIntegrationBuild=true
    dotnet pack src/Wolfgang.AuditTrail.EntityFrameworkCore/Wolfgang.AuditTrail.EntityFrameworkCore.csproj -c Release -p:ContinuousIntegrationBuild=true
    dotnet pack src/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.csproj -c Release -p:ContinuousIntegrationBuild=true
+   dotnet pack src/Wolfgang.AuditTrail.AspNetCore/Wolfgang.AuditTrail.AspNetCore.csproj -c Release -p:ContinuousIntegrationBuild=true
    dotnet pack src/Wolfgang.AuditTrail.TestKit.Xunit/Wolfgang.AuditTrail.TestKit.Xunit.csproj -c Release -p:ContinuousIntegrationBuild=true
    ```
 
