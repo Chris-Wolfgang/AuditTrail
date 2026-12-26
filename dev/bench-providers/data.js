@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798320280633,
+  "lastUpdate": 1798320283697,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -13994,6 +13994,42 @@ window.BENCHMARK_DATA = {
             "value": 32183828.166666668,
             "unit": "ns",
             "range": "± 1664176.3911005147"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a8596886765ffea10cf9f24be9ef72239fffeebd",
+          "message": "ci(benchmarks): steady the per-PR benchmark timings (#758)\n\nThe \"Benchmark delta vs base\" check compared runs in which .NET was still\nswapping quick code for optimised code, so it often failed on PRs that\nchanged nothing it measures. Turn tiered compilation off for both runs.\n\nNoise measured on one commit compared with itself (18 benchmarks, 2 runners,\n3 passes each, 216 ordered pairs per setting):\n\n| Setting                        | Pairs over threshold | Largest difference |\n|--------------------------------|----------------------|--------------------|\n| default                        | 12                   | 191%               |\n| DOTNET_TieredPGO=0             | 4                    | 36%                |\n| DOTNET_TieredCompilation=0     | 0                    | 7%                 |\n\nThe benchmarks also finish faster this way, so the 500us floor would hide\nreal slowdowns in the small ones. Lower it to 100us.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-26T16:16:31-05:00",
+          "tree_id": "a7acbc4d765a567dca956403d6bdf8b2ea06d09e",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/a8596886765ffea10cf9f24be9ef72239fffeebd"
+        },
+        "date": 1798320282486,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6517194.833333333,
+            "unit": "ns",
+            "range": "± 379514.37754231837"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 34777662.833333336,
+            "unit": "ns",
+            "range": "± 1344697.2988529177"
           }
         ]
       }
