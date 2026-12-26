@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798320289203,
+  "lastUpdate": 1798325039833,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -22176,6 +22176,138 @@ window.BENCHMARK_DATA = {
             "value": 37040597.46666667,
             "unit": "ns",
             "range": "± 652161.1972472611"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7fe0e0068a3b3d92a7ece1087938d0064a62e4de",
+          "message": "feat: IAuditRowsWrittenHook, called after the audit rows are written and before commit (#752)\n\n* feat: IAuditRowsWrittenHook, called after the audit rows are written and before commit\n\nA hook for work that must commit with the data and its history, such as an\noutbox entry carrying copies of the audit rows (n-tier-architecture#131).\n\n- IAuditRowsWrittenHook: OnAuditRowsWritten (SaveChanges) and\n  OnAuditRowsWrittenAsync (SaveChangesAsync), given AuditRowsWrittenEventData:\n  the DbContext, the save's audit TransactionId and the headers with their\n  details.\n- Both paths: AuditSaveChangesInterceptor and AuditingDbContext each gain a\n  constructor that takes the hooks; UseAuditing resolves every registered\n  hook from DI, in registration order.\n- Runs inside AuditTrail's own transaction, or the caller's when one is\n  open. Entities a hook adds are saved in that transaction as part of the\n  audit pass, so they are not audited.\n- A throwing hook rolls back the data, the audit rows and its own writes.\n  Changing, adding or removing an audit row fails the save\n  (InvalidOperationException) and rolls it back.\n- Not called when a save produced no audit rows.\n- AuditingDbContext under a retrying strategy: the audit rows are accepted\n  before the hooks run, so their own save cannot insert them twice. A failed\n  attempt detaches its audit rows by TransactionId and undoes what the hooks\n  left pending, even when a hook threw part-way, and the retry runs the\n  hooks again. ChangeTrackerSnapshot.DetachAuditRows replaces\n  DetachAddedAuditEntities.\n\nTests (AuditRowsWrittenHookTests, 39): both paths, sync and async: the hook\nsees the transaction id and rows inside the open transaction; its entities\nare saved without audit rows; a throwing hook and a changed audit row roll\neverything back; no audit rows means no call; a hook saving its own\nentities is not audited or called again; a caller's rollback takes the\nhook's writes; registration order; a retried save discards the failed\nattempt's adds, edits and deletes; a commit that fails for good leaves\nnothing tracked; UseAuditing passes DI hooks; null hooks and null event\ndata arguments are rejected. Removing the undo fails 6 of them.\n\nDocExampleCompilationTests' exact list gains IAuditRowsWrittenHook.cs.\n\nLocally: unit net6.0 435, net8.0 520, net10.0 523, net11.0 521; doc\nexamples 28; Npgsql unit 41; provider integration net10.0 34 and net8.0 9; solution build 0 warnings; test assembly 100%\nline coverage, src uncovered lines unchanged.\n\nCloses #687\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* refactor: clear the InspectCode findings on the post-write hook\n\nCollect the save's header ids with LINQ, compare the full entity type name\ninstead of splitting it, pass the null hook without an array, and make the\ntest exception public.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-26T17:30:56-05:00",
+          "tree_id": "fa1e2549220fa389e2ddd1d25fad33aa1350b311",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/7fe0e0068a3b3d92a7ece1087938d0064a62e4de"
+        },
+        "date": 1798325038401,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 535123.1296296297,
+            "unit": "ns",
+            "range": "± 14549.125274124395"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1402934.5,
+            "unit": "ns",
+            "range": "± 19829.81623717174"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 818975.6176470588,
+            "unit": "ns",
+            "range": "± 16260.655133182492"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 3996294.063829787,
+            "unit": "ns",
+            "range": "± 429019.62392436736"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 670974.6111111111,
+            "unit": "ns",
+            "range": "± 14141.892290134008"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1655746.2857142857,
+            "unit": "ns",
+            "range": "± 26998.52480351351"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1260227.9666666666,
+            "unit": "ns",
+            "range": "± 14924.46225815986"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 10197655.448453609,
+            "unit": "ns",
+            "range": "± 1384071.6888272937"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 2426601.5,
+            "unit": "ns",
+            "range": "± 41942.98952882811"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 17037032.525252525,
+            "unit": "ns",
+            "range": "± 5528916.250546726"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 2400801.5,
+            "unit": "ns",
+            "range": "± 29126.470111681345"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 14852965.287878787,
+            "unit": "ns",
+            "range": "± 3456339.776651316"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 6285535.425531914,
+            "unit": "ns",
+            "range": "± 570465.6462217263"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 23533734.46,
+            "unit": "ns",
+            "range": "± 14890051.515789915"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 14027427.302083334,
+            "unit": "ns",
+            "range": "± 1804905.9125405294"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 18980727.797468353,
+            "unit": "ns",
+            "range": "± 3761275.082476728"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 9058033.025252525,
+            "unit": "ns",
+            "range": "± 1767492.136641247"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 20472028.833333332,
+            "unit": "ns",
+            "range": "± 7831753.966566586"
           }
         ]
       }
