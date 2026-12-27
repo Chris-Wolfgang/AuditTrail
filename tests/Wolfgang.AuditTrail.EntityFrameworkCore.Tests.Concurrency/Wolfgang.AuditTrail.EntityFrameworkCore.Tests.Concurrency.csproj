@@ -31,7 +31,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Coyote" Version="1.7.11" />
     <PackageReference Include="Microsoft.Coyote.Test" Version="1.7.11" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
     <!--
       Pin the SQLite native bundle to a version without GHSA-2m69-gcr7-jv3q.
       Matches the pin in examples/Wolfgang.AuditTrail.EntityFrameworkCore.Example.Console.
