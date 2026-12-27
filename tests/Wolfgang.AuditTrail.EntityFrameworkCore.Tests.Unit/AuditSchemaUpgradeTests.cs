@@ -606,7 +606,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
         var add = Assert.IsType<AddColumnOperation>(Assert.Single(AuditSchemaUpgrades.Instance.StepFrom(3, upgradeContext)));
 
-        Assert.Equal(true, add[AuditMigrationsOptions.SqlServerSparseAnnotation]);
+        Assert.True(Assert.IsType<bool>(add[AuditMigrationsOptions.SqlServerSparseAnnotation]));
     }
 
 
