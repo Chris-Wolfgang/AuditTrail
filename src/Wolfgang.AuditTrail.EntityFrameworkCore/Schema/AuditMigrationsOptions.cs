@@ -36,4 +36,30 @@ public sealed class AuditMigrationsOptions
     /// </para>
     /// </remarks>
     public bool SparseOccurredAtUtc { get; set; }
+
+
+
+    /// <summary>
+    /// Compresses the audit header and detail tables and their indexes after they are
+    /// created or upgraded. Default <see cref="AuditTableCompression.None"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Audit data is written once, read rarely and repetitive, so it compresses well, at a
+    /// CPU cost on every write. SQL Server uses <c>DATA_COMPRESSION</c> (every edition since
+    /// 2016 SP1); MySQL and MariaDB use <c>ROW_FORMAT=COMPRESSED</c> for either mode. Other
+    /// providers (PostgreSQL, SQLite) have no table-level compression and ignore it.
+    /// </para>
+    /// <para>
+    /// <b>Existing tables are rebuilt.</b> A table that is not yet compressed this way is
+    /// rebuilt, which takes time on a large audit table and can block writes to it. SQL
+    /// Server rebuilds <c>ONLINE</c> on editions that support it (Enterprise, Developer,
+    /// Azure SQL). A table already compressed this way is left alone, so running the
+    /// migrator again does nothing.
+    /// </para>
+    /// <para>
+    /// It runs whether or not the schema version changed, outside the schema transaction.
+    /// </para>
+    /// </remarks>
+    public AuditTableCompression Compression { get; set; }
 }

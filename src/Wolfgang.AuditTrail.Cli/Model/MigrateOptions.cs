@@ -1,3 +1,5 @@
+using Wolfgang.AuditTrail.Schema;
+
 namespace Wolfgang.AuditTrail.Cli.Model;
 
 
@@ -19,6 +21,7 @@ namespace Wolfgang.AuditTrail.Cli.Model;
 /// SQL Server only: create <c>AuditHeader.OccurredAtUtc</c> as a <c>SPARSE</c> column.
 /// Other providers ignore it.
 /// </param>
+/// <param name="Compression">How to compress the audit tables; <see cref="AuditTableCompression.None"/> leaves them as they are.</param>
 internal sealed record MigrateOptions
 (
     string ConnectionString,
@@ -27,5 +30,6 @@ internal sealed record MigrateOptions
     string HeaderTableName,
     string DetailTableName,
     bool DryRun,
-    bool SparseOccurredAtUtc = false
+    bool SparseOccurredAtUtc = false,
+    AuditTableCompression Compression = AuditTableCompression.None
 );

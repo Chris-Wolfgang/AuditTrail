@@ -100,6 +100,63 @@ public sealed class SqlServerAuditSchemaMigratorTests
 
 
 
+    [Theory]
+    [InlineData(AuditTableCompression.Row, "ROW")]
+    [InlineData(AuditTableCompression.Page, "PAGE")]
+    public async Task A_compressed_install_compresses_both_audit_tables_and_their_indexes(AuditTableCompression compression, string expected)
+    {
+        await using var context = await CreateMigrationsContextAsync(new AuditMigrationsOptions { Compression = compression });
+
+        await AuditSchemaMigrator.RunAsync(context);
+
+        Assert.Equal([expected], await CompressionModesAsync(context));
+    }
+
+
+
+    /// <summary>
+    /// Compression is checked on every run, so turning it on for a database whose schema is
+    /// already current rebuilds its tables, and a second run leaves them as they are.
+    /// </summary>
+    [Fact]
+    public async Task Compression_asked_for_on_a_current_schema_is_applied_and_a_second_run_keeps_it()
+    {
+        string connectionString;
+        await using (var plain = await CreateMigrationsContextAsync(new AuditMigrationsOptions()))
+        {
+            await AuditSchemaMigrator.RunAsync(plain);
+            Assert.Equal(["NONE"], await CompressionModesAsync(plain));
+            connectionString = plain.Database.GetConnectionString()!;
+        }
+
+        for (var run = 0; run < 2; run++)
+        {
+            await using var compressed = CreateMigrationsContext(connectionString, new AuditMigrationsOptions { Compression = AuditTableCompression.Page });
+            await AuditSchemaMigrator.RunAsync(compressed);
+            Assert.Equal(["PAGE"], await CompressionModesAsync(compressed));
+        }
+    }
+
+
+
+    /// <summary>
+    /// The dry-run script compresses tables it creates earlier in the same batch, so it can
+    /// be applied as one script.
+    /// </summary>
+    [Fact]
+    public async Task A_compressed_dry_run_script_applied_as_one_batch_installs_compressed_tables()
+    {
+        await using var context = await CreateMigrationsContextAsync(new AuditMigrationsOptions { Compression = AuditTableCompression.Page });
+
+        var script = await AuditSchemaMigrator.RunAsync(context, dryRun: true);
+        await context.Database.ExecuteSqlRawAsync(script);
+
+        Assert.Contains("DATA_COMPRESSION = PAGE", script, StringComparison.Ordinal);
+        Assert.Equal(["PAGE"], await CompressionModesAsync(context));
+    }
+
+
+
     [Fact]
     public Task Concurrent_runs_against_an_empty_database_all_succeed()
     {
@@ -113,7 +170,14 @@ public sealed class SqlServerAuditSchemaMigratorTests
 
 
 
-    private async Task<AuditMigrationsDbContext> CreateSparseContextAsync(bool sparse)
+    private Task<AuditMigrationsDbContext> CreateSparseContextAsync(bool sparse)
+    {
+        return CreateMigrationsContextAsync(new AuditMigrationsOptions { SparseOccurredAtUtc = sparse });
+    }
+
+
+
+    private async Task<AuditMigrationsDbContext> CreateMigrationsContextAsync(AuditMigrationsOptions migrationsOptions)
     {
         string connectionString;
         await using (var probe = await _fixture.CreateContextAsync(BuildOptions()))
@@ -121,11 +185,33 @@ public sealed class SqlServerAuditSchemaMigratorTests
             connectionString = probe.Database.GetConnectionString()!;
         }
 
+        return CreateMigrationsContext(connectionString, migrationsOptions);
+    }
+
+
+
+    private static AuditMigrationsDbContext CreateMigrationsContext(string connectionString, AuditMigrationsOptions migrationsOptions)
+    {
         var options = new DbContextOptionsBuilder<AuditMigrationsDbContext>()
             .UseSqlServer(connectionString)
             .Options;
 
-        return new AuditMigrationsDbContext(options, BuildOptions(), new AuditMigrationsOptions { SparseOccurredAtUtc = sparse });
+        return new AuditMigrationsDbContext(options, BuildOptions(), migrationsOptions);
+    }
+
+
+
+    // The distinct compression modes of every partition of the header and detail tables
+    // (their heaps or clustered indexes and every other index).
+    private static async Task<List<string>> CompressionModesAsync(AuditMigrationsDbContext context)
+    {
+        return await context.Database
+            .SqlQueryRaw<string>
+            (
+                "SELECT DISTINCT p.data_compression_desc AS [Value] FROM sys.partitions p " +
+                "WHERE p.object_id IN (OBJECT_ID(N'dbo.AuditHeader'), OBJECT_ID(N'dbo.AuditDetail'))"
+            )
+            .ToListAsync();
     }
 
 

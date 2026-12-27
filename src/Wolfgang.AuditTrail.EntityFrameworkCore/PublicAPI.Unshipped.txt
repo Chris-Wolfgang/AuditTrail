@@ -30,3 +30,9 @@ Wolfgang.AuditTrail.Schema.AuditMigrationsOptions
 Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.AuditMigrationsOptions() -> void
 Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc.get -> bool
 Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc.set -> void
+Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression.get -> Wolfgang.AuditTrail.Schema.AuditTableCompression
+Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression.set -> void
+Wolfgang.AuditTrail.Schema.AuditTableCompression
+Wolfgang.AuditTrail.Schema.AuditTableCompression.None = 0 -> Wolfgang.AuditTrail.Schema.AuditTableCompression
+Wolfgang.AuditTrail.Schema.AuditTableCompression.Page = 2 -> Wolfgang.AuditTrail.Schema.AuditTableCompression
+Wolfgang.AuditTrail.Schema.AuditTableCompression.Row = 1 -> Wolfgang.AuditTrail.Schema.AuditTableCompression

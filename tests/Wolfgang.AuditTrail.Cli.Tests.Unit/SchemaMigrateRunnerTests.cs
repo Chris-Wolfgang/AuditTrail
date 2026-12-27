@@ -4,6 +4,7 @@ using Npgsql;
 using Wolfgang.AuditTrail.Cli.Model;
 using Wolfgang.AuditTrail.Cli.Service;
 using Wolfgang.AuditTrail.Cli.Tests.Unit.TestSupport;
+using Wolfgang.AuditTrail.Schema;
 using Xunit;
 
 namespace Wolfgang.AuditTrail.Cli.Tests.Unit;
@@ -237,6 +238,38 @@ public sealed class SchemaMigrateRunnerTests : IDisposable
         await RunAsync(options, console);
 
         Assert.Contains("ignored: --sparse-occurred-at applies to SQL Server only", console.StdErr, StringComparison.Ordinal);
+        Assert.Contains(HeaderTable, await TableNamesAsync());
+    }
+
+
+
+    [Fact]
+    public async Task A_compress_request_on_sql_server_is_reported_with_the_rebuild_warning()
+    {
+        using var console = new StringConsole();
+        var options = SqliteOptions(dryRun: true) with
+        {
+            Provider = DatabaseProvider.SqlServer,
+            ConnectionString = "Server=tcp:127.0.0.1,1;Database=audit;Connect Timeout=2;ConnectRetryCount=0;Encrypt=true",
+            Compression = AuditTableCompression.Page,
+        };
+
+        await Assert.ThrowsAnyAsync<Exception>(() => RunAsync(options, console));
+
+        Assert.Contains("Compression:   Page (a table not yet compressed this way is rebuilt", console.StdErr, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public async Task A_compress_request_on_sqlite_is_ignored_with_a_message_and_the_install_still_runs()
+    {
+        using var console = new StringConsole();
+        var options = SqliteOptions(dryRun: false) with { Compression = AuditTableCompression.Row };
+
+        await RunAsync(options, console);
+
+        Assert.Contains("Compression:   ignored: this provider has no table-level compression", console.StdErr, StringComparison.Ordinal);
         Assert.Contains(HeaderTable, await TableNamesAsync());
     }
 
