@@ -185,7 +185,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     /// <param name="guidProvider">
     /// Supplies <c>AuditHeader.HeaderId</c> and the per-save audit transaction id.
     /// <c>null</c> (the default) uses time-ordered GUID v7 values stamped with
-    /// <paramref name="timeProvider"/>'s clock, so new rows append to the key indexes.
+    /// <paramref name="timeProvider"/>'s clock, so new rows append to the key indexes
+    /// (except on SQL Server, which sorts GUIDs by their last bytes first).
     /// </param>
     public AuditSaveChangesInterceptor
     (
