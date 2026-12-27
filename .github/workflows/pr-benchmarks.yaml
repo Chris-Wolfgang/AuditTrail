@@ -42,17 +42,17 @@ concurrency:
 env:
   TIME_THRESHOLD_PCT: '20'
   ALLOC_THRESHOLD_PCT: '50'
-  # A percentage-only threshold flags the smallest/fastest benchmarks the
-  # hardest: this suite runs entirely against in-memory SQLite, so every
-  # measurement is already small (low-ms range), and a shared-runner GC pause
-  # or a neighboring job stealing CPU for a fraction of a millisecond reads as
-  # a large percentage swing. Require the ABSOLUTE mean delta to also clear
-  # this floor before something counts as regressed, so noise on the fastest
-  # benchmarks can't trip the gate on percentage alone. 500us was chosen to
-  # sit below the total wall-clock time of the smallest real (BatchSize: 1)
-  # operations in this suite, so a genuine regression there still has room to
-  # clear it.
-  TIME_ABS_FLOOR_NS: '500000'
+  # Compile every method fully optimised on its first call, in both runs. By default
+  # .NET starts with quick code and swaps in optimised code while the program runs.
+  # These benchmarks time one save per iteration, so when that swap happened decided
+  # the result: the same commit compared with itself differed by up to 191%. With
+  # this setting it differed by at most 7%, and no comparison passed the thresholds.
+  # The numbers are for comparing two commits, not for quoting: they leave out the
+  # gains an app gets from tiered compilation.
+  DOTNET_TieredCompilation: '0'
+  # The mean must also be slower by this much. It keeps a few microseconds on the
+  # smallest benchmarks (about 260us) from counting as a regression.
+  TIME_ABS_FLOOR_NS: '100000'
   BENCH_FILTER: '*Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks*'
   BENCH_PROJECT: benchmarks/Wolfgang.AuditTrail.EntityFrameworkCore.Benchmarks/Wolfgang.AuditTrail.EntityFrameworkCore.Benchmarks.csproj
   # --framework net10.0 below is added ahead of #272, which will multi-target
@@ -203,7 +203,7 @@ jobs:
           fi
 
       - name: Comment delta table on PR
-        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: perf-delta
           message: |
