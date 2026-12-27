@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798325039833,
+  "lastUpdate": 1798337842990,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -22308,6 +22308,138 @@ window.BENCHMARK_DATA = {
             "value": 20472028.833333332,
             "unit": "ns",
             "range": "± 7831753.966566586"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4c53321b4c60c96f6f9dee1fa4a690981c574cd4",
+          "message": "feat: AuditOptions.SaveMode, audit rows in the same save as the data (#757)\n\n* feat: AuditOptions.SaveMode, audit rows in the same save as the data (#688)\n\nAuditSaveMode.TwoPass (default, unchanged), Automatic and SinglePass. In\none-save mode the header and detail rows are added to the change tracker\nbefore the save, so one SaveChanges writes data and history atomically,\nwith no transaction of AuditTrail's own and under EF Core's own execution\nstrategy (its retries reuse the same tracked rows).\n\n- Decision per entity type, from the finished model, stored on the\n  AuditEntityPlan (part 1): a key or audited property needs the database\n  when it is generated and is not a Guid EF Core generates in the app (a\n  key generated on add, or a property with a value generator, with no\n  default or computed SQL and no default value), or is a foreign key to\n  such a key. Found while testing: EF Core leaves a non-key Guid marked\n  ValueGeneratedOnAdd() with no generator to the database, so the issue's\n  \"Guid OnAdd with no default SQL\" rule is narrowed to that. HiLo and\n  sequences count as two passes.\n- Automatic: one save unless a type in the save needs two or the bulk\n  writer applies. SinglePass: never the bulk writer; the first save on a\n  model with offending members throws once per save with every\n  Type.Property listed (computed once per model, runtime annotation).\n- Both paths. AuditingDbContext: SaveSinglePass(Async). Interceptor:\n  SavingChanges adds the rows; failure hooks detach them; a later save\n  also drops rows a save left behind when an interceptor after ours threw.\n- #687 hooks in one-save mode run just before the save with the rows\n  final but Added; what they add joins the save; the read-only check\n  compares the rows with a copy taken first (count, state, values); a hook\n  that calls SaveChanges fails the save; a failed save undoes only what\n  the hooks did and the audit rows, leaving the user's entries pending.\n- acceptAllChangesOnSuccess: false works in one-save mode (the rows are\n  part of that save and are accepted with it).\n- Caveat (documented on SaveMode): in one-save mode AuditingDbContext\n  captures before SavingChanges interceptors run, as the interceptor\n  always has.\n\nTests (AuditSaveModeTests, both paths, sync and async): TwoPass saves\ntwice; Automatic once for app-generated values (insert/update/delete) and\ntwice for identity, default SQL, computed, rowversion and a foreign key to\nan identity key, recording the database's value; a mixed save twice;\nSinglePass throws listing every member; SinglePass skips the bulk writer,\nAutomatic keeps it; a failed one-save leaves no data or audit rows and a\nretry writes one set; caller-transaction rollback; a retrying execution\nstrategy; acceptAllChangesOnSuccess: false; hooks see the final rows in\neach mode, their writes join the save, tampering and saving fail, a throw\nis undone. AuditSavePlannerTests: each generated-value rule (sequence-style\nlong included; SQLite has no sequences, so that one is checked on the\nmodel), EF Core's Guid generation premise, keyless types, and the\nsingle-pass check computed once per model.\n\nUnit: net6 542, net8 634, net10 638, net11 636 passing; test assembly line\ncoverage 100% on every TFM. Not run here: provider integration tests\n(SQL Server / PostgreSQL / MySQL) in one-save mode.\n\nCloses #688\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: clear the InspectCode findings on the save mode tests\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* refactor: number AuditSaveMode TwoPass, SinglePass, Automatic\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-26T21:08:56-05:00",
+          "tree_id": "1ffb0a6934a2bb358bb89ac8bf7552f465daa0fb",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4c53321b4c60c96f6f9dee1fa4a690981c574cd4"
+        },
+        "date": 1798337841770,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 596973.0625,
+            "unit": "ns",
+            "range": "± 71035.254624997"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1119940.0526315789,
+            "unit": "ns",
+            "range": "± 23890.340896767102"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 752018.1382978724,
+            "unit": "ns",
+            "range": "± 80111.79203585279"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 2111694.625,
+            "unit": "ns",
+            "range": "± 39160.713988851974"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 682904.5963855422,
+            "unit": "ns",
+            "range": "± 54307.37722998923"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1768834.142857143,
+            "unit": "ns",
+            "range": "± 314481.29186525085"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 910505.4615384615,
+            "unit": "ns",
+            "range": "± 24025.296630394838"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 4031129.8333333335,
+            "unit": "ns",
+            "range": "± 37852.3072800621"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1558800.5333333334,
+            "unit": "ns",
+            "range": "± 27511.627058564234"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 10635093.790697675,
+            "unit": "ns",
+            "range": "± 1136891.2534759308"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 1762061.16,
+            "unit": "ns",
+            "range": "± 230194.2347891801"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 9305871.634615384,
+            "unit": "ns",
+            "range": "± 381482.46304143267"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 2696251.466666667,
+            "unit": "ns",
+            "range": "± 41715.2187283296"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 16738579.82,
+            "unit": "ns",
+            "range": "± 6952599.400082565"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 8347905.736842105,
+            "unit": "ns",
+            "range": "± 1183378.5743844686"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 21671844.75252525,
+            "unit": "ns",
+            "range": "± 14092870.11885605"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 4244508.461538462,
+            "unit": "ns",
+            "range": "± 33266.92059843478"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 21219528.97,
+            "unit": "ns",
+            "range": "± 13035006.482738115"
           }
         ]
       }
