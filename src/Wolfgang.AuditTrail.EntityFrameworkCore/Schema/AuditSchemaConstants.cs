@@ -42,7 +42,11 @@ public static class AuditSchemaConstants
     /// upgrade that assembly still holds the old version until it is rebuilt. Use
     /// <see cref="LatestSchemaVersion"/>, which is read at run time.
     /// </remarks>
+    // S1133: deprecated on purpose; removing a public constant is a breaking change, so it
+    // stays until a later minor release.
+#pragma warning disable S1133
     [Obsolete("Use AuditSchemaConstants.LatestSchemaVersion: a constant is copied into the calling assembly at compile time and goes stale when the library is upgraded.")]
+#pragma warning restore S1133
     public const int CurrentSchemaVersion = SchemaVersion;
 
 
