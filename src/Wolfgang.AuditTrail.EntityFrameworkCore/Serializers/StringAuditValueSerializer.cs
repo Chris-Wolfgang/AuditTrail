@@ -22,13 +22,21 @@ namespace Wolfgang.AuditTrail.Serializers;
 ///   <item><description><see cref="Guid"/> uses the <c>"D"</c> format (32 digits separated by hyphens).</description></item>
 ///   <item><description><see cref="bool"/> renders as <c>True</c> / <c>False</c>.</description></item>
 ///   <item><description><c>byte[]</c> is base64-encoded.</description></item>
+///   <item><description><see cref="Uri"/> is stored as its original string.</description></item>
 ///   <item><description>Enums use <see cref="Enum.ToString()"/> (the symbolic name); the discriminator records the enum's assembly-qualified type name (not the bare full type name — <c>Type.GetType</c> can't resolve a bare full name for a consumer-assembly enum). When the enum type cannot be resolved at decode time (for example because trimming removed it), <see cref="Decode"/> returns the stored symbolic name as text.</description></item>
 ///   <item><description><c>null</c> writes SQL <c>NULL</c>; the discriminator still records the declared CLR type.</description></item>
 /// </list>
 /// <para>
 /// <see cref="Decode"/> returns the original CLR type for every discriminator listed above. Any other
-/// type (for example <c>Half</c> or <c>Int128</c>) is encoded through
-/// <see cref="IFormattable"/> or <see cref="object.ToString()"/> and decodes back as its <see cref="string"/> text.
+/// <see cref="IFormattable"/> type (for example <c>Half</c> or <c>Int128</c>) is encoded through
+/// <see cref="IFormattable"/> with the invariant culture and decodes back as its <see cref="string"/> text.
+/// </para>
+/// <para>
+/// Any other type, such as a collection (<c>string[]</c>, <c>List&lt;int&gt;</c>) or a class, is not
+/// recorded: <see cref="Encode"/> throws <see cref="NotSupportedException"/> rather than store the
+/// type's name in place of its value, and the save fails. Mark such a property <c>[NotAudited]</c>,
+/// map it through a value converter to a supported type, or register an
+/// <see cref="IAuditValueSerializer"/> that handles it.
 /// </para>
 /// <para>
 /// Rows written before <see cref="DateOnly"/> and <see cref="TimeOnly"/> moved to the <c>"o"</c> format
@@ -51,6 +59,9 @@ public sealed class StringAuditValueSerializer : IAuditValueSerializer
     public IReadOnlyList<AuditValueColumn> Columns => _columns;
 
     /// <inheritdoc />
+    /// <exception cref="NotSupportedException">
+    /// <paramref name="value"/> is of a type this serializer does not record (see the remarks).
+    /// </exception>
     public string Encode(object? value, Type clrType, IAuditValueWriter writer)
     {
         ArgumentNullException.ThrowIfNull(clrType);
@@ -89,8 +100,14 @@ public sealed class StringAuditValueSerializer : IAuditValueSerializer
             TimeSpan ts => ts.ToString("c", CultureInfo.InvariantCulture),
             char c => c.ToString(),
             byte[] bytes => Convert.ToBase64String(bytes),
+            Uri uri => uri.OriginalString,
             IFormattable formattable => formattable.ToString(format: null, CultureInfo.InvariantCulture),
-            _ => value.ToString() ?? string.Empty,
+            _ => throw new NotSupportedException
+            (
+                $"{nameof(StringAuditValueSerializer)} cannot record a value of type {value.GetType().FullName}: " +
+                "its text would be the type's name, not its value. Mark the property [NotAudited], map it to a " +
+                "supported type with a value converter, or register an IAuditValueSerializer that handles it."
+            ),
         };
     }
 
@@ -144,6 +161,7 @@ public sealed class StringAuditValueSerializer : IAuditValueSerializer
             "TimeSpan" => TimeSpan.ParseExact(text, "c", CultureInfo.InvariantCulture),
             "Char" => char.Parse(text),
             "Bytes" => Convert.FromBase64String(text),
+            "Uri" => new Uri(text, UriKind.RelativeOrAbsolute),
             _ => text,
         };
     }

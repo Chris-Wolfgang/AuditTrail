@@ -80,7 +80,10 @@ public class AuditHeader
 
 
 
-    /// <summary>CLR full type name of the audited entity.</summary>
+    /// <summary>
+    /// CLR full type name of the audited entity; for a shared-type entity (such as an implicit
+    /// many-to-many join), EF Core's name for the entity type.
+    /// </summary>
     public string EntityType { get; set; } = string.Empty;
 
 
