@@ -310,6 +310,7 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
 
 
 
+    /// <summary>The provider's SQL generation helper, which this upgrade can't do without.</summary>
     /// <exception cref="InvalidOperationException">If the context carries no SQL generation helper.</exception>
     private static ISqlGenerationHelper RequireSql(AuditSchemaUpgradeContext context)
         => context.Sql
