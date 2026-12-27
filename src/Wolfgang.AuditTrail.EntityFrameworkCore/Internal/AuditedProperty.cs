@@ -15,6 +15,7 @@ internal sealed class AuditedProperty
 
 
 
+    /// <summary>Describes a property of the entity itself or of a complex type inside it.</summary>
     /// <param name="metadata">The property.</param>
     /// <param name="columnName">Its mapped column name.</param>
     /// <param name="complexPath">
@@ -31,7 +32,8 @@ internal sealed class AuditedProperty
 
 
 
-    /// <param name="metadata">A property of the entity itself.</param>
+    /// <summary>Describes a property of the entity itself.</summary>
+    /// <param name="metadata">The property.</param>
     /// <param name="columnName">Its mapped column name.</param>
     public AuditedProperty(IProperty metadata, string columnName)
     {
