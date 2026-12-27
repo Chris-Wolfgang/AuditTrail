@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798408687039,
+  "lastUpdate": 1798408691302,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -14426,6 +14426,42 @@ window.BENCHMARK_DATA = {
             "value": 82178768.33333333,
             "unit": "ns",
             "range": "± 10501732.078688368"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e8b05e87798c89df8ea0ab18939d46be306528b2",
+          "message": "feat(capture): [AuditName] and HasAuditName() keep a history's name after a rename (#780)\n\n* feat(capture): [AuditName] and HasAuditName() keep a history's name after a rename\n\nImplements the decisions on #738:\n- On an entity, the audit name replaces AuditHeader.EntityType only;\n  EntityTable stays the mapped table.\n- On a property, it replaces AuditDetail.ColumnName. No new column and no\n  schema change.\n- Any non-empty string up to 256 characters (the audit columns' length);\n  AuditNameAttribute.MaxLength.\n- On a complex property (EF Core 8+, attribute), it prefixes its members:\n  the path's names and the member's name joined by '_' (Dim_Width), using\n  an audit name wherever one is set. With no name in the path, a member's\n  own audit name replaces its mapped column name.\n- The fluent HasAuditName (entity and property builders, generic and not;\n  stored as a model annotation, kept in compiled models) wins over the\n  attribute.\n- Duplicate names: when two audited entity types, or two audited\n  properties of one type, resolve to the same name, the first audited save\n  throws InvalidOperationException listing them. The check runs once per\n  model, when the first plan is requested; EF Core model building itself\n  has no hook this library owns, so \"fails at model build\" became \"fails\n  at the first audited save\".\n\nThe doc-example harness now skips attribute lines when it decides whether\na snippet is a type declaration, so an example can open with a class\nattribute (new DocExampleCompilerLogicTests cases).\n\nTests: AuditNameTests (13: attribute, fluent, fluent wins, rename across\ntwo models sharing names, both duplicate failures, complex prefix,\nargument checks, runtime and compiled model). Unit suite passes on net6.0\n(578), net8.0 (677), net10.0 (682), net11.0 (680); DocExamples 38, Fuzz 55,\nCli 63, Smoke, Concurrency and Npgsql.Unit pass. Test-assembly coverage\n100%; src 97.2%; solution build has no warnings.\n\nCloses #738\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(docs): check the snippet argument in the attribute-line logic test\n\nCA1062 flagged IsTypeDeclaration_looks_past_attribute_lines, added with\n#738; Release builds treat warnings as errors, so CI would have failed.\nVerified: Release build of the solution reports no warnings or errors, and\nDocExamples (net10.0, Release) passes 38/38.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(capture): scope out InspectCode's unused-accessor finding on the audit-name test entities\n\nEF Core uses those properties by reflection. Same pattern as\nAuditCapturePostSaveSnapshotTests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T16:48:33-05:00",
+          "tree_id": "90d03ca883cf77f35b5ce79298f0b00d4dad0a9b",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/e8b05e87798c89df8ea0ab18939d46be306528b2"
+        },
+        "date": 1798408689962,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17203166,
+            "unit": "ns",
+            "range": "± 788325.6504839862"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 79720406,
+            "unit": "ns",
+            "range": "± 1814162.8313588612"
           }
         ]
       }
