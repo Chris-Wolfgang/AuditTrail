@@ -79,8 +79,8 @@ public sealed class AuditRowsWrittenHookTests : IDisposable
         var header = Assert.Single(await ReadAsync(db => db.Set<AuditHeader>().Include(h => h.Details).ToListAsync()));
         Assert.Equal
         (
-            (useAsync, true, header.TransactionId, header.HeaderId, nameof(Customer), header.Details.Count),
-            (call.WasAsync, call.InTransaction, call.TransactionId, call.HeaderIds.Single(), call.EntityTypes.Single().Split('.', '+').Last(), call.DetailCount)
+            (useAsync, true, header.TransactionId, header.HeaderId, typeof(Customer).FullName, header.Details.Count),
+            (call.WasAsync, call.InTransaction, call.TransactionId, call.HeaderIds.Single(), call.EntityTypes.Single(), call.DetailCount)
         );
     }
 
@@ -337,7 +337,7 @@ public sealed class AuditRowsWrittenHookTests : IDisposable
     [Fact]
     public void AuditingDbContext_rejects_a_null_hook()
     {
-        var error = Assert.Throws<ArgumentException>(() => CreateContext(interceptor: false, hooks: [null!]));
+        var error = Assert.Throws<ArgumentException>(() => CreateContext(interceptor: false, hooks: (IAuditRowsWrittenHook)null!));
         Assert.Equal("rowsWrittenHooks", error.ParamName);
     }
 
@@ -544,7 +544,7 @@ public sealed class AuditRowsWrittenHookTests : IDisposable
 
 
 
-    private sealed class TransientTestException : Exception
+    public sealed class TransientTestException : Exception
     {
         public TransientTestException()
             : base("Injected transient failure.")
