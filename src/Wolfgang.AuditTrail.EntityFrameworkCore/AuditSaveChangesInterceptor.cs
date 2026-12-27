@@ -114,6 +114,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     private const string OwnedTxItemsKey = "Wolfgang.AuditTrail.OwnedTransaction";
     private const string TxIdItemsKey    = "Wolfgang.AuditTrail.TransactionId";
     private const string SuppressItemsKey = "Wolfgang.AuditTrail.Suppress";
+    private const string SinglePassItemsKey = "Wolfgang.AuditTrail.SinglePass";
 
     private readonly IAuditUserProvider _userProvider;
     private readonly AuditOptions _options;
@@ -268,6 +269,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             return result;
         }
 
+        SinglePassAudit.ThrowIfHookIsSaving(context);
         try
         {
             BeginAudit(context);
@@ -299,6 +301,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             return result;
         }
 
+        SinglePassAudit.ThrowIfHookIsSaving(context);
         try
         {
             await BeginAuditCoreAsync(context, cancellationToken).ConfigureAwait(false);
@@ -324,7 +327,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     private async Task BeginAuditCoreAsync(DbContext context, CancellationToken cancellationToken)
     {
         // See BeginAudit: roll back an owned transaction a previous save leaked.
-        if (context.GetItem<IDbContextTransaction>(OwnedTxItemsKey) is not null)
+        if (HasLeftoverSave(context))
         {
             await AbortAuditAsync(context, CancellationToken.None).ConfigureAwait(false);
         }
@@ -340,6 +343,16 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             await AuditSchemaCheck.EnsureCurrentAsync(context, _options, cancellationToken).ConfigureAwait(false);
         }
 #endif
+
+        // See BeginAudit.
+        if (pending.Count > 0 && AuditSavePlanner.UseSinglePass(context, _options, _bulkWriter, pending))
+        {
+            var audit = StartSinglePass(context);
+            await audit
+                .AddAsync(context, pending, _userProvider, _options, _timeProvider, _guidProvider, _rowsWrittenHooks, cancellationToken)
+                .ConfigureAwait(false);
+            return;
+        }
 
         // Symmetric short-circuit with BeginAudit (sync): no pending audit
         // entries means no audit transaction.
@@ -436,8 +449,9 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         // one threw from SavingChanges, or (net6.0 asset on EF Core 7) the save was
         // cancelled and SaveChangesCanceledAsync is not compiled in. That save failed,
         // so roll its transaction back instead of letting this save join it and
-        // FinishAudit commit it.
-        if (context.GetItem<IDbContextTransaction>(OwnedTxItemsKey) is not null)
+        // FinishAudit commit it. A one-save that ended that way left its audit rows Added:
+        // detach them, or this save would write them.
+        if (HasLeftoverSave(context))
         {
             AbortAudit(context);
         }
@@ -457,6 +471,14 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         }
 #endif
 
+        // One-save mode (AuditOptions.SaveMode): the rows join this save, so there is no
+        // owned transaction and SavedChanges has nothing left to write.
+        if (pending.Count > 0 && AuditSavePlanner.UseSinglePass(context, _options, _bulkWriter, pending))
+        {
+            StartSinglePass(context).Add(context, pending, _userProvider, _options, _timeProvider, _guidProvider, _rowsWrittenHooks);
+            return;
+        }
+
         // No audit work means no transaction. Opening an owned BEGIN/COMMIT
         // when CapturePending returns empty just burns a database round-trip
         // on every no-audit save. FinishAudit already short-circuits on
@@ -468,6 +490,27 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             var tx = context.Database.BeginTransaction();
             context.SetItem(OwnedTxItemsKey, tx);
         }
+    }
+
+
+
+    // An owned transaction, or a one-save's Added audit rows, from a save that ended through a
+    // path no hook of ours saw (see BeginAudit).
+    private static bool HasLeftoverSave(DbContext context)
+    {
+        return context.GetItem<IDbContextTransaction>(OwnedTxItemsKey) is not null
+            || context.GetItem<SinglePassAudit>(SinglePassItemsKey) is not null;
+    }
+
+
+
+    // Stored before any row is added, so AbortAudit can undo a hook that throws part-way.
+    private static SinglePassAudit StartSinglePass(DbContext context)
+    {
+        context.RemoveItem(PendingItemsKey);
+        var audit = new SinglePassAudit(context.GetItem<Guid>(TxIdItemsKey));
+        context.SetItem(SinglePassItemsKey, audit);
+        return audit;
     }
 
 
@@ -666,6 +709,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         finally
         {
             ownedTx?.Dispose();
+            UndoSinglePass(context);
             ClearItems(context);
         }
     }
@@ -692,8 +736,18 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             {
                 await ownedTx.DisposeAsync().ConfigureAwait(false);
             }
+            UndoSinglePass(context);
             ClearItems(context);
         }
+    }
+
+
+
+    // A failed one-save leaves its audit rows Added; detach them (and undo the hooks' work)
+    // so a later save of the same context writes one set.
+    private static void UndoSinglePass(DbContext context)
+    {
+        context.GetItem<SinglePassAudit>(SinglePassItemsKey)?.Undo(context);
     }
 
 
@@ -764,6 +818,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         context.RemoveItem(PendingItemsKey);
         context.RemoveItem(OwnedTxItemsKey);
         context.RemoveItem(TxIdItemsKey);
+        context.RemoveItem(SinglePassItemsKey);
     }
 }
 

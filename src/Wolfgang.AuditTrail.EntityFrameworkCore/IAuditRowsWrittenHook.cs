@@ -28,6 +28,13 @@ namespace Wolfgang.AuditTrail;
 /// part of the audit pass, so they are not audited themselves.
 /// </para>
 /// <para>
+/// <b>One-save mode.</b> When <see cref="AuditOptions.SaveMode"/> writes the audit rows in the
+/// same save as the data, the hooks run just before that save, with the rows final but still
+/// Added and not yet in the database. Anything a hook adds is written by that save, which is
+/// atomic on its own. A hook must not call <c>SaveChanges</c> in this mode: it throws an
+/// <see cref="System.InvalidOperationException"/>.
+/// </para>
+/// <para>
 /// <b>Read-only audit rows.</b> A hook must not change, add or remove audit rows. If it does,
 /// the save fails with an <see cref="System.InvalidOperationException"/> and rolls back.
 /// </para>
