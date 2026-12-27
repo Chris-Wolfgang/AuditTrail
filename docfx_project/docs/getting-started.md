@@ -132,6 +132,24 @@ await ctx.VerifyAuditSchemaAsync();
 The first audited save on each connection runs the same check as a backstop.
 `MigrateAuditSchemaAsync()` is obsolete and will be removed in a later minor release.
 
+### Audit ids
+
+`AuditHeader.HeaderId` and `TransactionId` are time-ordered GUID v7 values by default, so new
+audit rows append at the end of the key and `(TransactionId, Ordinal)` indexes instead of
+splitting pages at random points. The first 48 bits are the creation time in milliseconds,
+taken from the context's `TimeProvider`, so an id shows roughly when its save ran. Values sort
+by time in their string form and as big-endian bytes; if you map these columns to raw bytes
+(for example `BINARY(16)`), store them big-endian (`Guid.ToByteArray(bigEndian: true)`, .NET 8+).
+
+SQL Server is the exception. It compares a `uniqueidentifier` by its last six bytes first, and
+those are random in a v7 value, so new rows still land at random points in these indexes, as they
+did with `Guid.NewGuid()`. If that matters to you, pass a `guidProvider` that makes ids in SQL
+Server's order.
+
+To share one id strategy with the rest of your app, pass your own `guidProvider` to the
+`AuditingDbContext` or `AuditSaveChangesInterceptor` constructor. Existing rows keep their ids,
+and the columns are unchanged.
+
 ## Next Steps
 
 - Explore the [API Reference](../api/index.md) for detailed documentation
