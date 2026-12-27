@@ -42,7 +42,7 @@ public sealed class AuditUserProviderTests
         using var connection = OpenConnection();
         var services = new ServiceCollection();
         services.AddEfCoreAuditing<CurrentPrincipalAuditUserProvider>();
-        services.AddDbContextPool<PooledAuditDbContext>((sp, o) => o.UseSqlite(connection).UseAuditing(sp));
+        services.AddDbContextPool<PooledAuditDbContext>(AuditedOver(connection));
 
         var users = await SaveAsEachAsync(services, ["alice", "bob"], sp => sp.GetRequiredService<PooledAuditDbContext>());
 
@@ -57,7 +57,7 @@ public sealed class AuditUserProviderTests
         using var connection = OpenConnection();
         var services = new ServiceCollection();
         services.AddEfCoreAuditing<CurrentPrincipalAuditUserProvider>();
-        services.AddDbContextFactory<PooledAuditDbContext>((sp, o) => o.UseSqlite(connection).UseAuditing(sp));
+        services.AddDbContextFactory<PooledAuditDbContext>(AuditedOver(connection));
 
         var users = await SaveAsEachAsync
         (
@@ -78,7 +78,7 @@ public sealed class AuditUserProviderTests
         var services = new ServiceCollection();
         services.AddScoped<IAuditUserProvider, DefaultCtorTestUserProvider>();
         services.AddEfCoreAuditing<DefaultCtorTestUserProvider>();
-        services.AddDbContextPool<PooledAuditDbContext>((sp, o) => o.UseSqlite(connection).UseAuditing(sp));
+        services.AddDbContextPool<PooledAuditDbContext>(AuditedOver(connection));
         using var root = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         using var scope = root.CreateScope();
 
@@ -87,6 +87,12 @@ public sealed class AuditUserProviderTests
         Assert.Contains("AddDbContextPool", exception.Message, StringComparison.Ordinal);
         Assert.IsType<InvalidOperationException>(exception.InnerException);
     }
+
+
+
+    /// <summary>Audited options over <paramref name="connection"/>, which the caller keeps open and disposes.</summary>
+    private static Action<IServiceProvider, DbContextOptionsBuilder> AuditedOver(SqliteConnection connection)
+        => (provider, options) => options.UseSqlite(connection).UseAuditing(provider);
 
 
 
