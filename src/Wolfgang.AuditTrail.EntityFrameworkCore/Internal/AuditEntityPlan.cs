@@ -129,14 +129,11 @@ internal sealed class AuditEntityPlan
             return new AuditEntityPlan(isAudited: false, entityTypeName, entityTable, Array.Empty<AuditedProperty>(), keyProperties, Array.Empty<string>());
         }
 
-        var properties = new List<AuditedProperty>();
-        foreach (var property in entityType.GetProperties())
-        {
-            if (!property.IsPrimaryKey() && !HasNotAuditedMarker(property))
-            {
-                properties.Add(new AuditedProperty(property, ResolveMappedColumnName(property)));
-            }
-        }
+        var properties = entityType
+            .GetProperties()
+            .Where(property => !property.IsPrimaryKey() && !HasNotAuditedMarker(property))
+            .Select(property => new AuditedProperty(property, ResolveMappedColumnName(property)))
+            .ToList();
 
 #if NET8_0_OR_GREATER
         foreach (var complex in entityType.GetComplexProperties())
@@ -213,13 +210,14 @@ internal sealed class AuditEntityPlan
         }
 
         var path = parentPath.Append(complex).ToArray();
-        foreach (var property in complex.ComplexType.GetProperties())
-        {
-            if (!HasNotAuditedMarker(property))
-            {
-                properties.Add(new AuditedProperty(property, ResolveMappedColumnName(property), path));
-            }
-        }
+        properties.AddRange
+        (
+            complex
+                .ComplexType
+                .GetProperties()
+                .Where(property => !HasNotAuditedMarker(property))
+                .Select(property => new AuditedProperty(property, ResolveMappedColumnName(property), path))
+        );
 
         foreach (var nested in complex.ComplexType.GetComplexProperties())
         {
