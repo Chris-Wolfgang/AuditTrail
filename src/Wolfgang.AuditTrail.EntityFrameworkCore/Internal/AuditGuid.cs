@@ -13,7 +13,8 @@ namespace Wolfgang.AuditTrail.Internal;
 /// <remarks>
 /// The first 48 bits are the Unix time in milliseconds, so the values sort by creation time
 /// in their string form and as big-endian bytes. Values made in the same millisecond are in
-/// random order among themselves.
+/// random order among themselves. SQL Server compares a <c>uniqueidentifier</c> by its last six
+/// bytes first, which are random here, so its indexes get no benefit from the time order.
 /// </remarks>
 internal static class AuditGuid
 {
