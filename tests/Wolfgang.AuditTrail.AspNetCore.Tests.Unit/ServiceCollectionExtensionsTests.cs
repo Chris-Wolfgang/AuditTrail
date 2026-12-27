@@ -71,7 +71,7 @@ public sealed class ServiceCollectionExtensionsTests
         var services = new ServiceCollection();
         services.AddHttpContextAuditUser();
         services.AddEfCoreAuditing<HttpContextAuditUserProvider>();
-        services.AddDbContextPool<NotesContext>((provider, options) => options.UseSqlite(connection).UseAuditing(provider), poolSize: 1);
+        services.AddDbContextPool<NotesContext>(AuditedOver(connection), poolSize: 1);
         await using var root = services.BuildServiceProvider(validateScopes: true);
         var accessor = root.GetRequiredService<IHttpContextAccessor>();
 
@@ -92,6 +92,12 @@ public sealed class ServiceCollectionExtensionsTests
         var headers = await read.ServiceProvider.GetRequiredService<NotesContext>().Set<AuditHeader>().AsNoTracking().ToListAsync();
         Assert.Equal(["jane", "raj"], headers.Select(h => h.UserId).Order(StringComparer.Ordinal));
     }
+
+
+
+    /// <summary>Audited options over <paramref name="connection"/>, which the caller keeps open and disposes.</summary>
+    private static Action<IServiceProvider, DbContextOptionsBuilder> AuditedOver(SqliteConnection connection)
+        => (provider, options) => options.UseSqlite(connection).UseAuditing(provider);
 
 
 
