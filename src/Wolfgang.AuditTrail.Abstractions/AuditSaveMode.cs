@@ -32,15 +32,15 @@ public enum AuditSaveMode
     TwoPass = 0,
 
     /// <summary>
-    /// One save when no entity type in the save needs the database's values and the bulk
-    /// writer does not apply to it; otherwise two saves, as <see cref="TwoPass"/>.
-    /// </summary>
-    Automatic = 1,
-
-    /// <summary>
     /// Every audited save takes one save, and the bulk writer is never used. The first save
     /// on a model in which any audited entity type needs the database's values throws an
     /// <see cref="System.InvalidOperationException"/> that lists every such type and property.
     /// </summary>
-    SinglePass = 2,
+    SinglePass = 1,
+
+    /// <summary>
+    /// One save when no entity type in the save needs the database's values and the bulk
+    /// writer does not apply to it; otherwise two saves, as <see cref="TwoPass"/>.
+    /// </summary>
+    Automatic = 2,
 }
