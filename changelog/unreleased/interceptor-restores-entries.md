@@ -1,0 +1,2 @@
+type: fix
+When the `AuditSaveChangesInterceptor` audit pass, an `IAuditRowsWrittenHook` or the commit fails, the interceptor now puts the user's entries back in their pre-save state instead of clearing the change tracker (#586). A retry, such as an execution strategy re-running `ExecuteInTransaction`, used to find nothing to save and report success with no data written; it now saves the same changes again. The failed attempt's audit rows and the hooks' work are dropped from the tracker, and the hooks' work is accepted only after the commit.

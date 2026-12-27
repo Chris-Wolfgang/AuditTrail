@@ -14,40 +14,42 @@ namespace Wolfgang.AuditTrail.Tests.Unit;
 /// <summary>
 /// Regression coverage for PR #2 cluster #5 — when the audit pass throws
 /// after the user-pass save has already accepted the user entries, the
-/// interceptor must roll back the owned transaction AND clear the
-/// ChangeTracker so a downstream reuse of the context can't silently
-/// no-op a re-save of stale entries (r3255402689).
+/// interceptor must roll back the owned transaction AND put the user's
+/// entries back in their pre-save state, so a re-save of the context writes
+/// them again instead of silently doing nothing (r3255402689, #586).
 /// </summary>
 public class AuditSaveChangesInterceptorRollbackTests
 {
     [Fact]
-    public async Task When_audit_pass_throws_async_ChangeTracker_is_cleared()
+    public async Task When_audit_pass_throws_async_ChangeTracker_is_restored()
     {
         using var fixture = new FailingFixture();
         await using var context = fixture.CreateContext();
 
-        context.Customers.Add(new Customer { Name = "fail-me", Email = "f@example.com" });
+        var customer = new Customer { Name = "fail-me", Email = "f@example.com" };
+        context.Customers.Add(customer);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync());
 
-        // Without the Clear, the Customer would still be tracked as Unchanged
+        // Without the restore, the Customer would still be tracked as Unchanged
         // (EF accepted the user pass) and a re-SaveChanges would no-op while
         // the DB has nothing.
-        Assert.Empty(context.ChangeTracker.Entries());
+        Assert.Equal(EntityState.Added, Assert.Single(context.ChangeTracker.Entries(), e => e.Entity == customer).State);
     }
 
 
 
     [Fact]
-    public void When_audit_pass_throws_sync_ChangeTracker_is_cleared()
+    public void When_audit_pass_throws_sync_ChangeTracker_is_restored()
     {
         using var fixture = new FailingFixture();
         using var context = fixture.CreateContext();
 
-        context.Customers.Add(new Customer { Name = "fail-me", Email = "f@example.com" });
+        var customer = new Customer { Name = "fail-me", Email = "f@example.com" };
+        context.Customers.Add(customer);
 
         Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
-        Assert.Empty(context.ChangeTracker.Entries());
+        Assert.Equal(EntityState.Added, Assert.Single(context.ChangeTracker.Entries(), e => e.Entity == customer).State);
     }
 
 
