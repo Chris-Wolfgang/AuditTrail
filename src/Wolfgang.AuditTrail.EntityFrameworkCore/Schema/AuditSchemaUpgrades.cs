@@ -16,7 +16,7 @@ namespace Wolfgang.AuditTrail.Schema;
 /// <remarks>
 /// <para>
 /// Adding a schema version is two edits: bump
-/// <see cref="AuditSchemaConstants.CurrentSchemaVersion"/>, and add the arm to
+/// <see cref="AuditSchemaConstants.LatestSchemaVersion"/>, and add the arm to
 /// <see cref="StepFrom"/> that takes the previous version to the new one. The
 /// test <c>Every_version_below_current_has_an_upgrade_step</c> fails if only the
 /// first edit is made.
@@ -40,7 +40,7 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
 
 
     /// <inheritdoc />
-    public int CurrentVersion => AuditSchemaConstants.CurrentSchemaVersion;
+    public int CurrentVersion => AuditSchemaConstants.LatestSchemaVersion;
 
 
 

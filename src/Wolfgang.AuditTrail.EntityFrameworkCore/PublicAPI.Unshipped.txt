@@ -36,3 +36,4 @@ Wolfgang.AuditTrail.Schema.AuditTableCompression
 Wolfgang.AuditTrail.Schema.AuditTableCompression.None = 0 -> Wolfgang.AuditTrail.Schema.AuditTableCompression
 Wolfgang.AuditTrail.Schema.AuditTableCompression.Page = 2 -> Wolfgang.AuditTrail.Schema.AuditTableCompression
 Wolfgang.AuditTrail.Schema.AuditTableCompression.Row = 1 -> Wolfgang.AuditTrail.Schema.AuditTableCompression
+static Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion.get -> int

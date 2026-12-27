@@ -44,7 +44,7 @@ internal static class AuditSchemaCheck
 
     /// <summary>
     /// Throws <see cref="AuditSchemaVersionMismatchException"/> unless the database records
-    /// exactly <see cref="AuditSchemaConstants.CurrentSchemaVersion"/>.
+    /// exactly <see cref="AuditSchemaConstants.LatestSchemaVersion"/>.
     /// </summary>
     public static async Task VerifyAsync(DbContext context, AuditOptions options, CancellationToken cancellationToken)
     {
@@ -176,9 +176,9 @@ internal static class AuditSchemaCheck
 
     private static void ThrowIfMismatched(int installedVersion)
     {
-        if (installedVersion != AuditSchemaConstants.CurrentSchemaVersion)
+        if (installedVersion != AuditSchemaConstants.LatestSchemaVersion)
         {
-            throw new AuditSchemaVersionMismatchException(installedVersion, AuditSchemaConstants.CurrentSchemaVersion);
+            throw new AuditSchemaVersionMismatchException(installedVersion, AuditSchemaConstants.LatestSchemaVersion);
         }
     }
 }

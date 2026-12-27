@@ -46,7 +46,7 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
     [Fact]
     public async Task VerifyAuditSchemaAsync_passes_on_a_schema_audittrail_migrate_installed()
     {
-        await InstallAsync(recordedVersion: AuditSchemaConstants.CurrentSchemaVersion);
+        await InstallAsync(recordedVersion: AuditSchemaConstants.LatestSchemaVersion);
 
         await using var context = CreateContext();
 
@@ -68,7 +68,7 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
         var ex = await Assert.ThrowsAsync<AuditSchemaVersionMismatchException>(() => context.VerifyAuditSchemaAsync());
 
         Assert.Equal(0, ex.InstalledVersion);
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion, ex.ExpectedVersion);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, ex.ExpectedVersion);
         Assert.Contains("no audit schema version is recorded", ex.Message, StringComparison.Ordinal);
         Assert.Contains("audittrail migrate", ex.Message, StringComparison.Ordinal);
     }
@@ -86,7 +86,7 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
 
         Assert.Equal(1, ex.InstalledVersion);
         Assert.Contains("at version 1", ex.Message, StringComparison.Ordinal);
-        Assert.Contains($"expects version {AuditSchemaConstants.CurrentSchemaVersion}", ex.Message, StringComparison.Ordinal);
+        Assert.Contains($"expects version {AuditSchemaConstants.LatestSchemaVersion}", ex.Message, StringComparison.Ordinal);
         Assert.Contains("Run 'audittrail migrate'", ex.Message, StringComparison.Ordinal);
     }
 
@@ -95,13 +95,13 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
     [Fact]
     public async Task VerifyAuditSchemaAsync_fails_on_a_newer_schema_and_says_migrate_does_not_downgrade()
     {
-        await InstallAsync(recordedVersion: AuditSchemaConstants.CurrentSchemaVersion + 1);
+        await InstallAsync(recordedVersion: AuditSchemaConstants.LatestSchemaVersion + 1);
 
         await using var context = CreateContext();
 
         var ex = await Assert.ThrowsAsync<AuditSchemaVersionMismatchException>(() => context.VerifyAuditSchemaAsync());
 
-        Assert.Equal(AuditSchemaConstants.CurrentSchemaVersion + 1, ex.InstalledVersion);
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion + 1, ex.InstalledVersion);
         Assert.Contains("'audittrail migrate' does not downgrade", ex.Message, StringComparison.Ordinal);
     }
 
@@ -160,7 +160,7 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
             await Assert.ThrowsAsync<AuditSchemaVersionMismatchException>(() => context.SaveChangesAsync());
         }
 
-        await SetRecordedVersionAsync(AuditSchemaConstants.CurrentSchemaVersion);
+        await SetRecordedVersionAsync(AuditSchemaConstants.LatestSchemaVersion);
 
         await using (var context = CreateContext())
         {
@@ -177,7 +177,7 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
     [Fact]
     public async Task A_passed_check_is_remembered_for_the_model_and_connection_string()
     {
-        await InstallAsync(recordedVersion: AuditSchemaConstants.CurrentSchemaVersion);
+        await InstallAsync(recordedVersion: AuditSchemaConstants.LatestSchemaVersion);
 
         await using (var context = CreateContext())
         {

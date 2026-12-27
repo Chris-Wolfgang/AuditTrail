@@ -18,7 +18,7 @@ internal interface IAuditSchemaUpgrades
 {
     /// <summary>
     /// The schema version this set of steps installs and upgrades to. In
-    /// production this is always <see cref="AuditSchemaConstants.CurrentSchemaVersion"/>.
+    /// production this is always <see cref="AuditSchemaConstants.LatestSchemaVersion"/>.
     /// </summary>
     int CurrentVersion { get; }
 
