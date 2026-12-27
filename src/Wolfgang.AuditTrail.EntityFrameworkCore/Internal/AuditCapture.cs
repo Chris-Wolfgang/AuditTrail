@@ -345,6 +345,14 @@ internal static class AuditCapture
                 ColumnName = changed.ColumnName,
             };
 
+            if (changed.IsRedacted)
+            {
+                // #706: the row records that the column changed; the value is never encoded.
+                detail.ValueType = AuditDetail.RedactedValueType;
+                header.Details.Add(detail);
+                continue;
+            }
+
             var detailValue = ResolveDetailValue(entry, changed);
 
             var columnWriter = new ColumnValueWriter(detail);
@@ -463,7 +471,8 @@ internal static class AuditCapture
             ColumnName   = audited.ColumnName,
             ClrType      = audited.Metadata.ClrType,
             Property     = property,
-            Value        = value,
+            Value        = audited.IsRedacted ? null : value,
+            IsRedacted   = audited.IsRedacted,
         };
     }
 

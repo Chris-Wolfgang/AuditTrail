@@ -132,7 +132,7 @@ internal sealed class AuditEntityPlan
         var properties = entityType
             .GetProperties()
             .Where(property => !property.IsPrimaryKey() && !HasNotAuditedMarker(property))
-            .Select(property => new AuditedProperty(property, ResolveMappedColumnName(property)))
+            .Select(property => new AuditedProperty(property, ResolveMappedColumnName(property), HasRedactMarker(property)))
             .ToList();
 
 #if NET8_0_OR_GREATER
@@ -142,8 +142,9 @@ internal sealed class AuditEntityPlan
         }
 #endif
 
+        // A redacted property's value is never recorded, so it never needs the database's value.
         var storeGenerated = (keyProperties ?? Array.Empty<IProperty>())
-            .Concat(properties.Select(static p => p.Metadata))
+            .Concat(properties.Where(static p => !p.IsRedacted).Select(static p => p.Metadata))
             .Where(static p => NeedsStoreValue(p, new HashSet<IProperty>()))
             .Select(p => clrType.Name + "." + p.Name)
             .ToArray();
@@ -216,7 +217,7 @@ internal sealed class AuditEntityPlan
                 .ComplexType
                 .GetProperties()
                 .Where(property => !HasNotAuditedMarker(property))
-                .Select(property => new AuditedProperty(property, ResolveMappedColumnName(property), path))
+                .Select(property => new AuditedProperty(property, ResolveMappedColumnName(property), HasRedactMarker(property), path))
         );
 
         foreach (var nested in complex.ComplexType.GetComplexProperties())
@@ -230,6 +231,12 @@ internal sealed class AuditEntityPlan
 
     private static bool HasNotAuditedMarker(IProperty property)
         => NotAuditedAnnotation.IsSet(property) || HasNotAuditedAttribute(property);
+
+
+
+    private static bool HasRedactMarker(IProperty property)
+        => AuditRedactAnnotation.IsSet(property)
+            || property.PropertyInfo?.GetCustomAttribute<AuditRedactAttribute>(inherit: false) is not null;
 
 
 

@@ -37,3 +37,6 @@ Wolfgang.AuditTrail.Schema.AuditTableCompression.None = 0 -> Wolfgang.AuditTrail
 Wolfgang.AuditTrail.Schema.AuditTableCompression.Page = 2 -> Wolfgang.AuditTrail.Schema.AuditTableCompression
 Wolfgang.AuditTrail.Schema.AuditTableCompression.Row = 1 -> Wolfgang.AuditTrail.Schema.AuditTableCompression
 static Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion.get -> int
+Wolfgang.AuditTrail.AuditRedactBuilderExtensions
+static Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder!
+static Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact<TProperty>(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>!

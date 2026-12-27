@@ -18,14 +18,16 @@ internal sealed class AuditedProperty
     /// <summary>Describes a property of the entity itself or of a complex type inside it.</summary>
     /// <param name="metadata">The property.</param>
     /// <param name="columnName">Its mapped column name.</param>
+    /// <param name="isRedacted">Whether the property's values are hidden (#706).</param>
     /// <param name="complexPath">
     /// The complex properties from the entity down to the type that declares
     /// <paramref name="metadata"/>; empty for a property of the entity itself.
     /// </param>
-    public AuditedProperty(IProperty metadata, string columnName, IReadOnlyList<IComplexProperty> complexPath)
+    public AuditedProperty(IProperty metadata, string columnName, bool isRedacted, IReadOnlyList<IComplexProperty> complexPath)
     {
         Metadata = metadata;
         ColumnName = columnName;
+        IsRedacted = isRedacted;
         _complexPath = complexPath;
     }
 #endif
@@ -35,10 +37,12 @@ internal sealed class AuditedProperty
     /// <summary>Describes a property of the entity itself.</summary>
     /// <param name="metadata">The property.</param>
     /// <param name="columnName">Its mapped column name.</param>
-    public AuditedProperty(IProperty metadata, string columnName)
+    /// <param name="isRedacted">Whether the property's values are hidden (#706).</param>
+    public AuditedProperty(IProperty metadata, string columnName, bool isRedacted)
     {
         Metadata = metadata;
         ColumnName = columnName;
+        IsRedacted = isRedacted;
 #if NET8_0_OR_GREATER
         _complexPath = Array.Empty<IComplexProperty>();
 #endif
@@ -51,6 +55,14 @@ internal sealed class AuditedProperty
 
 
     public string ColumnName { get; }
+
+
+
+    /// <summary>
+    /// <c>true</c> when a change is recorded without its value (<see cref="AuditRedactAttribute"/>
+    /// or <c>.AuditRedact()</c>).
+    /// </summary>
+    public bool IsRedacted { get; }
 
 
 
