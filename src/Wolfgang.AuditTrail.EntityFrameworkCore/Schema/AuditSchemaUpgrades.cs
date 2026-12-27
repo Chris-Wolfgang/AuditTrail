@@ -161,18 +161,28 @@ internal sealed class AuditSchemaUpgrades : IAuditSchemaUpgrades
         // read null ("same as AuditedAtUtc") and adding it rewrites no data: a
         // metadata-only change on SQL Server, PostgreSQL, MySQL/MariaDB and SQLite.
         // Precision matches the model's HasPrecision(6), as AuditedAtUtc's does.
-        return new MigrationOperation[]
+        var add = new AddColumnOperation
         {
-            new AddColumnOperation
-            {
-                Table      = context.HeaderTable,
-                Schema     = context.Schema,
-                Name       = nameof(AuditHeader.OccurredAtUtc),
-                ClrType    = typeof(DateTime),
-                IsNullable = true,
-                Precision  = 6,
-            },
+            Table      = context.HeaderTable,
+            Schema     = context.Schema,
+            Name       = nameof(AuditHeader.OccurredAtUtc),
+            ClrType    = typeof(DateTime),
+            IsNullable = true,
+            Precision  = 6,
         };
+
+        // SPARSE on SQL Server when the deployment asked for it (#567): the model carries
+        // it, so the upgraded column matches what a fresh install creates.
+        var sparse = context.Model
+            .FindEntityType(typeof(AuditHeader))
+            ?.FindProperty(nameof(AuditHeader.OccurredAtUtc))
+            ?.FindAnnotation(AuditMigrationsOptions.SqlServerSparseAnnotation);
+        if (sparse is not null)
+        {
+            add.AddAnnotation(sparse.Name, sparse.Value);
+        }
+
+        return new MigrationOperation[] { add };
     }
 
 

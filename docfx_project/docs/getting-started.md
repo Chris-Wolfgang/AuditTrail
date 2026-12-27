@@ -102,6 +102,14 @@ statement that records the schema version, and its informational header to stder
 redirected file can be reviewed and applied as it is; a later `audittrail migrate` then
 finds the schema current.
 
+On SQL Server, `--sparse-occurred-at` creates `AuditHeader.OccurredAtUtc` as a `SPARSE`
+column. A `NULL` then takes 0 bytes instead of 8, and a set value takes 12, so it saves space
+while fewer than about two thirds of the rows are imported history (see
+[Importing audit rows](importing-audit-rows.md)). It applies when the column is created: on a
+fresh install, or by the upgrade to schema version 4. An existing column is left as it is,
+and other providers ignore the option. Every deployment of one database must pass the same
+choice, and so must any migrations you generate yourself for the audit tables.
+
 On .NET 8 and later, check the installed version at startup. A database the command has
 not installed or upgraded fails here with `AuditSchemaVersionMismatchException`, whose
 message names both versions and the `audittrail migrate` command:

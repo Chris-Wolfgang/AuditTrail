@@ -16,6 +16,7 @@ internal sealed record AuditMigrationsModelCacheKey
     bool DesignTime,
     string? Schema,
     string HeaderTableName,
-    string DetailTableName
+    string DetailTableName,
+    bool SparseOccurredAtUtc = false
 );
 #endif
