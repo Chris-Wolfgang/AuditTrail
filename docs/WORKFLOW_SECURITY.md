@@ -53,6 +53,7 @@ Because `pr.yaml` runs on the PR's own copies of the files that decide what CI c
 - `.editorconfig` (and any `*.editorconfig`), `*.globalconfig`, `*.ruleset`, `*.DotSettings` (matched case-insensitively)
 - `Directory.Build.props`, `Directory.Build.targets`, `BannedSymbols.txt`
 - `coverlet.runsettings`, `.gitleaks.toml`, `.config/dotnet-tools.json` (the CI tool manifest)
+- `global.json` (the SDK pin), `zizmor.yml` (the Actions security scanner's config) and any `stryker-config.json` (the mutation-score floor)
 - `.github/workflows/*.yml` / `*.yaml`
 - `.github/license-audit/*.json` (the license-audit policy) and `.github/requirements/*` (hash-pinned Python tool locks)
 - the CI scripts the workflows run: `scripts/build-pr.ps1`, `scripts/changelog.ps1`, `scripts/tfm-parity.ps1`, `scripts/third-party-notices.ps1`
