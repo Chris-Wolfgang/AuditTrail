@@ -116,7 +116,7 @@ public sealed class AuditSeqTests : IDisposable
             await create.SaveChangesAsync();
         }
 
-        var rows = new[] { Header(day: 2), Header(day: 1) };
+        List<AuditHeader> rows = [Header(day: 2), Header(day: 1)];
         await using (var context = CreateContext())
         {
             context.AddRange(rows);

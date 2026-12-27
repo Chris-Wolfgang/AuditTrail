@@ -78,9 +78,9 @@ public sealed class CurrentPrincipalAuditUserProvider : IAuditUserProvider
         var identity = Thread.CurrentPrincipal?.Identity;
         var name = identity is { IsAuthenticated: true } ? identity.Name : null;
 
-        if (!string.IsNullOrWhiteSpace(name))
+        if (name is not null && !string.IsNullOrWhiteSpace(name))
         {
-            return new AuditUser(name!);
+            return new AuditUser(name);
         }
 
         if (_fallbackUserId is not null)
