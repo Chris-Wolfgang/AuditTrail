@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797747027916,
+  "lastUpdate": 1798352332869,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Mutation score": [
@@ -188,6 +188,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit)",
             "value": 79.84,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "4c53321b4c60c96f6f9dee1fa4a690981c574cd4",
+          "message": "feat: AuditOptions.SaveMode, audit rows in the same save as the data (#757)\n\n* feat: AuditOptions.SaveMode, audit rows in the same save as the data (#688)\n\nAuditSaveMode.TwoPass (default, unchanged), Automatic and SinglePass. In\none-save mode the header and detail rows are added to the change tracker\nbefore the save, so one SaveChanges writes data and history atomically,\nwith no transaction of AuditTrail's own and under EF Core's own execution\nstrategy (its retries reuse the same tracked rows).\n\n- Decision per entity type, from the finished model, stored on the\n  AuditEntityPlan (part 1): a key or audited property needs the database\n  when it is generated and is not a Guid EF Core generates in the app (a\n  key generated on add, or a property with a value generator, with no\n  default or computed SQL and no default value), or is a foreign key to\n  such a key. Found while testing: EF Core leaves a non-key Guid marked\n  ValueGeneratedOnAdd() with no generator to the database, so the issue's\n  \"Guid OnAdd with no default SQL\" rule is narrowed to that. HiLo and\n  sequences count as two passes.\n- Automatic: one save unless a type in the save needs two or the bulk\n  writer applies. SinglePass: never the bulk writer; the first save on a\n  model with offending members throws once per save with every\n  Type.Property listed (computed once per model, runtime annotation).\n- Both paths. AuditingDbContext: SaveSinglePass(Async). Interceptor:\n  SavingChanges adds the rows; failure hooks detach them; a later save\n  also drops rows a save left behind when an interceptor after ours threw.\n- #687 hooks in one-save mode run just before the save with the rows\n  final but Added; what they add joins the save; the read-only check\n  compares the rows with a copy taken first (count, state, values); a hook\n  that calls SaveChanges fails the save; a failed save undoes only what\n  the hooks did and the audit rows, leaving the user's entries pending.\n- acceptAllChangesOnSuccess: false works in one-save mode (the rows are\n  part of that save and are accepted with it).\n- Caveat (documented on SaveMode): in one-save mode AuditingDbContext\n  captures before SavingChanges interceptors run, as the interceptor\n  always has.\n\nTests (AuditSaveModeTests, both paths, sync and async): TwoPass saves\ntwice; Automatic once for app-generated values (insert/update/delete) and\ntwice for identity, default SQL, computed, rowversion and a foreign key to\nan identity key, recording the database's value; a mixed save twice;\nSinglePass throws listing every member; SinglePass skips the bulk writer,\nAutomatic keeps it; a failed one-save leaves no data or audit rows and a\nretry writes one set; caller-transaction rollback; a retrying execution\nstrategy; acceptAllChangesOnSuccess: false; hooks see the final rows in\neach mode, their writes join the save, tampering and saving fail, a throw\nis undone. AuditSavePlannerTests: each generated-value rule (sequence-style\nlong included; SQLite has no sequences, so that one is checked on the\nmodel), EF Core's Guid generation premise, keyless types, and the\nsingle-pass check computed once per model.\n\nUnit: net6 542, net8 634, net10 638, net11 636 passing; test assembly line\ncoverage 100% on every TFM. Not run here: provider integration tests\n(SQL Server / PostgreSQL / MySQL) in one-save mode.\n\nCloses #688\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test: clear the InspectCode findings on the save mode tests\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* refactor: number AuditSaveMode TwoPass, SinglePass, Automatic\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T02:08:56Z",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4c53321b4c60c96f6f9dee1fa4a690981c574cd4"
+        },
+        "date": 1798352329876,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit)",
+            "value": 77.94,
             "unit": "%"
           }
         ]
