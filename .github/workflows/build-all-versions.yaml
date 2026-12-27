@@ -129,7 +129,8 @@ jobs:
             try {
               # Attempt dotnet restore + build; failures are non-fatal because
               # DocFX can still extract metadata from source files.
-              $slnFile = Get-ChildItem -Filter '*.sln' -ErrorAction SilentlyContinue |
+              $slnFile = Get-ChildItem -File -ErrorAction SilentlyContinue |
+                         Where-Object { $_.Extension -in @('.sln', '.slnx') } |
                          Select-Object -First 1
               if ($slnFile) {
                 Write-Host "Restoring $($slnFile.Name)..."
@@ -217,7 +218,8 @@ jobs:
 
           Push-Location $latestWorkDir
           try {
-            $slnFile = Get-ChildItem -Filter '*.sln' -ErrorAction SilentlyContinue |
+            $slnFile = Get-ChildItem -File -ErrorAction SilentlyContinue |
+                       Where-Object { $_.Extension -in @('.sln', '.slnx') } |
                        Select-Object -First 1
             if ($slnFile) {
               Write-Host "Restoring $($slnFile.Name)..."
@@ -265,7 +267,10 @@ jobs:
 
       - name: Generate versions.json for every version
         # Writes a versions.json (consumed by the version-switcher dropdown) into
-        # each version's output directory.  All URLs are rooted under versions/.
+        # each version's output directory and at the site root, which is where
+        # docfx_project/public/version-picker.js reads it.  All URLs are rooted
+        # under versions/.  The list is every v*.*.* tag, so it is a superset of
+        # what docfx.yaml last wrote and passes its preservation check.
         shell: pwsh
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -307,12 +312,16 @@ jobs:
             Write-Host "Wrote versions.json to $($_.Name)/"
           }
 
+          $versionsJson | Set-Content -Path (Join-Path $outDir 'versions.json') -Encoding utf8NoBOM
+          Write-Host "Wrote versions.json to the site root"
+
           Write-Host "Generated versions.json with $($versions.Count) entries: $($versions | ForEach-Object { $_.version })"
 
-      - name: Generate root index.html
-        # Builds index.html from the shared template (.github/version-picker-template.html)
-        # so the page layout is maintained in one place and both this workflow and
-        # docfx.yaml produce identical markup.
+      - name: Generate the all-versions page (versions/index.html)
+        # Builds versions/index.html, a list of every published version, from
+        # .github/version-picker-template.html.  It is written under versions/,
+        # not at the site root: the root index.html is docfx.yaml's redirect to
+        # versions/latest/, and this deploy (keep_files: true) leaves it alone.
         shell: pwsh
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -341,8 +350,8 @@ jobs:
           $html = $template -replace '\{\{TITLE\}\}', $title `
                             -replace '\{\{VERSION_LIST\}\}', $listHtml
 
-          $html | Set-Content -Path (Join-Path $outDir 'index.html') -Encoding utf8NoBOM
-          Write-Host "Generated index.html with $($versions.Count) version link(s)."
+          $html | Set-Content -Path (Join-Path $outDir 'versions' 'index.html') -Encoding utf8NoBOM
+          Write-Host "Generated versions/index.html with $($versions.Count) version link(s)."
 
       - name: Deploy all versioned docs to gh-pages at root
         # Publishes the entire all_version_docs/ output directory to gh-pages
