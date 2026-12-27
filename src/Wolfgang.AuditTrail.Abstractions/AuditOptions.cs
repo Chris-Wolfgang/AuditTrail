@@ -24,7 +24,7 @@ public sealed class AuditOptions
     /// </summary>
     /// <remarks>
     /// The schema migrator (<c>audittrail migrate</c>) builds the audit tables from these
-    /// options alone, not from your <see cref="T:Microsoft.EntityFrameworkCore.DbContext"/>'s model. A
+    /// options alone, not from your <c>DbContext</c>'s model. A
     /// <c>HasDefaultSchema</c> call, a naming convention (snake_case and the like) or a
     /// column override on the audit entities in your <c>OnModelCreating</c> is not applied to
     /// the tables it creates, so the application would look for tables or columns that do not
