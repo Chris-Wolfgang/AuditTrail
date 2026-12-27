@@ -97,6 +97,15 @@ audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB
 audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB --dry-run > audit.sql
 ```
 
+The command builds the audit tables from `AuditOptions` alone: `Schema`, `HeaderTableName`
+and `DetailTableName`. It does not read your `DbContext`'s model, so a `HasDefaultSchema`
+call, a naming convention (snake_case and the like) or a column override on the audit
+entities in your `OnModelCreating` does not reach the tables it creates, and the first
+audited save then fails on a table or column that does not exist. Put the audit tables in a
+schema with `AuditOptions.Schema` and pass the same value as `--schema`; rename them only
+through `HeaderTableName` / `DetailTableName` and `--header-table` / `--detail-table`; and
+leave their column names to the library.
+
 `--dry-run` changes nothing. It writes the complete script to stdout, including the
 statement that records the schema version, and its informational header to stderr, so the
 redirected file can be reviewed and applied as it is; a later `audittrail migrate` then
