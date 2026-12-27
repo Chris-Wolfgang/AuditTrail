@@ -276,17 +276,6 @@ internal static class SaveModeModel
 
 
 
-    /// <summary>Thrown by <see cref="FailingAuditInsert"/> when the strategy should retry.</summary>
-    public sealed class TransientTestException : Exception
-    {
-        public TransientTestException()
-            : base("Injected transient failure.")
-        {
-        }
-    }
-
-
-
     /// <summary>
     /// EF Core's own <see cref="ExecutionStrategy"/>, retrying once; a zero maximum delay
     /// caps every wait at zero.
