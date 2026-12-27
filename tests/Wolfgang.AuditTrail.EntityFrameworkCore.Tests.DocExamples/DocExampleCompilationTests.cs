@@ -39,9 +39,11 @@ public sealed class DocExampleCompilationTests
         (
             new[]
             {
+                "Wolfgang.AuditTrail.Abstractions/AuditNameAttribute.cs",
                 "Wolfgang.AuditTrail.Abstractions/AuditRedactAttribute.cs",
                 "Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/ServiceCollectionExtensions.cs",
+                "Wolfgang.AuditTrail.EntityFrameworkCore/AuditNameBuilderExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditRedactBuilderExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs",

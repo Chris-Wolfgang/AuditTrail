@@ -140,11 +140,17 @@ public static class DocExampleCompiler
         RegexOptions.Multiline | RegexOptions.NonBacktracking);
 
 
-    // Heuristic: a snippet whose first non-blank line looks like a type declaration is
-    // treated as declaration content (see BuildTypeDeclarationBody), not statements.
-    private static bool IsTypeDeclaration(string code)
+    // Heuristic: a snippet whose first non-blank line, after any attribute lines ([Foo(...)]),
+    // looks like a type declaration is treated as declaration content (see
+    // BuildTypeDeclarationBody), not statements. Skipping attributes lets an example show an
+    // attribute on the class itself.
+    internal static bool IsTypeDeclaration(string code)
     {
-        var firstLine = code.TrimStart('\r', '\n', ' ', '\t').Split('\n')[0];
+        var firstLine = code
+            .Split('\n')
+            .Select(static line => line.Trim())
+            .FirstOrDefault(static line => line.Length > 0 && !line.StartsWith("[", StringComparison.Ordinal))
+            ?? string.Empty;
         return TypeDeclarationStart.IsMatch(firstLine);
     }
 
