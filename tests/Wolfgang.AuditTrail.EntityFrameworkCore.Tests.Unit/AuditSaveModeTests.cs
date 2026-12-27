@@ -487,7 +487,7 @@ public sealed class AuditSaveModeTests : IDisposable
     public async Task A_hook_that_saves_in_one_save_mode_fails_the_save(bool interceptor, bool useAsync)
     {
         _options.SaveMode = AuditSaveMode.SinglePass;
-        var hook = new Hook { OnCall = data => data.DbContext.SaveChanges(), OnCallAsync = data => data.DbContext.SaveChangesAsync() };
+        var hook = new Hook { OnCall = data => data.DbContext.SaveChanges(), OnCallAsync = async data => await data.DbContext.SaveChangesAsync() };
 
         await using (var context = Create(interceptor, appGeneratedOnly: true, hooks: hook))
         {
