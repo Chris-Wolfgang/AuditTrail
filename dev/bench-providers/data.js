@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798389292887,
+  "lastUpdate": 1798389296695,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -14318,6 +14318,42 @@ window.BENCHMARK_DATA = {
             "value": 33356472.5,
             "unit": "ns",
             "range": "± 2484194.7834960525"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6beac8bd0b98551226b21cda086b7c2d144a330d",
+          "message": "chore(scripts): match Setup-BranchRuleset's checks to the live ruleset (#769)\n\nThe script replaces the ruleset with its own list of required checks, which had\ndrifted to 8 entries while the live ruleset (16312751, read 2026-12-22 with\ngh api) requires 16. Re-running it would have dropped Protected Files Guard,\nStage 4/5 (ARM64), both AOT smoke checks, ReSharper InspectCode, Reproducible\nbuild, actionlint and License audit. It now lists all 16 plus Changelog\nFragment Check, which the maintainer decided should be required (the job is\n\"Changelog Fragment Check\" in pr.yaml). The list lives in one array that both\nthe payload and the success message read, so they cannot drift apart again.\n\nNot done here: adding Changelog Fragment Check to the live ruleset itself. That\nis a settings change for the maintainer.\n\nCloses #639\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T11:24:35-05:00",
+          "tree_id": "1547d459819a1a33aeb7409229bb5190d3e38978",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/6beac8bd0b98551226b21cda086b7c2d144a330d"
+        },
+        "date": 1798389295298,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 21242351.333333332,
+            "unit": "ns",
+            "range": "± 3254077.188873419"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 82178768.33333333,
+            "unit": "ns",
+            "range": "± 10501732.078688368"
           }
         ]
       }
