@@ -190,6 +190,29 @@ if ($repoTypeChoice -eq "2") {
 # Create ruleset configuration
 Write-Host "`n📝 Creating ruleset configuration..." -ForegroundColor Cyan
 
+# The required checks, in the order the success message lists them. Keep this equal to the
+# live ruleset's list (gh api repos/<owner>/<repo>/rulesets/<id>): this script replaces the
+# ruleset, so a check missing here stops being required (#639).
+$requiredChecks = @(
+    "Detect .NET Projects",
+    "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate",
+    "Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)",
+    "Stage 3: macOS Tests (.NET 6.0-10.0)",
+    "Stage 4: Linux ARM64 Tests",
+    "Stage 5: Windows ARM64 Tests",
+    "AOT smoke (linux-x64)",
+    "AOT smoke (linux-arm64)",
+    "Security Scan (DevSkim)",
+    "Security Scan (CodeQL) (csharp)",
+    "Secrets Scan (gitleaks)",
+    "Protected Files Guard",
+    "ReSharper InspectCode",
+    "Reproducible build",
+    "actionlint",
+    "License audit",
+    "Changelog Fragment Check"
+)
+
 $rulesetConfig = @{
     name = "Protect main branch"
     target = "branch"
@@ -224,16 +247,7 @@ $rulesetConfig = @{
                 # must NOT have path filters (paths/paths-ignore). If a workflow is path-filtered
                 # and doesn't run for a PR, GitHub will treat the required check as missing and
                 # block the merge. All required status checks must run on every PR.
-                required_status_checks = @(
-                    @{ context = "Detect .NET Projects" },
-                    @{ context = "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate" },
-                    @{ context = "Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)" },
-                    @{ context = "Stage 3: macOS Tests (.NET 6.0-10.0)" },
-                    @{ context = "Security Scan (DevSkim)" },
-                    @{ context = "Security Scan (CodeQL) (csharp)" },
-                    @{ context = "Secrets Scan (gitleaks)" },
-                    @{ context = "Changelog Fragment Check" }
-                )
+                required_status_checks = @($requiredChecks | ForEach-Object { @{ context = $_ } })
             }
         },
         @{
@@ -314,13 +328,9 @@ try {
             Write-Host "   ✅ No approvals required (single-developer mode)" -ForegroundColor Gray
         }
         Write-Host "   ✅ Required status checks (must pass before merging):" -ForegroundColor Gray
-        Write-Host "      - Detect .NET Projects" -ForegroundColor DarkGray
-        Write-Host "      - Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate" -ForegroundColor DarkGray
-        Write-Host "      - Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)" -ForegroundColor DarkGray
-        Write-Host "      - Stage 3: macOS Tests (.NET 6.0-10.0)" -ForegroundColor DarkGray
-        Write-Host "      - Security Scan (DevSkim)" -ForegroundColor DarkGray
-        Write-Host "      - Security Scan (CodeQL) (csharp)" -ForegroundColor DarkGray
-        Write-Host "      - Secrets Scan (gitleaks)" -ForegroundColor DarkGray
+        foreach ($check in $requiredChecks) {
+            Write-Host "      - $check" -ForegroundColor DarkGray
+        }
         Write-Host "   ✅ Branches must be up to date before merging" -ForegroundColor Gray
         Write-Host "   ✅ Conversation resolution required before merging" -ForegroundColor Gray
         Write-Host "   ✅ Stale reviews dismissed when new commits are pushed" -ForegroundColor Gray
