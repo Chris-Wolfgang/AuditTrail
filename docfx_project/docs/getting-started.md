@@ -132,6 +132,21 @@ await ctx.VerifyAuditSchemaAsync();
 The first audited save on each connection runs the same check as a backstop.
 `MigrateAuditSchemaAsync()` is obsolete and will be removed in a later minor release.
 
+#### Tables created without a recorded version
+
+Audit tables created before version tracking existed, or by `EnsureCreated`, the obsolete
+`AuditSchemaInstaller` or your own EF migration, have no row in `__AuditSchemaVersion`. When
+`audittrail migrate` finds such tables with exactly schema version 1's columns, it records
+them as version 1 and upgrades them from there, creating the version table if it is missing;
+the rows already in them are kept. Tables with any other layout stop the command with a
+message that lists the columns it expected and found. Tables created by this release are
+already current: record version `AuditSchemaConstants.LatestSchemaVersion` in
+`__AuditSchemaVersion` (`Id` 1) instead of running the command over them.
+
+The migrator runs on .NET 8 and later. An application that targets `net6.0` upgrades its
+audit tables by running the `audittrail` CLI from a deployment machine or pipeline; the
+CLI needs only the connection string, not the application.
+
 ### Audit ids
 
 `AuditHeader.HeaderId` and `TransactionId` are time-ordered GUID v7 values by default, so new
