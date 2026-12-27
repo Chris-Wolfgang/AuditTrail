@@ -72,8 +72,8 @@ internal static class AuditCapture
     // property is modified.
     private static bool WouldCapture(EntityEntry entry)
     {
-        var clrType = entry.Metadata.ClrType;
-        if (clrType == typeof(AuditHeader) || clrType == typeof(AuditDetail) || IsNotAuditedEntityType(entry.Metadata))
+        var plan = AuditEntityPlan.For(entry.Metadata);
+        if (!plan.IsAudited)
         {
             return false;
         }
@@ -81,25 +81,32 @@ internal static class AuditCapture
         return entry.State switch
         {
             EntityState.Added or EntityState.Deleted => true,
-            EntityState.Modified => EntryProperties.All(entry).Any
-            (
-                static p => p.IsModified && !p.Metadata.IsPrimaryKey() && !IsNotAuditedProperty(p.Metadata)
-            ),
+            EntityState.Modified => HasModifiedAuditedProperty(entry, plan),
             _ => false,
         };
     }
 
 
 
-    private static PendingAuditEntry? TryCaptureEntry(EntityEntry entry, AuditOptions options)
+    private static bool HasModifiedAuditedProperty(EntityEntry entry, AuditEntityPlan plan)
     {
-        var clrType = entry.Metadata.ClrType;
-        if (clrType == typeof(AuditHeader) || clrType == typeof(AuditDetail))
+        foreach (var property in plan.Properties)
         {
-            return null;
+            if (property.EntryOf(entry).IsModified)
+            {
+                return true;
+            }
         }
 
-        if (IsNotAuditedEntityType(entry.Metadata))
+        return false;
+    }
+
+
+
+    private static PendingAuditEntry? TryCaptureEntry(EntityEntry entry, AuditOptions options)
+    {
+        var plan = AuditEntityPlan.For(entry.Metadata);
+        if (!plan.IsAudited)
         {
             return null;
         }
@@ -117,7 +124,7 @@ internal static class AuditCapture
             return null;
         }
 
-        var changedValues = CaptureValues(entry, operation.Value, options);
+        var changedValues = CaptureValues(entry, plan, operation.Value, options);
 
         // Skip Updates whose only modified properties are [NotAudited] —
         // CaptureValues filters them out and returns an empty list. A header
@@ -130,17 +137,16 @@ internal static class AuditCapture
             return null;
         }
 
-        var keyProperties = entry.Metadata.FindPrimaryKey()?.Properties;
-        IReadOnlyList<object?> keyValuesBeforeSave = keyProperties is null
+        IReadOnlyList<object?> keyValuesBeforeSave = plan.KeyProperties is null
             ? Array.Empty<object?>()
-            : ReadKeyValues(entry, keyProperties);
+            : ReadKeyValues(entry, plan.KeyProperties);
 
         return new PendingAuditEntry
         {
             Entry = entry,
             Operation = operation.Value,
-            EntityType = clrType.FullName ?? clrType.Name,
-            EntityTable = entry.Metadata.GetSchemaQualifiedTableName() ?? entry.Metadata.GetTableName() ?? clrType.Name,
+            EntityType = plan.EntityTypeName,
+            EntityTable = plan.EntityTable,
             ChangedValues = changedValues,
             KeyValuesBeforeSave = keyValuesBeforeSave,
         };
@@ -386,6 +392,7 @@ internal static class AuditCapture
     private static IReadOnlyList<PendingAuditValue> CaptureValues
     (
         EntityEntry entry,
+        AuditEntityPlan plan,
         AuditOperation operation,
         AuditOptions options
     )
@@ -395,24 +402,10 @@ internal static class AuditCapture
             return Array.Empty<PendingAuditValue>();
         }
 
-        // entry.CurrentValues.Properties is already a materialized IReadOnlyList
-        // on EF Core's side, so .Count here is O(1) -- a safe upper-bound
-        // capacity hint (actual count is <= this, since PK/[NotAudited]
-        // properties get filtered out below) at no extra enumeration cost.
-        var values = new List<PendingAuditValue>(entry.CurrentValues.Properties.Count);
-        foreach (var property in EntryProperties.All(entry))
+        var values = new List<PendingAuditValue>(plan.Properties.Count);
+        foreach (var property in plan.Properties)
         {
-            if (IsNotAuditedProperty(property.Metadata))
-            {
-                continue;
-            }
-
-            if (property.Metadata.IsPrimaryKey())
-            {
-                continue;
-            }
-
-            var captured = CapturePropertyValue(property, operation);
+            var captured = CapturePropertyValue(property, property.EntryOf(entry), operation);
             if (captured is not null)
             {
                 values.Add(captured);
@@ -424,147 +417,26 @@ internal static class AuditCapture
 
 
 
-    // IProperty metadata objects are stable for the lifetime of a DbContext
-    // type's compiled model (EF Core caches and shares the compiled model
-    // across instances of the same context type/options), so the resolved
-    // column name is safe to cache keyed on the IProperty reference itself
-    // rather than re-deriving it via StoreObjectIdentifier on every changed
-    // column of every save. ConcurrentDictionary: DbContext instances of the
-    // same type can run this concurrently across threads (e.g. concurrent
-    // web requests).
-    //
-    // No eviction: the caches below are process-wide and grow by one entry per
-    // distinct IProperty / CLR type ever seen. Each distinct compiled model
-    // (e.g. one AuditMigrationsDbContext model per distinct AuditOptions, or a
-    // test fixture that replaces IModelCacheKeyFactory) adds its own IProperty
-    // entries, which are never released. That is bounded by the number of
-    // models an application builds, so it is acceptable for normal use.
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<IProperty, string> ColumnNameCache = new();
-
-    // [NotAudited] lookups are constant per CLR type / per property, but
-    // GetCustomAttribute reflects (and allocates) on every call. Cached for the
-    // same reasons as ColumnNameCache above; inherit: false semantics unchanged.
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, bool> NotAuditedTypeCache = new();
-
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<IProperty, bool> NotAuditedPropertyCache = new();
-
-
-
-    private static bool IsNotAuditedType(Type clrType)
-        => NotAuditedTypeCache.GetOrAdd
-        (
-            clrType,
-            static type => type.GetCustomAttribute<NotAuditedAttribute>(inherit: false) is not null
-        );
-
-
-
-    // [NotAudited] on the CLR type, or .NotAudited() in the model (#690).
-    private static bool IsNotAuditedEntityType(IEntityType entityType)
-        => NotAuditedAnnotation.IsSet(entityType) || IsNotAuditedType(entityType.ClrType);
-
-
-
-    private static bool IsNotAuditedProperty(IProperty metadata)
-        => NotAuditedPropertyCache.GetOrAdd
-        (
-            metadata,
-#if NET8_0_OR_GREATER
-            static property => NotAuditedAnnotation.IsSet(property) || HasNotAuditedAttribute(property) || IsInNotAuditedComplexType(property)
-#else
-            static property => NotAuditedAnnotation.IsSet(property) || HasNotAuditedAttribute(property)
-#endif
-        );
-
-
-
-    private static bool HasNotAuditedAttribute(IPropertyBase metadata)
-        => metadata.PropertyInfo?.GetCustomAttribute<NotAuditedAttribute>(inherit: false) is not null;
-
-
-
-#if NET8_0_OR_GREATER
-    // [NotAudited] on a complex type's class, or on the property that holds it, excludes
-    // every member, at any nesting depth.
-    private static bool IsInNotAuditedComplexType(IProperty metadata)
-    {
-        for (var type = metadata.DeclaringType as IComplexType; type is not null; type = type.ComplexProperty.DeclaringType as IComplexType)
-        {
-            if (IsNotAuditedType(type.ClrType) || HasNotAuditedAttribute(type.ComplexProperty))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-#endif
-
-
-
-
-    /// <summary>
-    /// Returns the database column name EF Core mapped the property to, honouring
-    /// <c>[Column]</c> / <c>HasColumnName(...)</c> overrides. Falls back to the
-    /// CLR property name for providers / shapes where no column mapping exists
-    /// (e.g. owned-entity edge cases), matching pre-fix behaviour.
-    /// </summary>
-    private static string GetMappedColumnName(PropertyEntry property)
-        => ColumnNameCache.GetOrAdd(property.Metadata, static metadata => ResolveMappedColumnName(metadata));
-
-    private static string ResolveMappedColumnName(IProperty metadata)
-    {
-        // Use the StoreObjectIdentifier overload (available net6+ and not
-        // obsolete) — the parameterless GetColumnName() was marked obsolete
-        // on EF Core 7+ because it didn't disambiguate inheritance / table-
-        // sharing scenarios. The StoreObjectIdentifier created here resolves
-        // to the property's primary table mapping. EF Core 8+ moved the
-        // declaring-type accessor from DeclaringEntityType (obsolete) to
-        // DeclaringType (returns ITypeBase) which the conditional below picks
-        // depending on TFM. A complex type's members are columns of the entity
-        // that contains it.
-#if NET8_0_OR_GREATER
-        var entityType = metadata.DeclaringType.ContainingEntityType;
-#else
-        var entityType = metadata.DeclaringEntityType;
-#endif
-        if (entityType is not null)
-        {
-            var storeObject = StoreObjectIdentifier.Create(entityType, StoreObjectType.Table);
-            if (storeObject is not null)
-            {
-                var name = metadata.GetColumnName(storeObject.Value);
-                if (!string.IsNullOrEmpty(name))
-                {
-                    return name;
-                }
-            }
-        }
-        return metadata.Name;
-    }
-
-
-
     /// <summary>
     /// Builds the per-operation <see cref="PendingAuditValue"/> for one property.
     /// Inserts/Updates record <c>CurrentValue</c> (re-read post-save), Deletes
     /// record <c>OriginalValue</c> (the only authoritative source after detach),
     /// and Updates with <c>!IsModified</c> are skipped.
     /// </summary>
-    private static PendingAuditValue? CapturePropertyValue(PropertyEntry property, AuditOperation operation)
+    private static PendingAuditValue? CapturePropertyValue(AuditedProperty audited, PropertyEntry property, AuditOperation operation)
     {
         return operation switch
         {
-            AuditOperation.Insert => Build(property, property.CurrentValue),
-            AuditOperation.Update => property.IsModified ? Build(property, property.CurrentValue) : null,
-            AuditOperation.Delete => Build(property, property.OriginalValue),
+            AuditOperation.Insert => Build(audited, property, property.CurrentValue),
+            AuditOperation.Update => property.IsModified ? Build(audited, property, property.CurrentValue) : null,
+            AuditOperation.Delete => Build(audited, property, property.OriginalValue),
             _ => null,
         };
 
-        static PendingAuditValue Build(PropertyEntry property, object? value) => new()
+        static PendingAuditValue Build(AuditedProperty audited, PropertyEntry property, object? value) => new()
         {
-            ColumnName   = GetMappedColumnName(property),
-            ClrType      = property.Metadata.ClrType,
+            ColumnName   = audited.ColumnName,
+            ClrType      = audited.Metadata.ClrType,
             Property     = property,
             Value        = value,
         };
@@ -594,7 +466,7 @@ internal static class AuditCapture
 
     private static IReadOnlyList<object?> ResolvePostSaveKey(PendingAuditEntry entry)
     {
-        var keyProperties = entry.Entry.Metadata.FindPrimaryKey()?.Properties;
+        var keyProperties = AuditEntityPlan.For(entry.Entry.Metadata).KeyProperties;
         return keyProperties is null
             ? entry.KeyValuesBeforeSave
             : ReadKeyValues(entry.Entry, keyProperties);
@@ -603,5 +475,9 @@ internal static class AuditCapture
 
 
     private static IReadOnlyList<object?> ReadKeyValues(EntityEntry entry, IReadOnlyList<IProperty> keyProperties)
+#if NET8_0_OR_GREATER
+        => keyProperties.Select(p => entry.Property(p).CurrentValue).ToList();
+#else
         => keyProperties.Select(p => entry.Property(p.Name).CurrentValue).ToList();
+#endif
 }
