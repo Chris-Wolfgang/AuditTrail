@@ -282,6 +282,8 @@ public sealed class AuditRedactTests : IDisposable
 
 
 
+    // EF Core reads and writes these properties by reflection, so some accessors have no caller in code.
+    // ReSharper disable UnusedAutoPropertyAccessor.Local
     private sealed class Customer
     {
         public int Id { get; set; }
@@ -312,6 +314,7 @@ public sealed class AuditRedactTests : IDisposable
 
         public string? Stamp { get; set; }
     }
+    // ReSharper restore UnusedAutoPropertyAccessor.Local
 
 
 
