@@ -4,7 +4,7 @@ This guide explains how to configure a repository to use the standard `release.y
 
 ## Overview
 
-The release workflow triggers when you **publish a GitHub Release** and implements a comprehensive validation and automatic deployment process that:
+The release workflow runs when you **push a `v*` tag**. It attaches the assets to a draft GitHub Release and then publishes that release itself, so never click **Publish release** in the UI (see [Cutting a release](#cutting-a-release)). It implements a comprehensive validation and automatic deployment process that:
 - ✅ Tests all target frameworks per test project on Windows
 - ✅ Enforces the coverage gate (`CODECOV_MINIMUM` for production code, `CODECOV_TEST_MINIMUM` for test assemblies)
 - ✅ Validates NuGet package integrity with smoke tests
@@ -60,45 +60,60 @@ Ensure the following settings are enabled:
 
 **What this does:** Ensures all code merged to `main` has passed comprehensive validation, preventing broken releases.
 
-## Testing the Release Workflow
+## Cutting a release
 
-After completing the setup, test the workflow by creating a GitHub Release:
+Releases here are meant to be **immutable**: once published, their assets can't change. So the
+workflow attaches everything to a draft first and publishes last. Pushing the tag starts it.
 
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create a tag (e.g., `v0.0.1-test`)
-4. Add a title and description (optional for a test)
-5. Check **"Set as a pre-release"** for test releases
-6. Click **"Publish release"**
+**From the command line** (notes are generated):
 
-The workflow triggers automatically when the release is published.
+```bash
+git fetch origin
+git tag vX.Y.Z origin/main
+git push origin vX.Y.Z
+```
+
+**With your own notes:** on the **Releases** page choose **Draft a new release**, enter the tag
+`vX.Y.Z` and the notes, and click **Save draft**. Then push the tag as above. The workflow finds
+the draft, keeps your notes and appends the generated ones.
+
+**Never click "Publish release".** The assets could no longer be attached, so the workflow
+refuses such a release before it builds anything. To recover, delete the release and the tag,
+then push the tag again. An immutable release's tag name can't be reused after deletion, so
+in that case move to the next version.
+
+A tag containing `-` (for example `v1.0.0-rc.1`) becomes a prerelease. Every tag that passes
+validation is published to NuGet.org, prereleases included, so don't push one only to try the
+workflow.
+
+**Repository setting (one time, owner):** Settings → General → Releases → **Enable release
+immutability**. Without it the workflow still publishes, and warns that the release isn't
+immutable.
 
 ### Expected Workflow Behavior
 
-1. **Job 1: validate-release** (3-10 minutes, Windows-only — see the note in Key Improvements below)
-   - Runs all framework tests with coverage
-   - Enforces the coverage gate (`CODECOV_MINIMUM` / `CODECOV_TEST_MINIMUM`)
-   - Uploads coverage report
-   - ✅ Auto-passes if tests succeed
+1. **verify-release-commit** (Linux)
+   - Refuses a release published in the UI, or a tag whose release is already published
+   - Requires the tagged commit to be on `main`, and every check `main` requires to be green on its pull request
 
-2. **Job 2: pack-and-validate** (2-5 minutes)
-   - Packs NuGet packages
-   - Performs smoke test installation
-   - Uploads packages as artifacts
-   - ✅ Auto-passes if packages are valid
+2. **validate-release** (Windows) and **secrets-scan-release** (Linux), in parallel
+   - Requires every `src/` package version to equal the tag
+   - Runs all framework tests and enforces the coverage gate (`CODECOV_MINIMUM` / `CODECOV_TEST_MINIMUM`)
+   - Scans the history with gitleaks
 
-3. **Job 3: publish-nuget** (1-2 minutes)
+3. **pack-and-validate** (Windows)
+   - Packs the NuGet packages, smoke-tests installing them, and generates the SBOMs
+
+4. **publish-nuget** (Windows)
    - Fails fast if `vars.NUGET_USER` isn't set
    - Exchanges this run's OIDC token for a short-lived NuGet.org push token via Trusted Publishing
-   - Publishes packages to NuGet.org
-   - ✅ Auto-completes if the variable is set and the Trusted Publishing policy is configured
+   - Publishes the packages to NuGet.org
 
-4. **Job 4: trigger-docs** (parallel with pack-and-validate, after validate-release)
-   - Calls `docfx.yaml` to build and deploy versioned API docs to `gh-pages`
-
-5. **Job 5: update-release-artifacts** (after publish-nuget)
-   - Attaches the packed `.nupkg`s and coverage report to the GitHub Release
-   - Generates the reproducible-build manifest (per-package SHA-256) and attests SLSA build provenance
+5. **trigger-docs** and **update-release-artifacts**, in parallel after publish-nuget
+   - `trigger-docs` calls `docfx.yaml` to build and deploy the versioned API docs to `gh-pages`
+   - `update-release-artifacts` generates the reproducible-build manifest, attests SLSA build
+     provenance, attaches the packages, SBOMs, manifest, provenance and coverage report to the
+     draft release, and publishes it
 
 ### Monitoring the Workflow
 
@@ -115,7 +130,7 @@ The workflow triggers automatically when the release is published.
 **Solution:**
 1. Add the `NUGET_USER` repository **variable** (Settings → Secrets and variables → Actions → Variables), not a secret — see [Configure NuGet.org Trusted Publishing](#configure-nugetorg-trusted-publishing-oidc) above.
 2. Confirm a matching Trusted Publishing policy exists on nuget.org for `Chris-Wolfgang/AuditTrail` / `release.yaml`.
-3. Re-run the workflow from the Actions tab (do not re-publish the release).
+3. Re-run the failed jobs from the Actions tab (the tag is already pushed).
 
 ### Tests Fail on Specific Framework
 
@@ -125,7 +140,7 @@ The workflow triggers automatically when the release is published.
 1. Check the test logs for framework-specific issues
 2. Fix compatibility issues in your code
 3. Test locally: `dotnet test --framework net462`
-4. Push fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Merge the fix, then delete the tag and push it again on the new merge commit. Re-running the old run would build the old commit.
 
 ### Coverage Below the Threshold
 
@@ -135,7 +150,7 @@ The workflow triggers automatically when the release is published.
 1. Review `CoverageReport/Summary.txt` artifact
 2. Add tests for uncovered code paths
 3. Ensure tests run on all frameworks
-4. Push fix, then re-publish the release (or re-run the workflow from the Actions tab)
+4. Merge the fix, then delete the tag and push it again on the new merge commit. Re-running the old run would build the old commit.
 
 ### Smoke Test Fails to Install Package
 
@@ -145,11 +160,11 @@ The workflow triggers automatically when the release is published.
 1. Check package dependencies in `.csproj`
 2. Verify framework compatibility in `<TargetFrameworks>`
 3. Test locally: `dotnet pack` then try installing in a test project
-4. Fix packaging issues and re-publish the release (or re-run the workflow from the Actions tab)
+4. Merge the fix, then delete the tag and push it again on the new merge commit
 
 ## Production Release Checklist
 
-Before creating a production GitHub Release (e.g., `v1.0.0`):
+Before pushing a production release tag (e.g., `v1.0.0`):
 
 - [ ] All tests pass on all platforms (pr.yaml workflow)
 - [ ] Code coverage meets the gate (`CODECOV_MINIMUM` / `CODECOV_TEST_MINIMUM` in the workflow `env:`)
@@ -160,14 +175,10 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 - [ ] Local build succeeds: `dotnet build --configuration Release`
 - [ ] Local tests pass: `dotnet test --configuration Release`
 
-**Create a production release:**
-1. Go to your repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Choose or create the version tag (e.g., `v1.0.0`) targeting `main`
-4. Add a title and release notes
-5. Click **"Publish release"**
+**Create a production release:** push the tag as described in [Cutting a release](#cutting-a-release).
 
 **After workflow completes:**
+- [ ] The release is published and shows as immutable: `gh release view vX.Y.Z --json isDraft,isImmutable`
 - [ ] Verify packages appear on NuGet.org
 - [ ] Test installing package from NuGet.org in a clean project
 - [ ] Announce release (if applicable)
@@ -175,48 +186,26 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 ## Workflow Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  Trigger: Published GitHub Release                          │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌─────────────────────────────────────────────────────────────┐
-│  Job 1: validate-release (Windows)                          │
-│  • Restore & Build                                          │
-│  • Test all frameworks (net5.0-10.0, net462-481)           │
-│  • Collect coverage                                         │
-│  • Enforce coverage gate                                    │
-│  • Upload coverage artifacts                                │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼ (only if tests pass)
-┌─────────────────────────────────────────────────────────────┐
-│  Job 2: pack-and-validate (Windows)                         │
-│  • Restore & Build (fresh)                                  │
-│  • Pack NuGet packages                                      │
-│  • Smoke test installation                                  │
-│  • Upload package artifacts                                 │
-└─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼ (only if packing succeeds)
-┌─────────────────────────────────────────────────────────────┐
-│  Job 3: publish-nuget (Windows)                             │
-│  • Download packages                                        │
-│  • Exchange OIDC token for a NuGet.org push token            │
-│  • Publish to NuGet.org (Trusted Publishing)                 │
-└─────────────────────────────────────────────────────────────┘
-                            │
-              ┌─────────────┴─────────────┐
-              ▼                           ▼
-┌───────────────────────────┐  ┌───────────────────────────────┐
-│  Job 4: trigger-docs       │  │  Job 5: update-release-        │
-│  (after validate-release,  │  │  artifacts (after publish-     │
-│  runs in parallel with     │  │  nuget)                        │
-│  pack-and-validate)        │  │  • Attach packages + coverage  │
-│  • Build & deploy docs to  │  │    to the GitHub Release       │
-│    gh-pages via docfx.yaml │  │  • Reproducible-build manifest │
-│                             │  │  • SLSA provenance attestation │
-└───────────────────────────┘  └───────────────────────────────┘
+push of a v* tag
+      │
+      ▼
+verify-release-commit
+      │
+      ├──────────────────────┐
+      ▼                      ▼
+validate-release     secrets-scan-release
+      │                      │
+      └──────────┬───────────┘
+                 ▼
+         pack-and-validate
+                 │
+                 ▼
+           publish-nuget
+                 │
+      ┌──────────┴───────────┐
+      ▼                      ▼
+trigger-docs      update-release-artifacts
+                  (draft → assets → publish)
 ```
 
 ## Key Improvements Over Previous Workflow
@@ -228,7 +217,7 @@ Before creating a production GitHub Release (e.g., `v1.0.0`):
 | **Package Validation** | None | Smoke test installation |
 | **Deployment** | Incomplete publish script | Automatic publishing after validation |
 | **Publish credential** | None | NuGet.org Trusted Publishing (OIDC) — no long-lived secret; fails fast if `vars.NUGET_USER` is unset |
-| **GitHub Releases** | Not used as trigger | Workflow triggered by published release |
+| **GitHub Releases** | Not used | Created or completed as a draft by the workflow, then published (immutable) |
 | **Build Efficiency** | Duplicate builds in each job | Build once per job with dependencies |
 | **Test Logging** | No logger parameter | Console logging with verbosity |
 | **Permissions** | Read-only | Write access for releases |
