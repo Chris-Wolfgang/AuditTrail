@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798475628563,
+  "lastUpdate": 1798481199563,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10140,6 +10140,78 @@ window.BENCHMARK_DATA = {
             "value": 143353030.5,
             "unit": "ns",
             "range": "± 23084737.40767304"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cf5dd88b0524898b1fd046f5b284dc13d5fb97ff",
+          "message": "test(concurrency): make the Coyote suite race the installs; Coyote 1.8.0 (#797)\n\nThe weekly run failed in Coyote 1.7.11 itself (EntryPointNotFoundException at\nan awaited ConfigureAwait(false) disposal). 1.8.0 fixes that rewriting and adds\n.NET 10 support.\n\nThe test also never raced anything: Microsoft.Data.Sqlite completes its async\ncalls synchronously, so the first install finished before the second started.\nStart each install with Task.Run and give Coyote a scheduling point between the\nversion read and the transaction.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T12:58:43-05:00",
+          "tree_id": "5cf34b092220fb841004b06e5e46034548e6ba23",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/cf5dd88b0524898b1fd046f5b284dc13d5fb97ff"
+        },
+        "date": 1798481196326,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2155191.6666666665,
+            "unit": "ns",
+            "range": "± 67637.56576292004"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12113043,
+            "unit": "ns",
+            "range": "± 887323.6660187758"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4815062.333333333,
+            "unit": "ns",
+            "range": "± 349844.8265193203"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 41624811.166666664,
+            "unit": "ns",
+            "range": "± 13684250.23340425"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6678675,
+            "unit": "ns",
+            "range": "± 5268993.296944303"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 25054558.333333332,
+            "unit": "ns",
+            "range": "± 56760.79042202754"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 13555065,
+            "unit": "ns",
+            "range": "± 1455548.2614077076"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 139141367.33333334,
+            "unit": "ns",
+            "range": "± 42584920.236773565"
           }
         ]
       }
