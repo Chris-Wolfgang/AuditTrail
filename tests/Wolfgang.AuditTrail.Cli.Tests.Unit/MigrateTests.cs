@@ -207,6 +207,26 @@ public class MigrateTests
 
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OnExecuteAsync_passes_recluster_header_through_to_runner(bool recluster)
+    {
+        var migrate = new Migrate
+        {
+            ConnectionString = "Server=.;Database=x",
+            Provider         = "sqlserver",
+            ReclusterHeader  = recluster,
+        };
+
+        var (exit, runner, _) = await RunAsync(migrate);
+
+        Assert.Equal(ExitCode.Success, exit);
+        Assert.Equal(recluster, runner.CapturedOptions!.ReclusterHeader);
+    }
+
+
+
+    [Theory]
     [InlineData(null, AuditTableCompression.None)]
     [InlineData("row", AuditTableCompression.Row)]
     [InlineData("PAGE", AuditTableCompression.Page)]

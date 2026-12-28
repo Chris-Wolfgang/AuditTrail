@@ -214,8 +214,19 @@ How each provider numbers it:
 The upgrade to version 5 numbers the rows already there in the order they were written
 (`AuditedAtUtc`, then `TransactionId`, then `Ordinal`), in one statement, and new rows continue
 after them. On SQL Server an upgraded table keeps `HeaderId` as its clustered key; only a fresh
-install clusters on `AuditSeq`. On MySQL the upgrade moves the primary key, which rebuilds the
-table. On MySQL, MariaDB and SQLite, tables you create yourself (`EnsureCreated` or your own
+install clusters on `AuditSeq`, unless you ask for it (below). On MySQL the upgrade moves the primary key, which rebuilds the
+table.
+
+`audittrail migrate --recluster-header` gives an upgraded SQL Server table the fresh layout:
+`AuditSeq` clustered, `HeaderId` a non-clustered primary key. It rebuilds the table, all its
+indexes and the detail table's foreign key in one transaction, offline, so audited saves wait
+until it is done; run it in a maintenance window. SQL commands time out after 30 seconds by
+default, so for a large table add `Command Timeout=0` (no limit) to the connection string. If it
+fails, the table is as it was. It keeps the table's compression, does nothing to a table that
+already has the layout, and works on any later run, not only during the upgrade. From code, set
+`AuditMigrationsOptions.ReclusterHeader`. Other providers ignore it.
+
+On MySQL, MariaDB and SQLite, tables you create yourself (`EnsureCreated` or your own
 migration) hold 0 in `AuditSeq` until `audittrail migrate` next runs; it numbers them and adds
 the `AUTO_INCREMENT` key or the trigger, and it checks this on every run.
 

@@ -51,6 +51,7 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
         {
             SparseOccurredAtUtc = options.SparseOccurredAtUtc && options.Provider == DatabaseProvider.SqlServer,
             Compression         = options.Compression,
+            ReclusterHeader     = options.ReclusterHeader,
         };
         var context = new AuditMigrationsDbContext(dbContextOptions, auditOptions, migrationsOptions);
         await using var configured = context.ConfigureAwait(false);
@@ -102,6 +103,16 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
                 options.Provider == DatabaseProvider.SqlServer
                     ? $"  Compression:   {options.Compression} (a table not yet compressed this way is rebuilt; on a large table that takes time and can block writes)"
                     : "  Compression:   ignored: this provider has no table-level compression"
+            );
+        }
+
+        if (options.ReclusterHeader)
+        {
+            console.Error.WriteLine
+            (
+                options.Provider == DatabaseProvider.SqlServer
+                    ? "  Recluster:     header table on AuditSeq (a table not yet clustered this way is rebuilt offline, which blocks audited saves until it is done)"
+                    : "  Recluster:     ignored: --recluster-header applies to SQL Server only"
             );
         }
 

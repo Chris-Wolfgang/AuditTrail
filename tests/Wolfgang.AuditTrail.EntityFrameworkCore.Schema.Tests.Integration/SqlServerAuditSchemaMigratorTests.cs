@@ -165,6 +165,114 @@ public sealed class SqlServerAuditSchemaMigratorTests
 
 
 
+    /// <summary>
+    /// The layout a fresh install has: clustered on AuditSeq, HeaderId a non-clustered primary
+    /// key, and the detail table's cascading, trusted foreign key.
+    /// </summary>
+    private const string FreshLayout =
+        "AuditSeq CLUSTERED unique=1 pk=0 fill=100 | HeaderId NONCLUSTERED unique=1 pk=1 fill=0 | fk CASCADE trusted=1";
+
+
+
+    [Fact]
+    public async Task A_fresh_install_already_has_the_layout_so_reclustering_leaves_its_indexes_alone()
+    {
+        await using var context = await CreateMigrationsContextAsync(new AuditMigrationsOptions { ReclusterHeader = true });
+
+        await AuditSchemaMigrator.RunAsync(context);
+        var before = await ClusteredIndexIdentityAsync(context);
+        await AuditSchemaMigrator.RunAsync(context);
+
+        Assert.Equal(FreshLayout, await HeaderLayoutAsync(context));
+        Assert.Equal(before, await ClusteredIndexIdentityAsync(context));
+    }
+
+
+
+    [Fact]
+    public async Task An_upgrade_without_the_option_keeps_the_table_clustered_on_HeaderId()
+    {
+        await using var context = await CreateVersion1ContextAsync(new AuditMigrationsOptions());
+
+        await AuditSchemaMigrator.RunAsync(context);
+
+        Assert.StartsWith("AuditSeq NONCLUSTERED unique=1 pk=0 fill=0 | HeaderId CLUSTERED", await HeaderLayoutAsync(context), StringComparison.Ordinal);
+    }
+
+
+
+    /// <summary>
+    /// The option is checked on every run, so a database upgraded earlier can be re-clustered
+    /// later. Its rows stay, a second run does nothing, and the new layout still takes saves.
+    /// </summary>
+    [Fact]
+    public async Task Reclustering_a_current_upgraded_table_gives_it_the_fresh_layout_and_keeps_its_rows()
+    {
+        string connectionString;
+        await using (var plain = await CreateVersion1ContextAsync(new AuditMigrationsOptions { Compression = AuditTableCompression.Page }))
+        {
+            await AuditSchemaMigrator.RunAsync(plain);
+            connectionString = plain.Database.GetConnectionString()!;
+            await AddHeaderAsync(plain);
+        }
+
+        await using var context = CreateMigrationsContext(connectionString, new AuditMigrationsOptions { ReclusterHeader = true });
+        await AuditSchemaMigrator.RunAsync(context);
+        var identity = await ClusteredIndexIdentityAsync(context);
+        await AuditSchemaMigrator.RunAsync(context);
+        await AddHeaderAsync(context);
+
+        Assert.Equal(FreshLayout, await HeaderLayoutAsync(context));
+        Assert.Equal(identity, await ClusteredIndexIdentityAsync(context));
+        Assert.Equal(["PAGE"], await CompressionModesAsync(context));
+        Assert.Equal
+        (
+            [1L, 2L],
+            await context.Set<Entities.AuditHeader>().Where(h => h.Details.Count == 1).OrderBy(h => h.AuditSeq).Select(h => h.AuditSeq).ToListAsync()
+        );
+    }
+
+
+
+    [Fact]
+    public async Task A_recluster_dry_run_script_applied_as_one_batch_upgrades_and_reclusters()
+    {
+        await using var context = await CreateVersion1ContextAsync(new AuditMigrationsOptions { ReclusterHeader = true });
+
+        var script = await AuditSchemaMigrator.RunAsync(context, dryRun: true);
+        await context.Database.ExecuteSqlRawAsync(script.Replace("{", "{{", StringComparison.Ordinal).Replace("}", "}}", StringComparison.Ordinal));
+
+        Assert.Equal(FreshLayout, await HeaderLayoutAsync(context));
+    }
+
+
+
+    /// <summary>
+    /// A detail row without its header (possible once the foreign key was disabled) stops the
+    /// foreign key from coming back, after the keys were already moved. Everything rolls back.
+    /// </summary>
+    [Fact]
+    public async Task A_recluster_that_fails_part_way_leaves_the_table_as_it_was()
+    {
+        await using var context = await CreateVersion1ContextAsync(new AuditMigrationsOptions());
+        await AuditSchemaMigrator.RunAsync(context);
+        await context.Database.ExecuteSqlRawAsync
+        (
+            "ALTER TABLE [AuditDetail] NOCHECK CONSTRAINT ALL; " +
+            "INSERT INTO [AuditDetail] ([HeaderId], [ColumnName], [ValueType]) VALUES (NEWID(), N'C', N'T'); " +
+            "ALTER TABLE [AuditDetail] CHECK CONSTRAINT ALL;"
+        );
+        var before = await HeaderLayoutAsync(context);
+
+        await using var recluster = CreateMigrationsContext(context.Database.GetConnectionString()!, new AuditMigrationsOptions { ReclusterHeader = true });
+        await Assert.ThrowsAsync<SqlException>(() => AuditSchemaMigrator.RunAsync(recluster));
+
+        Assert.Equal(before, await HeaderLayoutAsync(context));
+        Assert.Contains("HeaderId CLUSTERED", before, StringComparison.Ordinal);
+    }
+
+
+
     [Fact]
     public Task Concurrent_runs_against_an_empty_database_all_succeed()
     {
@@ -205,6 +313,71 @@ public sealed class SqlServerAuditSchemaMigratorTests
             .Options;
 
         return new AuditMigrationsDbContext(options, BuildOptions(), migrationsOptions);
+    }
+
+
+
+    // An empty database with the tables version 1 installed, so a run upgrades them.
+    private async Task<AuditMigrationsDbContext> CreateVersion1ContextAsync(AuditMigrationsOptions migrationsOptions)
+    {
+        var context = await CreateMigrationsContextAsync(migrationsOptions);
+        await FrozenInstallScripts.ReplayAsync(context, version: 1, _fixture.ProviderName);
+        return context;
+    }
+
+
+
+    private static async Task AddHeaderAsync(AuditMigrationsDbContext context)
+    {
+        context.Add
+        (
+            new Entities.AuditHeader
+            {
+                HeaderId      = Guid.NewGuid(),
+                TransactionId = Guid.NewGuid(),
+                AuditedAtUtc  = new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc),
+                UserId        = "u",
+                EntityType    = "T",
+                EntityTable   = "T",
+                EntityKey     = "1",
+                Operation     = AuditOperation.Insert,
+                Details       = { new Entities.AuditDetail { ColumnName = "C", ValueText = "v", ValueType = "System.String" } },
+            }
+        );
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+    }
+
+
+
+    // The AuditSeq and HeaderId indexes of the header table, and the detail table's foreign key.
+    private static async Task<string> HeaderLayoutAsync(AuditMigrationsDbContext context)
+    {
+        var parts = await context.Database
+            .SqlQueryRaw<string>
+            (
+                "SELECT CONCAT(COL_NAME(i.object_id, c.column_id), ' ', i.type_desc, ' unique=', i.is_unique, ' pk=', i.is_primary_key, ' fill=', i.fill_factor) AS [Value] " +
+                "FROM sys.indexes i JOIN sys.index_columns c ON c.object_id = i.object_id AND c.index_id = i.index_id AND c.key_ordinal = 1 " +
+                "WHERE i.object_id = OBJECT_ID(N'dbo.AuditHeader') AND COL_NAME(i.object_id, c.column_id) IN (N'AuditSeq', N'HeaderId') " +
+                "UNION ALL " +
+                "SELECT CONCAT('fk ', delete_referential_action_desc, ' trusted=', 1 - is_not_trusted) FROM sys.foreign_keys " +
+                "WHERE parent_object_id = OBJECT_ID(N'dbo.AuditDetail') AND referenced_object_id = OBJECT_ID(N'dbo.AuditHeader')"
+            )
+            .ToListAsync();
+
+        return string.Join(" | ", parts.Order(StringComparer.Ordinal));
+    }
+
+
+
+    // The storage id of the clustered index: a rebuild changes it.
+    private static async Task<long> ClusteredIndexIdentityAsync(AuditMigrationsDbContext context)
+    {
+        var ids = await context.Database
+            .SqlQueryRaw<long>("SELECT hobt_id AS [Value] FROM sys.partitions WHERE object_id = OBJECT_ID(N'dbo.AuditHeader') AND index_id = 1")
+            .ToListAsync();
+
+        return Assert.Single(ids);
     }
 
 

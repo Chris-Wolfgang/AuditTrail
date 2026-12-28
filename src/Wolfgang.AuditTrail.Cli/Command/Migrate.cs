@@ -55,6 +55,9 @@ internal class Migrate
     [Option("--compress <MODE>", Description = "Compress the audit tables and their indexes: row | page. SQL Server uses DATA_COMPRESSION; MySQL/MariaDB use ROW_FORMAT=COMPRESSED; other providers ignore it. Rebuilds a table that is not yet compressed, which can take a long time on a large table.")]
     public string? Compress { get; set; }
 
+    [Option("--recluster-header", Description = "SQL Server only: move an upgraded header table's clustered index from HeaderId to AuditSeq, the layout a fresh install has. Rebuilds the table offline in one transaction, which blocks audited saves until it is done; run it in a maintenance window. Does nothing to a table that already has the layout; other providers ignore it.")]
+    public bool ReclusterHeader { get; set; }
+
     [Option("--dry-run", Description = "Print the complete SQL script to stdout, version-row write included, but do not apply it.")]
     public bool DryRun { get; set; }
 
@@ -128,7 +131,8 @@ internal class Migrate
             DetailTableName:   DetailTable,
             DryRun:            DryRun,
             SparseOccurredAtUtc: SparseOccurredAt,
-            Compression:       compression.Value
+            Compression:       compression.Value,
+            ReclusterHeader:   ReclusterHeader
         );
     }
 

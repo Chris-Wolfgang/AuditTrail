@@ -62,4 +62,27 @@ public sealed class AuditMigrationsOptions
     /// </para>
     /// </remarks>
     public AuditTableCompression Compression { get; set; }
+
+
+
+    /// <summary>
+    /// On SQL Server, moves an upgraded header table's clustered index from <c>HeaderId</c> to
+    /// <c>AuditSeq</c>, the layout a fresh install has. Default <see langword="false"/>. Other
+    /// providers ignore it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The upgrade to schema version 5 adds <c>AuditSeq</c> but leaves the table clustered on
+    /// <c>HeaderId</c>. Clustered on <c>AuditSeq</c>, new rows always go at the end, so pages
+    /// fill once and never split.
+    /// </para>
+    /// <para>
+    /// <b>The table is rebuilt offline.</b> The primary key, the foreign key from the detail
+    /// table and every index are rebuilt in one transaction, which blocks audited saves until
+    /// it commits. Run it in a maintenance window, with a command timeout that fits the size
+    /// of the table. If it fails, the table is as it was. A table that already has the layout
+    /// is left alone, and compression is kept.
+    /// </para>
+    /// </remarks>
+    public bool ReclusterHeader { get; set; }
 }

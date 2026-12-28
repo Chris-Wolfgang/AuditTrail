@@ -156,7 +156,7 @@ public static class AuditSchemaMigrator
 
         if (installedVersion == targetVersion)
         {
-            // The schema is current, but compression is checked on every run (#568).
+            // The schema is current, but the finishing steps are checked on every run (#568).
             return await CompressAsync(context, dryRun, cancellationToken).ConfigureAwait(false);
         }
 
@@ -203,6 +203,7 @@ public static class AuditSchemaMigrator
     /// <summary>
     /// Finishes <see cref="Entities.AuditHeader.AuditSeq"/> where the model cannot
     /// (<see cref="AuditSeqLayout"/>, #571) and applies
+    /// <see cref="AuditMigrationsOptions.ReclusterHeader"/> and
     /// <see cref="AuditMigrationsOptions.Compression"/> once the tables exist, or in a dry run
     /// returns their statements (empty when there is nothing to do).
     /// </summary>
@@ -233,7 +234,10 @@ public static class AuditSchemaMigrator
     {
         var layout      = await AuditSeqLayout.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
         var compression = await AuditTableCompressor.GenerateAsync(context, cancellationToken).ConfigureAwait(false);
-        return layout.Concat(compression).ToList();
+        return layout
+            .Concat(AuditHeaderReclusterer.Generate(context))
+            .Concat(compression)
+            .ToList();
     }
 
 
