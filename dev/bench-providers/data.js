@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798475624653,
+  "lastUpdate": 1798475628563,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -14858,6 +14858,42 @@ window.BENCHMARK_DATA = {
             "value": 92652682.33333333,
             "unit": "ns",
             "range": "± 4109536.0076097804"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7ab69e62c6da2e5f92ab5dfbb1788119ca2b1d73",
+          "message": "ci(coyote): install the Coyote 1.8.0 CLI and log the exception behind a bug (#796)\n\n1.8.0 fixes the rewriting of `await using x.ConfigureAwait(false)`, which made\nthe weekly run fail with EntryPointNotFoundException. The run log only said\n\"Found 1 bug\"; the detailed console logger prints the exception.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T11:23:22-05:00",
+          "tree_id": "8c31b6caa2f41ce043399666d6be4c9ad92e4483",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/7ab69e62c6da2e5f92ab5dfbb1788119ca2b1d73"
+        },
+        "date": 1798475627050,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12418930.333333334,
+            "unit": "ns",
+            "range": "± 848743.948911763"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 63301940.666666664,
+            "unit": "ns",
+            "range": "± 2864591.7750671445"
           }
         ]
       }
