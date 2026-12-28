@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798472341117,
+  "lastUpdate": 1798475634408,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -23100,6 +23100,138 @@ window.BENCHMARK_DATA = {
             "value": 23293315.85365854,
             "unit": "ns",
             "range": "± 4143170.7319674306"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7ab69e62c6da2e5f92ab5dfbb1788119ca2b1d73",
+          "message": "ci(coyote): install the Coyote 1.8.0 CLI and log the exception behind a bug (#796)\n\n1.8.0 fixes the rewriting of `await using x.ConfigureAwait(false)`, which made\nthe weekly run fail with EntryPointNotFoundException. The run log only said\n\"Found 1 bug\"; the detailed console logger prints the exception.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T11:23:22-05:00",
+          "tree_id": "8c31b6caa2f41ce043399666d6be4c9ad92e4483",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/7ab69e62c6da2e5f92ab5dfbb1788119ca2b1d73"
+        },
+        "date": 1798475632896,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 829838.7891566266,
+            "unit": "ns",
+            "range": "± 57006.172419016075"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 2123723.618556701,
+            "unit": "ns",
+            "range": "± 139108.17714196118"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 1015121.7710843374,
+            "unit": "ns",
+            "range": "± 72506.96511073201"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 4296356.731578947,
+            "unit": "ns",
+            "range": "± 336094.2173428252"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 953376.7111111111,
+            "unit": "ns",
+            "range": "± 84504.33272666275"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 2630581.32,
+            "unit": "ns",
+            "range": "± 231149.61896980595"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1348469.15,
+            "unit": "ns",
+            "range": "± 26956.620952686968"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 9698096.418367347,
+            "unit": "ns",
+            "range": "± 1243514.872197552"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 2254747.285714286,
+            "unit": "ns",
+            "range": "± 33078.90034780147"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 17574082.92,
+            "unit": "ns",
+            "range": "± 5259248.887442613"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 1859732.1666666667,
+            "unit": "ns",
+            "range": "± 29645.16336284089"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 13852017.26923077,
+            "unit": "ns",
+            "range": "± 646546.9922209533"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 3692187.7,
+            "unit": "ns",
+            "range": "± 39631.95015244284"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 22806325.666666668,
+            "unit": "ns",
+            "range": "± 9982972.386848371"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 11030410.947916666,
+            "unit": "ns",
+            "range": "± 1434262.924991475"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 19937121.570588235,
+            "unit": "ns",
+            "range": "± 6177711.542880957"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 8282053.730769231,
+            "unit": "ns",
+            "range": "± 223877.16742116562"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 24948097.969387755,
+            "unit": "ns",
+            "range": "± 14498877.725374872"
           }
         ]
       }
