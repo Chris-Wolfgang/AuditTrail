@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798501394433,
+  "lastUpdate": 1798501397735,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -15182,6 +15182,42 @@ window.BENCHMARK_DATA = {
             "value": 92673308.66666667,
             "unit": "ns",
             "range": "± 1977693.7004605473"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2bdfcf305f26930ea6d9c78f22a1800a001e5374",
+          "message": "ci: stop muting trim and AOT analyzer warnings (#303) (#800)\n\nThe bulk 'suggestion' severity hid every IL2xxx/IL3xxx finding, so new ones reached main unnoticed. Raise the Trimming, AOT and SingleFile categories to warning, which Release builds treat as errors.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T18:34:42-05:00",
+          "tree_id": "0f8d8e8ca4320d81c022e6d27b0231a958bf4165",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/2bdfcf305f26930ea6d9c78f22a1800a001e5374"
+        },
+        "date": 1798501396580,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7876795.833333333,
+            "unit": "ns",
+            "range": "± 660023.9560200322"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 43728672.333333336,
+            "unit": "ns",
+            "range": "± 5139123.546218395"
           }
         ]
       }
