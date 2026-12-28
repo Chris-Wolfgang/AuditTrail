@@ -4,9 +4,17 @@ namespace Wolfgang.AuditTrail;
 /// Supplies the <see cref="AuditUser"/> stamped onto each audit header row.
 /// </summary>
 /// <remarks>
-/// Consumers implement this and register it with their DI container. The interceptor
-/// resolves it once per <c>SaveChanges</c> call and writes the result to every header
-/// row produced by that call.
+/// <para>
+/// The app decides where the user comes from: implement this, or use a prebuilt provider
+/// (<see cref="EnvironmentAuditUserProvider"/>, <see cref="CurrentPrincipalAuditUserProvider"/>,
+/// <see cref="FixedAuditUserProvider"/>). <see cref="GetCurrentUser"/> is called once per
+/// <c>SaveChanges</c> call, and the result goes on every header row that call writes.
+/// </para>
+/// <para>
+/// One instance serves every save (the EF Core package registers it as a singleton, so pooled
+/// and factory-built contexts work too). Read the user inside <see cref="GetCurrentUser"/>, from
+/// something that knows the current request or job, rather than keeping one in a field.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>

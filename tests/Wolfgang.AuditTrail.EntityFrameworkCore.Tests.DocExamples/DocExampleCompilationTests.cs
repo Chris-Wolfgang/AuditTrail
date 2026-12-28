@@ -31,8 +31,8 @@ public sealed class DocExampleCompilationTests
     [Fact]
     public void Source_scan_finds_every_code_block_in_the_library_source()
     {
-        // Exact, so one block that stops being extracted fails here: six <example>
-        // blocks and the AuditSaveChangesInterceptor registration in <remarks>.
+        // Exact, so one block that stops being extracted fails here: one entry per
+        // block, so a file with two (an <example> and a <remarks> snippet) is listed twice.
         var examples = DocExampleSource.DiscoverAll();
 
         Assert.Equal
@@ -41,6 +41,9 @@ public sealed class DocExampleCompilationTests
             {
                 "Wolfgang.AuditTrail.Abstractions/AuditNameAttribute.cs",
                 "Wolfgang.AuditTrail.Abstractions/AuditRedactAttribute.cs",
+                "Wolfgang.AuditTrail.Abstractions/CurrentPrincipalAuditUserProvider.cs",
+                "Wolfgang.AuditTrail.Abstractions/EnvironmentAuditUserProvider.cs",
+                "Wolfgang.AuditTrail.Abstractions/FixedAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditNameBuilderExtensions.cs",
@@ -50,6 +53,7 @@ public sealed class DocExampleCompilationTests
                 "Wolfgang.AuditTrail.EntityFrameworkCore/DbContextOptionsBuilderExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/IAuditRowsWrittenHook.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/NotAuditedBuilderExtensions.cs",
+                "Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs",
             },
             examples.Select(e => e.File).OrderBy(f => f, StringComparer.Ordinal)

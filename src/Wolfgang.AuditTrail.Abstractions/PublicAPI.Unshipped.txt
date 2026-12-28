@@ -16,3 +16,15 @@ Wolfgang.AuditTrail.AuditNameAttribute.AuditNameAttribute(string! name) -> void
 Wolfgang.AuditTrail.AuditNameAttribute.Name.get -> string!
 Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq.get -> long
 Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq.set -> void
+Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider
+Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider() -> void
+Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider(string? fallbackUserId) -> void
+Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.GetCurrentUser() -> Wolfgang.AuditTrail.AuditUser
+Wolfgang.AuditTrail.EnvironmentAuditUserProvider
+Wolfgang.AuditTrail.EnvironmentAuditUserProvider.EnvironmentAuditUserProvider() -> void
+Wolfgang.AuditTrail.EnvironmentAuditUserProvider.EnvironmentAuditUserProvider(bool includeDomain) -> void
+Wolfgang.AuditTrail.EnvironmentAuditUserProvider.GetCurrentUser() -> Wolfgang.AuditTrail.AuditUser
+Wolfgang.AuditTrail.FixedAuditUserProvider
+Wolfgang.AuditTrail.FixedAuditUserProvider.FixedAuditUserProvider(Wolfgang.AuditTrail.AuditUser user) -> void
+Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser() -> Wolfgang.AuditTrail.AuditUser
+Wolfgang.AuditTrail.FixedAuditUserProvider.User.get -> Wolfgang.AuditTrail.AuditUser
