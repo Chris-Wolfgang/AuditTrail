@@ -105,9 +105,12 @@ jobs:
             rm -f "$log"
           }
 
+          # The detailed console logger prints the exception behind a found bug; the
+          # default one shows only "Found 1 bug".
           run_tests dotnet test tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Concurrency.csproj \
             -c Release --no-build \
             --logger "trx;LogFileName=coyote.trx" \
+            --logger "console;verbosity=detailed" \
             --results-directory ./coyote-results
 
       - name: Upload Coyote results
@@ -141,7 +144,7 @@ jobs:
 
           body="The scheduled Coyote systematic-testing run failed: either a genuine interleaving of the concurrent schema-install scenario produced an unhandled exception or assertion failure, or an earlier step (SDK setup, restore, Coyote CLI install, rewrite) failed. Check the run log to see which.
 
-          For a bug, download the \`coyote-results\` artifact from the run for the trx log; Coyote's own console output (in the run log) includes the scheduling trace needed to reproduce it deterministically via \`--seed\`.
+          The Coyote suite step's log, and the trx in the \`coyote-results\` artifact, show the exception and the exploration seed. An exception thrown from rewritten framework calls (such as EntryPointNotFoundException) points at Coyote itself, not at a race.
 
           Run: ${RUN_URL}"
 
