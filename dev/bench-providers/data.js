@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798486145871,
+  "lastUpdate": 1798501394433,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10284,6 +10284,78 @@ window.BENCHMARK_DATA = {
             "value": 384910331.6666667,
             "unit": "ns",
             "range": "± 233710702.54779664"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2bdfcf305f26930ea6d9c78f22a1800a001e5374",
+          "message": "ci: stop muting trim and AOT analyzer warnings (#303) (#800)\n\nThe bulk 'suggestion' severity hid every IL2xxx/IL3xxx finding, so new ones reached main unnoticed. Raise the Trimming, AOT and SingleFile categories to warning, which Release builds treat as errors.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T18:34:42-05:00",
+          "tree_id": "0f8d8e8ca4320d81c022e6d27b0231a958bf4165",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/2bdfcf305f26930ea6d9c78f22a1800a001e5374"
+        },
+        "date": 1798501391268,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2433288.3333333335,
+            "unit": "ns",
+            "range": "± 35327.55146246812"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 15292925.166666666,
+            "unit": "ns",
+            "range": "± 827098.0367068545"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5171110.166666667,
+            "unit": "ns",
+            "range": "± 274676.9446210099"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 42787943,
+            "unit": "ns",
+            "range": "± 1529294.8575415402"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6886826.333333333,
+            "unit": "ns",
+            "range": "± 4838043.537987678"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 28840794.833333332,
+            "unit": "ns",
+            "range": "± 117101.87237757273"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 14682988.666666666,
+            "unit": "ns",
+            "range": "± 131315.533789165"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 122218777.83333333,
+            "unit": "ns",
+            "range": "± 24116482.08997509"
           }
         ]
       }
