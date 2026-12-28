@@ -1,34 +1,37 @@
 Summary
-  Generated on: 12/27/2026 - 21:49:54
-  Coverage date: 12/27/2026 - 21:49:50
+  Generated on: 12/28/2026 - 01:40:24
+  Coverage date: 12/28/2026 - 01:40:20
   Parser: Cobertura
   Assemblies: 3
-  Classes: 55
-  Files: 55
-  Line coverage: 97.6%
-  Covered lines: 2193
-  Uncovered lines: 52
-  Coverable lines: 2245
-  Total lines: 8158
-  Branch coverage: 92.5% (821 of 887)
-  Covered branches: 821
-  Total branches: 887
-  Method coverage: 98.9% (386 of 390)
-  Full method coverage: 96.6% (377 of 390)
-  Covered methods: 386
-  Fully covered methods: 377
-  Total methods: 390
-  Tag: 1079_52176554140
+  Classes: 60
+  Files: 60
+  Line coverage: 97.8%
+  Covered lines: 2447
+  Uncovered lines: 55
+  Coverable lines: 2502
+  Total lines: 8959
+  Branch coverage: 91.8% (874 of 952)
+  Covered branches: 874
+  Total branches: 952
+  Method coverage: 98.8% (420 of 425)
+  Full method coverage: 96.4% (410 of 425)
+  Covered methods: 420
+  Fully covered methods: 410
+  Total methods: 425
+  Tag: 1104_52203765251
 
 Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.AuditNameAttribute                                    100%
   Wolfgang.AuditTrail.AuditOptions                                          100%
   Wolfgang.AuditTrail.AuditUser                                             100%
   Wolfgang.AuditTrail.AuditValueColumn                                      100%
+  Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider                     100%
   Wolfgang.AuditTrail.Entities.AuditDetail                                  100%
   Wolfgang.AuditTrail.Entities.AuditHeader                                  100%
+  Wolfgang.AuditTrail.EnvironmentAuditUserProvider                          100%
+  Wolfgang.AuditTrail.FixedAuditUserProvider                                100%
 
-Wolfgang.AuditTrail.EntityFrameworkCore                                    97.5%
+Wolfgang.AuditTrail.EntityFrameworkCore                                    97.6%
   Wolfgang.AuditTrail.AuditingDbContext                                     100%
   Wolfgang.AuditTrail.AuditNameBuilderExtensions                            100%
   Wolfgang.AuditTrail.AuditRedactBuilderExtensions                          100%
@@ -54,6 +57,7 @@ Wolfgang.AuditTrail.EntityFrameworkCore                                    97.5%
   Wolfgang.AuditTrail.Internal.SinglePassAudit                              100%
   Wolfgang.AuditTrail.ModelBuilderExtensions                                100%
   Wolfgang.AuditTrail.NotAuditedBuilderExtensions                           100%
+  Wolfgang.AuditTrail.Schema.AuditHeaderReclusterer                        94.5%
   Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext                      86.2%
   Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKey                  88.8%
   Wolfgang.AuditTrail.Schema.AuditMigrationsModelCacheKeyFactory            100%
@@ -61,13 +65,14 @@ Wolfgang.AuditTrail.EntityFrameworkCore                                    97.5%
   Wolfgang.AuditTrail.Schema.AuditSchemaCheck                               100%
   Wolfgang.AuditTrail.Schema.AuditSchemaConstants                           100%
   Wolfgang.AuditTrail.Schema.AuditSchemaInstaller                           100%
-  Wolfgang.AuditTrail.Schema.AuditSchemaMigrator                           99.3%
+  Wolfgang.AuditTrail.Schema.AuditSchemaMigrator                           99.4%
   Wolfgang.AuditTrail.Schema.AuditSchemaUpgradeContext                      100%
   Wolfgang.AuditTrail.Schema.AuditSchemaUpgrades                            100%
   Wolfgang.AuditTrail.Schema.AuditSchemaVersion                             100%
   Wolfgang.AuditTrail.Schema.AuditSchemaVersionMismatchException            100%
   Wolfgang.AuditTrail.Schema.AuditSchemaVersionStore                        100%
-  Wolfgang.AuditTrail.Schema.AuditTableCompressor                            25%
+  Wolfgang.AuditTrail.Schema.AuditSeqLayout                                58.5%
+  Wolfgang.AuditTrail.Schema.AuditTableCompressor                          53.5%
   Wolfgang.AuditTrail.Schema.DbContextAuditSchemaExtensions                 100%
   Wolfgang.AuditTrail.Schema.TableNotFoundIndicators                        100%
   Wolfgang.AuditTrail.Schema.UnversionedAuditTables                         100%
