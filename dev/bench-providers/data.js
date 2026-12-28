@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798408691302,
+  "lastUpdate": 1798422539885,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -9852,6 +9852,78 @@ window.BENCHMARK_DATA = {
             "value": 645532820.1666666,
             "unit": "ns",
             "range": "± 446555300.4063954"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "95b8341dca0a02234aed5c6b528333a882801048",
+          "message": "feat(aspnetcore): package that records the signed-in user of the request (#790)\n\n* feat(aspnetcore): package that records the signed-in user of the request\n\nWolfgang.AuditTrail.AspNetCore (net8.0, net10.0, net11.0) ships\nHttpContextAuditUserProvider and AddHttpContextAuditUser(): the ASP.NET\nCore part of the #599 decision to keep IAuditUserProvider and ship\nready-made implementations. It depends on Abstractions and the shared\nframework only, not on EF Core.\n\nThe user id claim, an on-behalf-of claim and a fallback for anonymous\nrequests and background work are configurable. Claims on identities that\nwere never authenticated are ignored, and a signed-in user without an id\nfails the save instead of being recorded as the fallback.\n\nCloses #746\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test(aspnetcore): don't capture the disposed connection in the test\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T20:39:09-05:00",
+          "tree_id": "077a11643c7e156b55b85a6f563cf66889814dfa",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/95b8341dca0a02234aed5c6b528333a882801048"
+        },
+        "date": 1798422536591,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7575044.833333333,
+            "unit": "ns",
+            "range": "± 551886.8742743692"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 52672461,
+            "unit": "ns",
+            "range": "± 10175891.933581105"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7028763.666666667,
+            "unit": "ns",
+            "range": "± 203934.47736548458"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 72050125,
+            "unit": "ns",
+            "range": "± 7019432.724085045"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12215143,
+            "unit": "ns",
+            "range": "± 7441797.813499303"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 57347111,
+            "unit": "ns",
+            "range": "± 2152415.1888957205"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 73303302.5,
+            "unit": "ns",
+            "range": "± 34964864.30988497"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 419344171.5,
+            "unit": "ns",
+            "range": "± 379397307.3210678"
           }
         ]
       }
