@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798430580831,
+  "lastUpdate": 1798472341117,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -22968,6 +22968,138 @@ window.BENCHMARK_DATA = {
             "value": 22043649.01030928,
             "unit": "ns",
             "range": "± 14365189.094986971"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a35ab1f1321973cb8a1eabf713baf0dc4fcc3a9e",
+          "message": "ci(scorecard): recount SAST checks before reporting unchecked commits (#795)\n\nScorecard reads only the first 30 check suites of a PR. Five stacked PRs had 31,\nso it reported 25 of 30 commits as scanned although all 30 were. Drop the finding\nonly when a full recount of the same commits finds a SAST check on every one.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T10:29:13-05:00",
+          "tree_id": "0fba7e80bbc84c3ed86ac11bd926edd12ae38024",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/a35ab1f1321973cb8a1eabf713baf0dc4fcc3a9e"
+        },
+        "date": 1798472339793,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 690143.8225806452,
+            "unit": "ns",
+            "range": "± 79955.09949587211"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 2091357.2727272727,
+            "unit": "ns",
+            "range": "± 239140.1768517921"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 1026866.8720930233,
+            "unit": "ns",
+            "range": "± 120100.61126217534"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 4550505.448979592,
+            "unit": "ns",
+            "range": "± 545221.2920392188"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 745059.2142857143,
+            "unit": "ns",
+            "range": "± 12617.15277176012"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 2398429.4777777777,
+            "unit": "ns",
+            "range": "± 201510.07838720494"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1714588,
+            "unit": "ns",
+            "range": "± 38680.87846115074"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 12078544.934343435,
+            "unit": "ns",
+            "range": "± 1772295.5639169954"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 3397015.1428571427,
+            "unit": "ns",
+            "range": "± 36645.84791856138"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 18456844.16,
+            "unit": "ns",
+            "range": "± 7750896.052256897"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 2647497.5384615385,
+            "unit": "ns",
+            "range": "± 34113.60968786354"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 15131029.76,
+            "unit": "ns",
+            "range": "± 3548684.0253779935"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 6753170.7,
+            "unit": "ns",
+            "range": "± 70511.98727693652"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 27525589.38,
+            "unit": "ns",
+            "range": "± 14847916.060682675"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 16107341.597938145,
+            "unit": "ns",
+            "range": "± 1683909.7426958035"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 25272200.1,
+            "unit": "ns",
+            "range": "± 2565677.3005999234"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 10953258.78,
+            "unit": "ns",
+            "range": "± 2550541.6724545783"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 23293315.85365854,
+            "unit": "ns",
+            "range": "± 4143170.7319674306"
           }
         ]
       }
