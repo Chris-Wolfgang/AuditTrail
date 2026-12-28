@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798430576874,
+  "lastUpdate": 1798472332005,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -9996,6 +9996,78 @@ window.BENCHMARK_DATA = {
             "value": 175137960.16666666,
             "unit": "ns",
             "range": "± 49240072.68237083"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a35ab1f1321973cb8a1eabf713baf0dc4fcc3a9e",
+          "message": "ci(scorecard): recount SAST checks before reporting unchecked commits (#795)\n\nScorecard reads only the first 30 check suites of a PR. Five stacked PRs had 31,\nso it reported 25 of 30 commits as scanned although all 30 were. Drop the finding\nonly when a full recount of the same commits finds a SAST check on every one.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T10:29:13-05:00",
+          "tree_id": "0fba7e80bbc84c3ed86ac11bd926edd12ae38024",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/a35ab1f1321973cb8a1eabf713baf0dc4fcc3a9e"
+        },
+        "date": 1798472328539,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6786249.666666667,
+            "unit": "ns",
+            "range": "± 82985.21672161453"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 46988080.5,
+            "unit": "ns",
+            "range": "± 4735472.992304676"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6641600.5,
+            "unit": "ns",
+            "range": "± 151824.6308870863"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 74054807.16666667,
+            "unit": "ns",
+            "range": "± 7155603.124037996"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12131310.5,
+            "unit": "ns",
+            "range": "± 7668137.808754613"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 59350053.333333336,
+            "unit": "ns",
+            "range": "± 5111177.476754876"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 45708913.333333336,
+            "unit": "ns",
+            "range": "± 15658466.297890937"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 153837379.33333334,
+            "unit": "ns",
+            "range": "± 27677390.76813908"
           }
         ]
       }
