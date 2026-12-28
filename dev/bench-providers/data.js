@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798486142294,
+  "lastUpdate": 1798486145871,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -15074,6 +15074,42 @@ window.BENCHMARK_DATA = {
             "value": 37002529.833333336,
             "unit": "ns",
             "range": "± 554527.4301568258"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c027d9f7f0aade0cc524f3c54983a1205d510da6",
+          "message": "ci(coyote): install the net10.0 build of the Coyote CLI (#799)\n\n1.8.0 also ships a net11.0 build, which the runner's 11.0.x SDK picks by default\nand which refuses to rewrite net10.0 assemblies, so the weekly run failed.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T14:19:03-05:00",
+          "tree_id": "c96504ada46f98ce478acb75de00558ec1954efc",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/c027d9f7f0aade0cc524f3c54983a1205d510da6"
+        },
+        "date": 1798486144328,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16999626,
+            "unit": "ns",
+            "range": "± 437069.13072533504"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 92673308.66666667,
+            "unit": "ns",
+            "range": "± 1977693.7004605473"
           }
         ]
       }
