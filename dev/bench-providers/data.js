@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798422539885,
+  "lastUpdate": 1798422543944,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -14534,6 +14534,42 @@ window.BENCHMARK_DATA = {
             "value": 79720406,
             "unit": "ns",
             "range": "± 1814162.8313588612"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "95b8341dca0a02234aed5c6b528333a882801048",
+          "message": "feat(aspnetcore): package that records the signed-in user of the request (#790)\n\n* feat(aspnetcore): package that records the signed-in user of the request\n\nWolfgang.AuditTrail.AspNetCore (net8.0, net10.0, net11.0) ships\nHttpContextAuditUserProvider and AddHttpContextAuditUser(): the ASP.NET\nCore part of the #599 decision to keep IAuditUserProvider and ship\nready-made implementations. It depends on Abstractions and the shared\nframework only, not on EF Core.\n\nThe user id claim, an on-behalf-of claim and a fallback for anonymous\nrequests and background work are configurable. Claims on identities that\nwere never authenticated are ignored, and a signed-in user without an id\nfails the save instead of being recorded as the fallback.\n\nCloses #746\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test(aspnetcore): don't capture the disposed connection in the test\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T20:39:09-05:00",
+          "tree_id": "077a11643c7e156b55b85a6f563cf66889814dfa",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/95b8341dca0a02234aed5c6b528333a882801048"
+        },
+        "date": 1798422542668,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17065092.166666668,
+            "unit": "ns",
+            "range": "± 266451.0464875928"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 95028771.5,
+            "unit": "ns",
+            "range": "± 7914924.649418906"
           }
         ]
       }
