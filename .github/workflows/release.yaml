@@ -122,7 +122,7 @@ jobs:
               foreach ($node in $nodes) {
                 $v = $node.InnerText.Trim()
                 if ($v) {
-                  $found += [pscustomobject]@{ Project = $proj.Name; Version = $v }
+                  $found += [pscustomobject]@{ Project = $proj.Name; Path = [IO.Path]::GetRelativePath((Get-Location).Path, $proj.FullName) -replace '\\', '/'; Version = $v }
                 }
               }
             } catch {
@@ -141,11 +141,22 @@ jobs:
             exit 1
           }
 
-          if ($found.Version -contains $tagVersion) {
-            Write-Host "Release tag matches at least one src csproj version" -ForegroundColor Green
+          # Every package ships on the release's version (#636). Matching only one project let a
+          # package whose source changed keep its old, already-published version: the NuGet push
+          # then skipped it as a duplicate (--skip-duplicate) and the new packages shipped against
+          # the old one. With every project at the tag, no package can stay on a published version.
+          $wrong = @($found | Where-Object { $_.Version -ne $tagVersion })
+          $unversioned = @($srcCsprojs | Where-Object { $found.Project -notcontains $_.Name } | ForEach-Object { [IO.Path]::GetRelativePath((Get-Location).Path, $_.FullName) -replace '\\', '/' })
+          if ($wrong.Count -eq 0 -and $unversioned.Count -eq 0) {
+            Write-Host "Every src csproj is at the release version $tagVersion" -ForegroundColor Green
           } else {
-            $allVersions = ($found.Version | Sort-Object -Unique) -join ', '
-            Write-Error "Release tag '$tagName' (version '$tagVersion') does not match any src csproj version. Found: $allVersions. Bump the csproj <Version> or correct the release tag before re-running."
+            foreach ($w in $wrong) {
+              Write-Host "::error file=$($w.Path)::$($w.Project) is at $($w.Version), not the release version $tagVersion."
+            }
+            foreach ($u in $unversioned) {
+              Write-Host "::error file=$($u)::$(Split-Path $u -Leaf) sets no <Version>, so it would not ship as $tagVersion."
+            }
+            Write-Error "Release tag '$tagName' needs every src project at version '$tagVersion' (one version for the whole package family). Bump the csproj <Version> values or correct the release tag before re-running."
             exit 1
           }
 
