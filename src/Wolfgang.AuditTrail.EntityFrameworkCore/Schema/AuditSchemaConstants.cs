@@ -19,7 +19,7 @@ public static class AuditSchemaConstants
     // The one place the version is set. Bump it alongside a model change, together
     // with the explicit upgrade step that takes the previous version to the new one
     // (see AuditSchemaUpgrades).
-    private const int SchemaVersion = 4;
+    private const int SchemaVersion = 5;
 
 
 

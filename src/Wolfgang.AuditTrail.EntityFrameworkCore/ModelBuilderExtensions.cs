@@ -38,6 +38,7 @@ public static class ModelBuilderExtensions
 
         builder.HasKey(h => h.HeaderId);
         builder.Property(h => h.HeaderId).ValueGeneratedNever();
+        ConfigureAuditSeq(builder, options);
         builder.Property(h => h.TransactionId).IsRequired();
         // The default matters for the v1 -> v2 upgrade, where ADD COLUMN NOT NULL has to
         // give existing rows a value. Declaring it here too keeps a fresh v2 install and
@@ -83,6 +84,79 @@ public static class ModelBuilderExtensions
         builder.HasIndex(h => new { h.TransactionId, h.Ordinal });
         builder.HasIndex(h => h.AuditedAtUtc);
         builder.HasIndex(h => new { h.EntityType, h.EntityKey });
+    }
+
+
+
+    // Model annotations the SQL Server and PostgreSQL providers set when the model is
+    // initialized, before OnModelCreating runs: how ApplyAuditing tells them apart without a
+    // reference to either provider.
+    internal const string SqlServerModelMarker = "SqlServer:ValueGenerationStrategy";
+
+    internal const string NpgsqlModelMarker = "Npgsql:ValueGenerationStrategy";
+
+
+
+    // AuditSeq (schema version 5, #571): the insert order, numbered by the database. EF never
+    // writes it and reads it back after an insert, as it does DetailId. How the database numbers
+    // it depends on the provider, so a fresh install and an upgraded table agree:
+    // - SQL Server: a sequence default. An existing column cannot become IDENTITY without
+    //   rebuilding the table, so the upgrade uses a sequence, and so does a fresh install. The
+    //   fresh table clusters on AuditSeq (pages fill once at the end and never split), with
+    //   HeaderId a non-clustered primary key.
+    // - PostgreSQL: an identity column (an existing column can become one).
+    // - Anything else, MySQL/MariaDB and SQLite included: DEFAULT 0. MySQL accepts AUTO_INCREMENT
+    //   only on a key column and EF creates indexes after the table, and SQLite numbers only an
+    //   INTEGER PRIMARY KEY, so `audittrail migrate` finishes those tables itself
+    //   (AuditSeqLayout). The index is not unique there, because rows hold 0 until it does.
+    private static void ConfigureAuditSeq(EntityTypeBuilder<AuditHeader> builder, AuditOptions options)
+    {
+        var model    = builder.Metadata.Model;
+        var property = builder.Property(h => h.AuditSeq).ValueGeneratedOnAdd();
+        var index    = builder.HasIndex(h => h.AuditSeq);
+
+        if (model.FindAnnotation(SqlServerModelMarker) is not null)
+        {
+            var schema = string.IsNullOrWhiteSpace(options.Schema) ? null : options.Schema;
+            var name   = AuditSeqSequenceName(options.HeaderTableName);
+            builder.Metadata.Model.AddSequence(name, schema).StartValue = 1;
+            property.HasDefaultValueSql($"NEXT VALUE FOR {SqlServerName(schema, name)}");
+
+            builder.Metadata.FindPrimaryKey()!.SetAnnotation(SqlServerClusteredAnnotation, value: false);
+            index.IsUnique()
+                .HasAnnotation(SqlServerClusteredAnnotation, value: true)
+                .HasAnnotation(SqlServerFillFactorAnnotation, value: 100);
+            return;
+        }
+
+        if (model.FindAnnotation(NpgsqlModelMarker) is not null)
+        {
+            index.IsUnique();
+            return;
+        }
+
+        property.HasDefaultValue(0L);
+    }
+
+
+
+    private const string SqlServerClusteredAnnotation = "SqlServer:Clustered";
+
+    private const string SqlServerFillFactorAnnotation = "SqlServer:FillFactor";
+
+
+
+    /// <summary>The SQL Server sequence that numbers <see cref="AuditHeader.AuditSeq"/>.</summary>
+    internal static string AuditSeqSequenceName(string headerTableName) => headerTableName + "_AuditSeq";
+
+
+
+    /// <summary>A bracket-delimited SQL Server name, optionally schema-qualified.</summary>
+    internal static string SqlServerName(string? schema, string name)
+    {
+        static string Delimit(string part) => "[" + part.Replace("]", "]]", StringComparison.Ordinal) + "]";
+
+        return schema is null ? Delimit(name) : Delimit(schema) + "." + Delimit(name);
     }
 
 

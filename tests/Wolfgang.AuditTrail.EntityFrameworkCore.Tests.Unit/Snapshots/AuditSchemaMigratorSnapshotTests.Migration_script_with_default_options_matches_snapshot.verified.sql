@@ -5,6 +5,7 @@
 
 CREATE TABLE "AuditHeader" (
     "HeaderId" TEXT NOT NULL CONSTRAINT "PK_AuditHeader" PRIMARY KEY,
+    "AuditSeq" INTEGER NOT NULL DEFAULT 0,
     "TransactionId" TEXT NOT NULL,
     "Ordinal" INTEGER NOT NULL DEFAULT 0,
     "AuditedAtUtc" TEXT NOT NULL,
@@ -32,6 +33,8 @@ CREATE INDEX "IX_AuditDetail_HeaderId" ON "AuditDetail" ("HeaderId");
 
 CREATE INDEX "IX_AuditHeader_AuditedAtUtc" ON "AuditHeader" ("AuditedAtUtc");
 
+CREATE INDEX "IX_AuditHeader_AuditSeq" ON "AuditHeader" ("AuditSeq");
+
 CREATE INDEX "IX_AuditHeader_EntityType_EntityKey" ON "AuditHeader" ("EntityType", "EntityKey");
 
 CREATE INDEX "IX_AuditHeader_TransactionId" ON "AuditHeader" ("TransactionId");
@@ -39,6 +42,9 @@ CREATE INDEX "IX_AuditHeader_TransactionId" ON "AuditHeader" ("TransactionId");
 CREATE INDEX "IX_AuditHeader_TransactionId_Ordinal" ON "AuditHeader" ("TransactionId", "Ordinal");
 
 INSERT INTO "__AuditSchemaVersion" ("Id", "Version")
-VALUES (1, 4);
+VALUES (1, 5);
 SELECT changes();
 
+
+UPDATE "AuditHeader" SET "AuditSeq" = numbered.n FROM (SELECT "HeaderId", ROW_NUMBER() OVER (ORDER BY "AuditedAtUtc", "TransactionId", "Ordinal") AS n FROM "AuditHeader") AS numbered WHERE "AuditHeader"."HeaderId" = numbered."HeaderId";
+CREATE TRIGGER IF NOT EXISTS "AuditHeader_AuditSeq" AFTER INSERT ON "AuditHeader" FOR EACH ROW WHEN NEW."AuditSeq" = 0 BEGIN UPDATE "AuditHeader" SET "AuditSeq" = NEW.rowid WHERE rowid = NEW.rowid; END;

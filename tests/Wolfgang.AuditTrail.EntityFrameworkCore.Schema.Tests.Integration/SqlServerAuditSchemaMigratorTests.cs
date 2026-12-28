@@ -88,6 +88,14 @@ public sealed class SqlServerAuditSchemaMigratorTests
         await context.Database.ExecuteSqlRawAsync
         (
             "ALTER TABLE [AuditHeader] DROP COLUMN [OccurredAtUtc]; " +
+            // Version 3 predates AuditSeq (version 5): its index, default and sequence go too.
+            "DROP INDEX [IX_AuditHeader_AuditSeq] ON [AuditHeader]; " +
+            "DECLARE @df sysname = (SELECT d.name FROM sys.default_constraints AS d JOIN sys.columns AS c " +
+            "ON d.parent_object_id = c.object_id AND d.parent_column_id = c.column_id " +
+            "WHERE d.parent_object_id = OBJECT_ID(N'AuditHeader') AND c.name = N'AuditSeq'); " +
+            "EXEC(N'ALTER TABLE [AuditHeader] DROP CONSTRAINT [' + @df + N']'); " +
+            "ALTER TABLE [AuditHeader] DROP COLUMN [AuditSeq]; " +
+            "DROP SEQUENCE [AuditHeader_AuditSeq]; " +
             $"UPDATE [{AuditSchemaConstants.VersionTableName}] SET [Version] = 3;"
         );
 

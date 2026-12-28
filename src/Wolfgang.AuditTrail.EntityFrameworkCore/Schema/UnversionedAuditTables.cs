@@ -33,6 +33,7 @@ internal static class UnversionedAuditTables
     {
         nameof(AuditHeader.Ordinal),
         nameof(AuditHeader.OccurredAtUtc),
+        nameof(AuditHeader.AuditSeq),
     };
 
 

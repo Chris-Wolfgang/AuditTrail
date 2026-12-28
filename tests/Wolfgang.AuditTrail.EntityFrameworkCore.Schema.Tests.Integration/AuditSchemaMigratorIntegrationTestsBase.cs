@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail;
 using Wolfgang.AuditTrail.EntityFrameworkCore.Schema.Tests.Integration.TestSupport;
 using Wolfgang.AuditTrail.Entities;
@@ -425,6 +427,73 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
 
 
 
+    /// <summary>
+    /// #571: the upgrade numbers the rows already there in the order they were written
+    /// (AuditedAtUtc), not the order the database stores them, and new rows continue after
+    /// them, numbered by the database. A detail row saved afterwards proves the header's keys
+    /// still serve the foreign key (on MySQL the primary key moved to AuditSeq).
+    /// </summary>
+    [Fact]
+    public async Task Upgrading_numbers_existing_headers_by_time_and_new_headers_after_them()
+    {
+        await using var context = await _fixture.CreateContextAsync(BuildOptions());
+        await FrozenInstallScripts.ReplayAsync(context, version: 1, _fixture.ProviderName);
+
+        var sqlite = string.Equals(context.Database.ProviderName, "Microsoft.EntityFrameworkCore.Sqlite", StringComparison.Ordinal);
+        var sql    = context.GetService<ISqlGenerationHelper>();
+        var table  = sql.DelimitIdentifier("AuditHeader");
+        var columns = string.Join
+        (
+            ", ",
+            new[] { "HeaderId", "TransactionId", "AuditedAtUtc", "UserId", "EntityType", "EntityTable", "EntityKey", "Operation" }
+                .Select(c => sql.DelimitIdentifier(c))
+        );
+
+        // Inserted day 3, day 1, day 2: storage order differs from time order.
+        var old = new[] { Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid() };
+        var days = new[] { 3, 1, 2 };
+        for (var i = 0; i < old.Length; i++)
+        {
+            var id = sqlite ? old[i].ToString().ToUpperInvariant() : old[i].ToString();
+            var tx = sqlite ? Guid.NewGuid().ToString().ToUpperInvariant() : Guid.NewGuid().ToString();
+#pragma warning disable EF1002 // Test-generated literals, not user input.
+            await context.Database.ExecuteSqlRawAsync
+            (
+                $"INSERT INTO {table} ({columns}) VALUES ('{id}', '{tx}', '2026-12-1{days[i]} 12:00:00', 'u', 'T', 'T', '{i}', 'I')"
+            );
+#pragma warning restore EF1002
+        }
+
+        await AuditSchemaMigrator.RunAsync(context);
+        context.ChangeTracker.Clear();
+
+        var added = new AuditHeader
+        {
+            HeaderId      = Guid.NewGuid(),
+            TransactionId = Guid.NewGuid(),
+            AuditedAtUtc  = new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc),
+            UserId        = "u",
+            EntityType    = "T",
+            EntityTable   = "T",
+            EntityKey     = "9",
+            Operation     = AuditOperation.Update,
+            Details       = { new AuditDetail { ColumnName = "C", ValueText = "v", ValueType = "System.String" } },
+        };
+        context.Add(added);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var stored = await context.Set<AuditHeader>().AsNoTracking().ToDictionaryAsync(h => h.HeaderId, h => h.AuditSeq);
+        Assert.Equal
+        (
+            $"3,1,2,4 saved={(sqlite ? 0 : 4)} details=1",
+            $"{string.Join(",", old.Append(added.HeaderId).Select(id => stored[id]))} saved={added.AuditSeq} details={await context.Set<AuditDetail>().CountAsync()}"
+        );
+        Assert.Equal(string.Empty, await AuditSchemaMigrator.RunAsync(context, dryRun: true));
+    }
+
+
+
     [Fact]
     public async Task RunAsync_when_the_database_is_ahead_of_this_build_throws()
     {
@@ -433,7 +502,7 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
 
         // Install straight to a version this build does not know about.
         var future = new StubSchemaUpgrades(
-            currentVersion: 5,
+            currentVersion: AuditSchemaConstants.LatestSchemaVersion + 1,
             step: (_, _) => Array.Empty<Microsoft.EntityFrameworkCore.Migrations.Operations.MigrationOperation>());
 
         await AuditSchemaMigrator.RunAsync(context, future, dryRun: false, CancellationToken.None);
@@ -441,6 +510,6 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             async () => await AuditSchemaMigrator.RunAsync(context));
 
-        Assert.Contains("version 5", exception.Message, StringComparison.Ordinal);
+        Assert.Contains($"version {AuditSchemaConstants.LatestSchemaVersion + 1}", exception.Message, StringComparison.Ordinal);
     }
 }
