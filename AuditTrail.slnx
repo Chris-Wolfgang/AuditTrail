@@ -59,12 +59,14 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Wolfgang.AuditTrail.Abstractions/Wolfgang.AuditTrail.Abstractions.csproj" />
+    <Project Path="src/Wolfgang.AuditTrail.AspNetCore/Wolfgang.AuditTrail.AspNetCore.csproj" />
     <Project Path="src/Wolfgang.AuditTrail.Cli/Wolfgang.AuditTrail.Cli.csproj" />
     <Project Path="src/Wolfgang.AuditTrail.EntityFrameworkCore/Wolfgang.AuditTrail.EntityFrameworkCore.csproj" />
     <Project Path="src/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.csproj" />
     <Project Path="src/Wolfgang.AuditTrail.TestKit.Xunit/Wolfgang.AuditTrail.TestKit.Xunit.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Wolfgang.AuditTrail.AspNetCore.Tests.Unit/Wolfgang.AuditTrail.AspNetCore.Tests.Unit.csproj" />
     <Project Path="tests/Wolfgang.AuditTrail.Cli.Tests.Unit/Wolfgang.AuditTrail.Cli.Tests.Unit.csproj" />
     <Project Path="tests/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Integration/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Integration.csproj" />
     <Project Path="tests/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Unit/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql.Tests.Unit.csproj" />

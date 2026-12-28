@@ -7,7 +7,7 @@ using Wolfgang.AuditTrail.Example.WebApi;
 var builder = WebApplication.CreateBuilder(args);
 
 // Registers AuditOptions (defaults: StringAuditValueSerializer +
-// PipeDelimitedEntityKeySerializer) and the scoped IAuditUserProvider.
+// PipeDelimitedEntityKeySerializer) and the singleton IAuditUserProvider.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddEfCoreAuditing<HttpContextAuditUserProvider>();
 

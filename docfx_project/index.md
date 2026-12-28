@@ -22,7 +22,7 @@ An EF Core change-tracking library. Every Insert / Update / Delete that goes thr
 dotnet add package Wolfgang.AuditTrail.EntityFrameworkCore
 ```
 
-`Wolfgang.AuditTrail.Abstractions` (contracts) comes along as a dependency. Optional packages: `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` (PostgreSQL `COPY` bulk writer) and `Wolfgang.AuditTrail.TestKit.Xunit` (contract tests for custom serializers).
+`Wolfgang.AuditTrail.Abstractions` (contracts) comes along as a dependency. Optional packages: `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` (PostgreSQL `COPY` bulk writer), `Wolfgang.AuditTrail.AspNetCore` (records the signed-in user of the current request) and `Wolfgang.AuditTrail.TestKit.Xunit` (contract tests for custom serializers).
 
 ## Documentation Sections
 

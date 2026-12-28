@@ -34,6 +34,7 @@ Facts a maintainer would need at 2am if the release identity is compromised. Gen
   - `Wolfgang.AuditTrail.Abstractions` — https://www.nuget.org/packages/Wolfgang.AuditTrail.Abstractions/
   - `Wolfgang.AuditTrail.EntityFrameworkCore` — https://www.nuget.org/packages/Wolfgang.AuditTrail.EntityFrameworkCore/
   - `Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql` — https://www.nuget.org/packages/Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/
+  - `Wolfgang.AuditTrail.AspNetCore` — https://www.nuget.org/packages/Wolfgang.AuditTrail.AspNetCore/
   - `Wolfgang.AuditTrail.TestKit.Xunit` — https://www.nuget.org/packages/Wolfgang.AuditTrail.TestKit.Xunit/
 
 ## Verifying the supply chain

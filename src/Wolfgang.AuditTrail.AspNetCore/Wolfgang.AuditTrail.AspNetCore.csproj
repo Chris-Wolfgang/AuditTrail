@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+
+    <PackageId>Wolfgang.AuditTrail.AspNetCore</PackageId>
+    <Version>0.5.0</Version>
+
+    <!-- Binary/ABI-compatibility gate (#51). This package has no published version yet, so
+         package validation compares only its own frameworks with each other. Add
+         PackageValidationBaselineVersion after the first release, as in the other packages. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <Title>Wolfgang.AuditTrail.AspNetCore</Title>
+    <Authors>Chris Wolfgang</Authors>
+    <Description>ASP.NET Core user provider for Wolfgang.AuditTrail. Records the user signed in to the current request on every audit row, with a configurable user id claim, on-behalf-of claim and fallback user.</Description>
+    <PackageProjectUrl>https://github.com/Chris-Wolfgang/AuditTrail</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Chris-Wolfgang/AuditTrail</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>audit;audit-trail;aspnetcore;httpcontext;claims;ef-core</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <!-- Generated per package at pack time by scripts/third-party-notices.ps1; release.yaml
+         passes the folder and fails a package without it (#624). -->
+    <None Include="$(ThirdPartyNoticesDirectory)$(MSBuildProjectName).md" Pack="true" PackagePath="THIRD-PARTY-NOTICES.md" Visible="false" Condition="'$(ThirdPartyNoticesDirectory)' != ''" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Wolfgang.AuditTrail.Abstractions\Wolfgang.AuditTrail.Abstractions.csproj" />
+  </ItemGroup>
+
+  <!-- The shared framework, not packages: it is what every ASP.NET Core app already runs on. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <!--
+    PublicApiAnalyzers: track the public API surface to catch unintended
+    additions/changes. Scoped to the net10.0 TFM only, mirroring the core
+    EntityFrameworkCore package's convention; the net8 surface is a strict
+    subset, so maintaining per-TFM PublicAPI files isn't worth the bookkeeping.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+#nullable enable
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId.get -> string?
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId.set -> void
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.HttpContextAuditUserOptions() -> void
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType.get -> string?
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType.set -> void
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType.get -> string!
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType.set -> void
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.GetCurrentUser() -> Wolfgang.AuditTrail.AuditUser
+Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.HttpContextAuditUserProvider(Microsoft.AspNetCore.Http.IHttpContextAccessor! httpContextAccessor, Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions! options) -> void
+Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions
+static Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
