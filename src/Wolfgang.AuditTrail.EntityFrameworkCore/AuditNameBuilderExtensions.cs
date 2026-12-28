@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Wolfgang.AuditTrail.Internal;
 
@@ -55,7 +56,11 @@ public static class AuditNameBuilderExtensions
     /// <returns><paramref name="builder"/>, for chaining.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="name"/> is empty, white space or too long.</exception>
-    public static EntityTypeBuilder<TEntity> HasAuditName<TEntity>(this EntityTypeBuilder<TEntity> builder, string name)
+    public static EntityTypeBuilder<TEntity> HasAuditName<[DynamicallyAccessedMembers(EntityTypeMembers.Required)] TEntity>
+    (
+        this EntityTypeBuilder<TEntity> builder,
+        string name
+    )
         where TEntity : class
     {
         ArgumentNullException.ThrowIfNull(builder);

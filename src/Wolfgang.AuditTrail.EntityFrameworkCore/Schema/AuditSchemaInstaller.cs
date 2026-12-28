@@ -54,7 +54,11 @@ public sealed class AuditSchemaInstaller
     public Task CreateTablesAsync(DbContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
+        // EF Core's own requirement (#303). The pragma quiets this build only: an application that
+        // publishes trimmed or AOT still gets EF Core's warnings.
+#pragma warning disable IL3050
         return context.Database.EnsureCreatedAsync(cancellationToken);
+#pragma warning restore IL3050
     }
 
     /// <summary>

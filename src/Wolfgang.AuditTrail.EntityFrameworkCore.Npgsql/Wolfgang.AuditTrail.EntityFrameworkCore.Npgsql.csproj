@@ -29,6 +29,16 @@
     <PackageTags>audit;ef;ef-core;postgresql;npgsql;bulk-insert;copy</PackageTags>
   </PropertyGroup>
 
+  <!--
+    This package's own code is safe to trim and to publish as Native AOT (#303); also turns on the
+    IL2xxx/IL3xxx analyzers. The EF Core packages it depends on are not, and still warn in an
+    application that publishes trimmed or AOT.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
     <!-- Generated per package at pack time by scripts/third-party-notices.ps1; release.yaml

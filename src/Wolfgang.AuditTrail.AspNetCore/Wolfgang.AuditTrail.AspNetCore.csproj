@@ -25,6 +25,12 @@
     <PackageTags>audit;audit-trail;aspnetcore;httpcontext;claims;ef-core</PackageTags>
   </PropertyGroup>
 
+  <!-- Safe to trim and to publish as Native AOT (#303); also turns on the IL2xxx/IL3xxx analyzers. -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
     <!-- Generated per package at pack time by scripts/third-party-notices.ps1; release.yaml

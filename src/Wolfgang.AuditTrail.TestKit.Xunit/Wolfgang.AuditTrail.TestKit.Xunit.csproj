@@ -34,6 +34,12 @@
     <NoWarn>$(NoWarn);CA1707;CS1591</NoWarn>
   </PropertyGroup>
 
+  <!--
+    Deliberately not IsTrimmable/IsAotCompatible (#303): xUnit finds the inherited contract tests by
+    reflection. With the package marked trimmable, a consumer's trimmed test application loses every
+    one of them, with no error.
+  -->
+
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
     <!-- Generated per package at pack time by scripts/third-party-notices.ps1; release.yaml
