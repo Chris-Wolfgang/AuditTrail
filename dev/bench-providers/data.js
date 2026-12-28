@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798422543944,
+  "lastUpdate": 1798430572817,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -9924,6 +9924,78 @@ window.BENCHMARK_DATA = {
             "value": 419344171.5,
             "unit": "ns",
             "range": "± 379397307.3210678"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "38cdc82cd91ea9f2d150a4ba884a94c602eaf1e7",
+          "message": "ci(benchmarks): alert on audit overhead instead of raw time (#791)\n\nThe push-to-main gate failed when any benchmark took more than 2x the\nprevious run. Shared runners swing that much on their own, so it failed\nruns that changed only docs or scripts, and it compared the next run with\nthe slow one.\n\nIt now compares each scenario's overhead (time with auditing / time\nwithout, same run, geometric mean over the batch sizes) with the median of\nits last 20 charted runs, and alerts above 1.6x. The one retry stays: the\njob fails only when both attempts alert, after all charts are pushed.\n\nA failed run now also comments on the open tracking issue; before, every\nfailure after the first went unreported while it was open.\n\nCloses #563\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-27T22:48:48-05:00",
+          "tree_id": "c9e370e5d7b9ff57a60088a853163237827b6a05",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/38cdc82cd91ea9f2d150a4ba884a94c602eaf1e7"
+        },
+        "date": 1798430569545,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3615533.6666666665,
+            "unit": "ns",
+            "range": "± 45647.92543296282"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 24187831.5,
+            "unit": "ns",
+            "range": "± 2233311.4630474183"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4773764.166666667,
+            "unit": "ns",
+            "range": "± 183313.23208195675"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 48721713.666666664,
+            "unit": "ns",
+            "range": "± 5539080.937019636"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8041061.5,
+            "unit": "ns",
+            "range": "± 5632839.451989379"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 32743547.333333332,
+            "unit": "ns",
+            "range": "± 73819.04265386632"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17453295.5,
+            "unit": "ns",
+            "range": "± 1011786.9109357959"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 175137960.16666666,
+            "unit": "ns",
+            "range": "± 49240072.68237083"
           }
         ]
       }
