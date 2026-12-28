@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798486150825,
+  "lastUpdate": 1798501401688,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -23496,6 +23496,138 @@ window.BENCHMARK_DATA = {
             "value": 23910366.360465117,
             "unit": "ns",
             "range": "± 6518922.8539897455"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2bdfcf305f26930ea6d9c78f22a1800a001e5374",
+          "message": "ci: stop muting trim and AOT analyzer warnings (#303) (#800)\n\nThe bulk 'suggestion' severity hid every IL2xxx/IL3xxx finding, so new ones reached main unnoticed. Raise the Trimming, AOT and SingleFile categories to warning, which Release builds treat as errors.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T18:34:42-05:00",
+          "tree_id": "0f8d8e8ca4320d81c022e6d27b0231a958bf4165",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/2bdfcf305f26930ea6d9c78f22a1800a001e5374"
+        },
+        "date": 1798501400440,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 484346.6818181818,
+            "unit": "ns",
+            "range": "± 11867.54364858551"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1059390.9375,
+            "unit": "ns",
+            "range": "± 20435.802558153504"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 632899.7972972973,
+            "unit": "ns",
+            "range": "± 21450.8508311764"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 2681842.8368421053,
+            "unit": "ns",
+            "range": "± 402104.9507913408"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 586399.5,
+            "unit": "ns",
+            "range": "± 16262.753315702954"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1228575.5,
+            "unit": "ns",
+            "range": "± 17459.336716250953"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 856790.7,
+            "unit": "ns",
+            "range": "± 9112.068325656288"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 3826216.3846153845,
+            "unit": "ns",
+            "range": "± 28658.14411163216"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1465384.9333333333,
+            "unit": "ns",
+            "range": "± 22026.383956735244"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 13459722.78,
+            "unit": "ns",
+            "range": "± 3611641.349421881"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 1240029.857142857,
+            "unit": "ns",
+            "range": "± 19075.700768888568"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 9532653.848484848,
+            "unit": "ns",
+            "range": "± 1394196.259039444"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 2430606.785714286,
+            "unit": "ns",
+            "range": "± 20386.902115663048"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 16863304.74747475,
+            "unit": "ns",
+            "range": "± 6264414.105644384"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 5275750.133333334,
+            "unit": "ns",
+            "range": "± 27769.8480675577"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 15820008.081395349,
+            "unit": "ns",
+            "range": "± 8787550.377914589"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 5404335.333333333,
+            "unit": "ns",
+            "range": "± 46364.1626039951"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 18386687.015151516,
+            "unit": "ns",
+            "range": "± 10889183.523156157"
           }
         ]
       }
