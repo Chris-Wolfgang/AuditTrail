@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798481199563,
+  "lastUpdate": 1798481203567,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -14966,6 +14966,42 @@ window.BENCHMARK_DATA = {
             "value": 63301940.666666664,
             "unit": "ns",
             "range": "± 2864591.7750671445"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cf5dd88b0524898b1fd046f5b284dc13d5fb97ff",
+          "message": "test(concurrency): make the Coyote suite race the installs; Coyote 1.8.0 (#797)\n\nThe weekly run failed in Coyote 1.7.11 itself (EntryPointNotFoundException at\nan awaited ConfigureAwait(false) disposal). 1.8.0 fixes that rewriting and adds\n.NET 10 support.\n\nThe test also never raced anything: Microsoft.Data.Sqlite completes its async\ncalls synchronously, so the first install finished before the second started.\nStart each install with Task.Run and give Coyote a scheduling point between the\nversion read and the transaction.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T12:58:43-05:00",
+          "tree_id": "5cf34b092220fb841004b06e5e46034548e6ba23",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/cf5dd88b0524898b1fd046f5b284dc13d5fb97ff"
+        },
+        "date": 1798481202170,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7559774.666666667,
+            "unit": "ns",
+            "range": "± 230473.91222724825"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 37002529.833333336,
+            "unit": "ns",
+            "range": "± 554527.4301568258"
           }
         ]
       }
