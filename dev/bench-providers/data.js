@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798472336149,
+  "lastUpdate": 1798475624653,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10068,6 +10068,78 @@ window.BENCHMARK_DATA = {
             "value": 153837379.33333334,
             "unit": "ns",
             "range": "± 27677390.76813908"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7ab69e62c6da2e5f92ab5dfbb1788119ca2b1d73",
+          "message": "ci(coyote): install the Coyote 1.8.0 CLI and log the exception behind a bug (#796)\n\n1.8.0 fixes the rewriting of `await using x.ConfigureAwait(false)`, which made\nthe weekly run fail with EntryPointNotFoundException. The run log only said\n\"Found 1 bug\"; the detailed console logger prints the exception.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T11:23:22-05:00",
+          "tree_id": "8c31b6caa2f41ce043399666d6be4c9ad92e4483",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/7ab69e62c6da2e5f92ab5dfbb1788119ca2b1d73"
+        },
+        "date": 1798475620493,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3680991.3333333335,
+            "unit": "ns",
+            "range": "± 43594.355716460974"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 23000774,
+            "unit": "ns",
+            "range": "± 1311419.4112231983"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7822689.166666667,
+            "unit": "ns",
+            "range": "± 226712.93540584165"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 66857474.5,
+            "unit": "ns",
+            "range": "± 26164319.78518859"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 11065470.5,
+            "unit": "ns",
+            "range": "± 7938318.727248799"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 42390890,
+            "unit": "ns",
+            "range": "± 1090482.7577880358"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 21874294.166666668,
+            "unit": "ns",
+            "range": "± 1236505.4005269583"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 143353030.5,
+            "unit": "ns",
+            "range": "± 23084737.40767304"
           }
         ]
       }
