@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798481203567,
+  "lastUpdate": 1798486142294,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10212,6 +10212,78 @@ window.BENCHMARK_DATA = {
             "value": 139141367.33333334,
             "unit": "ns",
             "range": "± 42584920.236773565"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c027d9f7f0aade0cc524f3c54983a1205d510da6",
+          "message": "ci(coyote): install the net10.0 build of the Coyote CLI (#799)\n\n1.8.0 also ships a net11.0 build, which the runner's 11.0.x SDK picks by default\nand which refuses to rewrite net10.0 assemblies, so the weekly run failed.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T14:19:03-05:00",
+          "tree_id": "c96504ada46f98ce478acb75de00558ec1954efc",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/c027d9f7f0aade0cc524f3c54983a1205d510da6"
+        },
+        "date": 1798486138202,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6670253,
+            "unit": "ns",
+            "range": "± 57683.05421005375"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 56791547.666666664,
+            "unit": "ns",
+            "range": "± 2554782.0094828703"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6502375.5,
+            "unit": "ns",
+            "range": "± 209267.40696056804"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 65676386,
+            "unit": "ns",
+            "range": "± 2995412.4041124955"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12272269.666666666,
+            "unit": "ns",
+            "range": "± 7465460.45487151"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 64236758,
+            "unit": "ns",
+            "range": "± 3647176.027472351"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 51679797.333333336,
+            "unit": "ns",
+            "range": "± 2159280.4867581083"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 384910331.6666667,
+            "unit": "ns",
+            "range": "± 233710702.54779664"
           }
         ]
       }
