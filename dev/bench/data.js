@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798481208338,
+  "lastUpdate": 1798486150825,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -23364,6 +23364,138 @@ window.BENCHMARK_DATA = {
             "value": 19514645.98,
             "unit": "ns",
             "range": "± 10639748.99858499"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c027d9f7f0aade0cc524f3c54983a1205d510da6",
+          "message": "ci(coyote): install the net10.0 build of the Coyote CLI (#799)\n\n1.8.0 also ships a net11.0 build, which the runner's 11.0.x SDK picks by default\nand which refuses to rewrite net10.0 assemblies, so the weekly run failed.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T14:19:03-05:00",
+          "tree_id": "c96504ada46f98ce478acb75de00558ec1954efc",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/c027d9f7f0aade0cc524f3c54983a1205d510da6"
+        },
+        "date": 1798486149290,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 635489.5578947369,
+            "unit": "ns",
+            "range": "± 46843.35409814466"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1569320.2142857143,
+            "unit": "ns",
+            "range": "± 27179.57988348711"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 837492.2142857143,
+            "unit": "ns",
+            "range": "± 11971.96476503188"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 4882670.303030303,
+            "unit": "ns",
+            "range": "± 1087459.0786818701"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 697259.2692307692,
+            "unit": "ns",
+            "range": "± 6622.2737428802375"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 2384922.933333333,
+            "unit": "ns",
+            "range": "± 191183.22229171632"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1666506.3333333333,
+            "unit": "ns",
+            "range": "± 12491.778047495032"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 11162352.126436781,
+            "unit": "ns",
+            "range": "± 608126.0179986948"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 3463145.3333333335,
+            "unit": "ns",
+            "range": "± 22929.34041686287"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 18347816.43,
+            "unit": "ns",
+            "range": "± 7433674.754182161"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 2650990,
+            "unit": "ns",
+            "range": "± 33465.428295481295"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 18001357.97,
+            "unit": "ns",
+            "range": "± 5330712.88745234"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 7936518.833333333,
+            "unit": "ns",
+            "range": "± 276648.6089030949"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 26671723.5,
+            "unit": "ns",
+            "range": "± 17289516.261996888"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 17517588.36,
+            "unit": "ns",
+            "range": "± 460204.7969358208"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 25486717.40506329,
+            "unit": "ns",
+            "range": "± 2855584.7720234003"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 11263188.93877551,
+            "unit": "ns",
+            "range": "± 2921847.209835231"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 23910366.360465117,
+            "unit": "ns",
+            "range": "± 6518922.8539897455"
           }
         ]
       }
