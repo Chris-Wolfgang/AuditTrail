@@ -80,6 +80,10 @@ jobs:
     # poll indefinitely instead of erroring) -- this budgets generously so a
     # real hang times out the JOB rather than the runner minute quota.
     timeout-minutes: 90
+    env:
+      # The audit-overhead gate; see the comment above 'Write the audit-overhead check'.
+      OVERHEAD_LIMIT: '1.6'
+      OVERHEAD_HISTORY: '20'
     permissions:
       contents: write
       deployments: write   # per the action's own docs: "deployments permission to deploy GitHub pages website"
@@ -271,8 +275,8 @@ jobs:
             echo "empty=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # fail-on-alert is deliberately false for the provider charts, unlike
-      # SQLite's below. This is the first CI run of these benchmarks ever --
+      # The provider charts deliberately don't gate, unlike SQLite's (the
+      # audit-overhead check below). This is the first CI run of these benchmarks ever --
       # Oracle's own numbers already showed multi-second swings between
       # otherwise-identical local runs (container/network variance dominates
       # at that scale), and this repo has hit repeated shared-runner false
@@ -318,59 +322,94 @@ jobs:
           auto-push: true
           fail-on-alert: false
 
-      # Deliberately LAST among the chart-push steps (not right after the
-      # SQLite report is located, like before). This is the only step with
-      # fail-on-alert: true, and a GitHub Actions step failure skips every
-      # later step by default -- with this step earlier, an SQLite alert
-      # (this repo has hit several false positives: #276, #280, #290 twice)
-      # would abort the job before the provider steps below it ever ran,
-      # silently starving the just-added provider chart of any data point
-      # on exactly the runs where SQLite's gate misfires. Running it last
-      # means both provider charts are already pushed by the time this can
-      # fail.
-      # Retry once on alert. The runner's noise is the problem, not the code: on
-      # shared runners the SQLite suite has alerted on `main` with the unaudited
-      # baselines slowing as much as the audited ones, after commits that only
-      # touched docs (#404 has the evidence). One alert is therefore not trusted;
-      # two in a row are.
+      # The SQLite gate alerts on AUDIT OVERHEAD, not on raw time: each scenario's
+      # time with auditing divided by its time without, both from the same run on
+      # the same machine. A slow runner slows both sides, so it mostly cancels
+      # out; raw time against the previous run could not tell the two apart and
+      # failed runs that changed only docs or scripts (#404, #563).
       #
-      # The action commits the new data point to its local gh-pages branch BEFORE it
-      # evaluates the alert, so a plain rerun would compare against the noisy point
-      # the first attempt stored and pass even on a real regression. Hence the
-      # three steps below: check attempt 1 without pushing, throw its local
-      # commit away, and only then store -- from attempt 1 if it was clean, from a
-      # fresh run if it alerted.
-      - name: Check SQLite benchmarks against the trend (attempt 1, nothing pushed)
-        id: sqlite-check
-        continue-on-error: true
-        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
-        with:
-          name: Audit Interceptor Benchmarks
-          tool: 'benchmarkdotnet'
-          output-file-path: ${{ steps.locate-sqlite.outputs.report }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          gh-pages-branch: gh-pages
-          benchmark-data-dir-path: dev/bench
-          auto-push: false
-          alert-threshold: '200%'
-          fail-on-alert: true
+      # The rule: a scenario (Insert, Lifecycle, MixedStates_per_save) alerts when
+      # its overhead, averaged over the batch sizes (geometric mean), is more than
+      # OVERHEAD_LIMIT times the median of its last OVERHEAD_HISTORY charted runs.
+      # - Averaged, because one benchmark's ratio alone is as noisy as raw time.
+      # - A median, because one slow run in the history must not hide the next
+      #   regression, as it did when only the previous run was compared.
+      # Replayed on the 153 charted runs with enough history (2026-12-28), one
+      # attempt alerts on 5 (raw time: 32) and catches every Insert slowdown of 2x.
+      #
+      # One alert is still not trusted; two in a row are. The chart gets the run
+      # that decides, and the job fails only after every chart has been pushed.
+      - name: Write the audit-overhead check
+        run: |
+          cat > "$RUNNER_TEMP/overhead.jq" <<'JQ'
+          # [{name, value}] -> {"<scenario> <batch sizes>": overhead}. The batch sizes
+          # are in the key so that a run with a missing case is never compared with
+          # one that has them all.
+          def overhead:
+            (map({key: (.name | sub("^.*SaveChangesBenchmarks\\."; "")), value: .value}) | from_entries) as $ns
+            | [ $ns | keys[] | select(contains("_with_audit")) as $with
+                | ($with | sub("_with_audit"; "_without_audit")) as $without
+                | select(($ns[$without] // 0) > 0)
+                | {scenario: ($with | sub("_with_audit.*"; "")), size: ($with | sub("^[^(]*"; "")), ratio: ($ns[$with] / $ns[$without])} ]
+            | group_by(.scenario)
+            | map({key: (.[0].scenario + " " + (map(.size) | sort | join(" "))), value: (map(.ratio | log) | add / length | exp)})
+            | from_entries;
+          def median: sort | if length % 2 == 1 then .[(length - 1) / 2] else (.[length / 2 - 1] + .[length / 2]) / 2 end;
 
-      - name: Discard attempt 1's local chart commit
-        # The check above committed to a local gh-pages branch that was never
-        # pushed. Delete it so the next step's fetch recreates it from the remote;
-        # left in place it would make that fetch non-fast-forward.
-        run: git branch -D gh-pages || true
+          ([$report[0].Benchmarks[] | {name: .FullName, value: .Statistics.Mean}] | overhead) as $now
+          | ([.entries["Audit Interceptor Benchmarks"][] | select(.commit.id != $sha) | .benches | overhead]) as $past
+          | [ $now | to_entries[] | .key as $key | .value as $value
+              | ([$past[] | .[$key] | values] | .[-$history:]) as $h
+              | {scenario: $key, now: $value, runs: ($h | length), median: (if ($h | length) > 0 then ($h | median) else null end)}
+              | . + {times: (if .runs >= 5 then .now / .median else null end)}
+              | . + {alert: (.times != null and .times > $limit)} ]
+          JQ
+
+          cat > "$RUNNER_TEMP/overhead.sh" <<'SH'
+          set -euo pipefail
+          # The chart data comes through the API, so the local gh-pages branch the
+          # chart steps manage is left alone.
+          gh api -H 'Accept: application/vnd.github.raw' \
+            "repos/$GITHUB_REPOSITORY/contents/dev/bench/data.js?ref=gh-pages" \
+            | sed '1s/^window\.BENCHMARK_DATA = //' > "$RUNNER_TEMP/history.json"
+          jq --slurpfile report "$REPORT" --arg sha "$GITHUB_SHA" \
+            --argjson history "$OVERHEAD_HISTORY" --argjson limit "$OVERHEAD_LIMIT" \
+            -f "$RUNNER_TEMP/overhead.jq" "$RUNNER_TEMP/history.json" > "$RUNNER_TEMP/overhead.json"
+          if [ "$(jq length "$RUNNER_TEMP/overhead.json")" -eq 0 ]; then
+            echo "::error::No with/without-audit benchmark pair in $REPORT, so audit overhead can't be checked."
+            exit 1
+          fi
+          {
+            echo "### Audit overhead, attempt $ATTEMPT"
+            echo
+            echo "Time with auditing / time without, averaged over the batch sizes. Alerts above ${OVERHEAD_LIMIT}x the median."
+            echo
+            echo "| Scenario | This run | Median (runs) | Times the median | Alert |"
+            echo "|---|---|---|---|---|"
+            jq -r '.[] | "| \(.scenario) | \(.now * 100 | round / 100) | \(if .median then (.median * 100 | round / 100) else "-" end) (\(.runs)) | \(if .times then (.times * 100 | round / 100) else "too little history" end) | \(if .alert then "yes" else "no" end) |"' "$RUNNER_TEMP/overhead.json"
+            echo
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "alert=$(jq 'any(.[]; .alert)' "$RUNNER_TEMP/overhead.json")" >> "$GITHUB_OUTPUT"
+          SH
+
+      - name: Check audit overhead (attempt 1)
+        id: overhead
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.locate-sqlite.outputs.report }}
+          ATTEMPT: 1
+        run: bash "$RUNNER_TEMP/overhead.sh"
 
       - name: Re-run SaveChangesBenchmarks (SQLite) after an alert
-        if: steps.sqlite-check.outcome == 'failure'
+        if: steps.overhead.outputs.alert == 'true'
         run: |
-          echo "::warning::The SQLite trend check alerted on attempt 1. Re-running the benchmark once; the chart keeps only the run that decides the outcome."
+          echo "::warning::The audit-overhead check alerted on attempt 1. Re-running the benchmark once; the chart keeps only the run that decides the outcome."
           dotnet run             --project benchmarks/Wolfgang.AuditTrail.EntityFrameworkCore.Benchmarks/Wolfgang.AuditTrail.EntityFrameworkCore.Benchmarks.csproj             --configuration Release             --framework net10.0             --             --exporters json             --filter '*Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks*'             --memory
         # Same command as 'Run SaveChangesBenchmarks (SQLite)' above; keep them in sync.
 
       - name: Locate the re-run report JSON
         id: locate-sqlite-retry
-        if: steps.sqlite-check.outcome == 'failure'
+        if: steps.overhead.outputs.alert == 'true'
         run: |
           report=$(find . -path '*/BenchmarkDotNet.Artifacts/results/*SaveChangesBenchmarks-report-full*.json' -not -path '*ProviderSaveChangesBenchmarks*' | head -1)
           if [ -z "$report" ]; then
@@ -378,6 +417,15 @@ jobs:
             exit 1
           fi
           echo "report=$report" >> "$GITHUB_OUTPUT"
+
+      - name: Check audit overhead (attempt 2)
+        id: overhead-retry
+        if: steps.overhead.outputs.alert == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.locate-sqlite-retry.outputs.report }}
+          ATTEMPT: 2
+        run: bash "$RUNNER_TEMP/overhead.sh"
 
       - name: Store + push SQLite chart history
         uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
@@ -390,8 +438,14 @@ jobs:
           gh-pages-branch: gh-pages
           benchmark-data-dir-path: dev/bench
           auto-push: true
-          alert-threshold: '200%'
-          fail-on-alert: true
+          # The overhead check above is the gate; this step only charts.
+          fail-on-alert: false
+
+      - name: Fail when both attempts alerted
+        if: steps.overhead-retry.outputs.alert == 'true'
+        run: |
+          echo "::error::Audit overhead is more than ${OVERHEAD_LIMIT}x its recent median in two runs in a row. See the job summary for the scenario."
+          exit 1
 
       # This job only runs on push to main -- by the time an alert fails it, the
       # regression is already merged. There's no PR to bounce and no reviewer
@@ -424,15 +478,19 @@ jobs:
           # see it, so every subsequent failed run would file a fresh
           # duplicate instead of finding the existing one (real finding from
           # Copilot's review on this PR).
-          open_count="$(gh issue list --state open --search 'in:title "Benchmark trend run found a regression, or the run failed"' --json number --jq 'length' 2>/dev/null || echo 0)"
-          if [ "${open_count:-0}" -gt 0 ]; then
-            echo "An open benchmark-regression issue already exists — not filing another."
+          #
+          # An open issue gets a comment per failed run instead of a duplicate: when
+          # it got nothing, failures after the first went unseen (#563).
+          open_issue="$(gh issue list --state open --search 'in:title "Benchmark trend run found a regression, or the run failed"' --json number --jq '.[0].number // empty' 2>/dev/null || true)"
+          if [ -n "$open_issue" ]; then
+            echo "Issue $open_issue is already open -- adding this run to it."
+            gh issue comment "$open_issue" --body "Another push-to-main benchmark run failed, on ${GITHUB_SHA}: ${RUN_URL}"
             exit 0
           fi
 
-          body="The push-to-main benchmark run either alerted beyond threshold (SQLite only -- the provider charts don't gate yet) or failed outright.
+          body="The push-to-main benchmark run either found that audit overhead rose (time with auditing / time without, SQLite only -- the provider charts don't gate yet) or failed outright.
 
-          Check the \`Audit Interceptor Benchmarks\` chart (dev/bench on gh-pages) and, if relevant, the \`Audit Interceptor Provider Benchmarks (net10.0)\` / \`... (MySQL net8.0)\` charts (dev/bench-providers) for the specific benchmark(s) and magnitude, and check the run log for a non-alert failure (e.g. a Testcontainers/Docker issue).
+          The run's summary has an 'Audit overhead' table naming the scenario. Check the \`Audit Interceptor Benchmarks\` chart (dev/bench on gh-pages) and, if relevant, the \`Audit Interceptor Provider Benchmarks (net10.0)\` / \`... (MySQL net8.0)\` charts (dev/bench-providers) for the specific benchmark(s) and magnitude, and check the run log for a non-alert failure (e.g. a Testcontainers/Docker issue).
 
           Run: ${RUN_URL}"
 
