@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798472332005,
+  "lastUpdate": 1798472336149,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -14750,6 +14750,42 @@ window.BENCHMARK_DATA = {
             "value": 66130925.5,
             "unit": "ns",
             "range": "± 5788171.572938642"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a35ab1f1321973cb8a1eabf713baf0dc4fcc3a9e",
+          "message": "ci(scorecard): recount SAST checks before reporting unchecked commits (#795)\n\nScorecard reads only the first 30 check suites of a PR. Five stacked PRs had 31,\nso it reported 25 of 30 commits as scanned although all 30 were. Drop the finding\nonly when a full recount of the same commits finds a SAST check on every one.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T10:29:13-05:00",
+          "tree_id": "0fba7e80bbc84c3ed86ac11bd926edd12ae38024",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/a35ab1f1321973cb8a1eabf713baf0dc4fcc3a9e"
+        },
+        "date": 1798472334812,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17458726.833333332,
+            "unit": "ns",
+            "range": "± 613144.5614684464"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 92652682.33333333,
+            "unit": "ns",
+            "range": "± 4109536.0076097804"
           }
         ]
       }
