@@ -29,6 +29,16 @@
     <PackageTags>audit;ef;ef-core;change-tracking;interceptor</PackageTags>
   </PropertyGroup>
 
+  <!--
+    Trim/AOT analyzers without IsTrimmable/IsAotCompatible (#303): EF Core itself is not compatible,
+    so this package must not claim to be. The analyzers still catch a new problem in our own code.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
     <!-- Generated per package at pack time by scripts/third-party-notices.ps1; release.yaml

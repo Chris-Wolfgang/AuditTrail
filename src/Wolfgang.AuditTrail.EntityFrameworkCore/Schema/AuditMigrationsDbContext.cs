@@ -61,7 +61,11 @@ public sealed class AuditMigrationsDbContext : DbContext
         AuditOptions options,
         AuditMigrationsOptions migrationsOptions
     )
+        // EF Core's own requirement (#303). The pragma quiets this build only: an application that
+        // publishes trimmed or AOT still gets EF Core's warnings.
+#pragma warning disable IL2026, IL3050
         : base(dbOptions)
+#pragma warning restore IL2026, IL3050
     {
         Options = options ?? throw new ArgumentNullException(nameof(options));
         MigrationsOptions = migrationsOptions ?? throw new ArgumentNullException(nameof(migrationsOptions));

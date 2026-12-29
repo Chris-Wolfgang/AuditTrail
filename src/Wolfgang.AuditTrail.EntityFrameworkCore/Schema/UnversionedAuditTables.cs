@@ -1,6 +1,7 @@
 #if NET8_0_OR_GREATER
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Entities;
+using Wolfgang.AuditTrail.Internal;
 
 namespace Wolfgang.AuditTrail.Schema;
 
@@ -97,7 +99,11 @@ internal static class UnversionedAuditTables
 
 
 
-    private static AuditTable TableOf(AuditMigrationsDbContext context, Type clrType)
+    private static AuditTable TableOf
+    (
+        AuditMigrationsDbContext context,
+        [DynamicallyAccessedMembers(EntityTypeMembers.Required)] Type clrType
+    )
     {
         var entityType = context.Model.FindEntityType(clrType)!;
         var name = entityType.GetTableName()!;

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Wolfgang.AuditTrail.Internal;
 
@@ -42,7 +43,10 @@ public static class NotAuditedBuilderExtensions
     /// <param name="builder">The entity type's builder.</param>
     /// <returns><paramref name="builder"/>, for chaining.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
-    public static EntityTypeBuilder<TEntity> NotAudited<TEntity>(this EntityTypeBuilder<TEntity> builder)
+    public static EntityTypeBuilder<TEntity> NotAudited<[DynamicallyAccessedMembers(EntityTypeMembers.Required)] TEntity>
+    (
+        this EntityTypeBuilder<TEntity> builder
+    )
         where TEntity : class
     {
         ArgumentNullException.ThrowIfNull(builder);
