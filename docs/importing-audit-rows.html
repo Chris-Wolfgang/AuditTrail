@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/importing-audit-rows.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/docfx_project/docs/importing-audit-rows.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -143,9 +143,19 @@ writes nothing twice.</p>
 details and let this store assign it. Set <code>HeaderId</code> on each detail, or add the details to the header's
 <code>Details</code> collection, to link it to its header.</p>
 <h2 id="times">Times</h2>
-<p><code>AuditedAtUtc</code> is when the source captured the change. Keep the source's value, so the history reads in the order
-it happened rather than the order it arrived. A separate column for the source event time is proposed in
-<a href="https://github.com/Chris-Wolfgang/AuditTrail/issues/566">#566</a>. This page will describe it if that change ships.</p>
+<p>A header has two times:</p>
+<ul>
+<li><code>OccurredAtUtc</code>: when the change happened at its source. Set it to the source's capture time, which is the
+<code>AuditedAtUtc</code> the source recorded.</li>
+<li><code>AuditedAtUtc</code>: when <strong>this</strong> store recorded the row. Set it to the time of the import, from this store's clock.</li>
+</ul>
+<p>So a record created on Monday and edited on Tuesday on an offline device, then synced on Wednesday, reads
+&quot;created Monday, edited Tuesday&quot;, while <code>AuditedAtUtc</code> keeps Wednesday's receive time. <code>OccurredAtUtc</code> comes from
+the source's clock, so treat it like the rest of the imported row: it says when the source claims the change
+happened.</p>
+<p>Rows the auditing context captures leave <code>OccurredAtUtc</code> null, meaning &quot;same as <code>AuditedAtUtc</code>&quot;. To list events in
+the order they happened, across captured and imported rows, sort by <code>COALESCE(OccurredAtUtc, AuditedAtUtc)</code>.</p>
+<p><code>OccurredAtUtc</code> needs audit schema version 4. Upgrade with <code>audittrail migrate</code> before the first import that sets it.</p>
 <h2 id="treat-imported-rows-as-untrusted-input">Treat imported rows as untrusted input</h2>
 <p>An imported row says who changed what. Check it before you store it:</p>
 <ul>
@@ -158,7 +168,7 @@ history for records it doesn't own.</li>
 </ul>
 <h2 id="schema-ownership">Schema ownership</h2>
 <p>The import context maps the audit tables but never owns their schema. Install and upgrade the audit tables the
-usual way (<code>MigrateAuditSchemaAsync</code>, the <code>audittrail migrate</code> CLI, or your own EF Core migrations from the main
+usual way (the <code>audittrail migrate</code> CLI, or your own EF Core migrations from the main
 context). Don't add migrations to the import context and don't call <code>Database.Migrate()</code> on it.</p>
 <h2 id="example">Example</h2>
 <pre><code class="lang-csharp">public static async Task ImportAsync(
@@ -168,6 +178,8 @@ context). Don't add migrations to the import context and don't call <code>Databa
     CancellationToken cancellationToken)
 {
     // Validate customers and headers against the caller first (see above).
+
+    var importedAtUtc = DateTime.UtcNow;
 
     var incomingIds = headers.Select(h =&gt; h.HeaderId).ToList();
     var existingIds = await db.AuditHeaders
@@ -184,7 +196,10 @@ context). Don't add migrations to the import context and don't call <code>Databa
             detail.HeaderId = header.HeaderId;
         }
 
-        db.AuditHeaders.Add(header);            // HeaderId, TransactionId, Ordinal, AuditedAtUtc kept
+        header.OccurredAtUtc ??= header.AuditedAtUtc;   // the source's time
+        header.AuditedAtUtc = importedAtUtc;             // when this store recorded it
+
+        db.AuditHeaders.Add(header);            // HeaderId, TransactionId, Ordinal kept
     }
 
     // Apply the data changes in the same unit of work. AddOrUpdate stands in for your own merge logic.
@@ -203,7 +218,7 @@ together.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/importing-audit-rows.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/docfx_project/docs/importing-audit-rows.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

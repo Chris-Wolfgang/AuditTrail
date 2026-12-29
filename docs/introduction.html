@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/introduction.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/docfx_project/docs/introduction.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -91,10 +91,15 @@
 <ul>
 <li><strong>Atomic audit writes</strong> - no orphaned audit history after a rollback.</li>
 <li><strong>Two integration models</strong> - derive from <code>AuditingDbContext</code>, or attach the auto-transaction <code>AuditSaveChangesInterceptor</code> to a context that already has another base class (for example <code>IdentityDbContext&lt;TUser&gt;</code>).</li>
-<li><strong>Opt-out with <code>[NotAudited]</code></strong> - on an entity class to exclude the entity, or on a property to exclude one column.</li>
+<li><strong>Opt-out with <code>[NotAudited]</code> or <code>.NotAudited()</code></strong> - on an entity class to exclude the entity, or on a property to exclude one column. The fluent <code>.NotAudited()</code> on <code>EntityTypeBuilder</code> or <code>PropertyBuilder</code> does the same from <code>OnModelCreating</code>, for classes you can't change.</li>
+<li><strong>Redaction with <code>[AuditRedact]</code> or <code>.AuditRedact()</code></strong> - on a property whose value must not be stored: a change still writes its detail row (who and when), with a <code>null</code> value and the value type <code>Redacted</code>.</li>
+<li><strong>Stable names with <code>[AuditName]</code> or <code>HasAuditName(...)</code></strong> - the name written to <code>EntityType</code> or <code>ColumnName</code>, so an entity's or property's history keeps one name after the class or property is renamed.</li>
+<li><strong>Insert order</strong> - <code>AuditHeader.AuditSeq</code> is numbered by the database as rows are stored, so the trail can be read in the order it was written.</li>
 <li><strong>Pluggable serializers</strong> - <code>IAuditValueSerializer</code> (detail values) and <code>IAuditEntityKeySerializer</code> (entity keys); the defaults are <code>StringAuditValueSerializer</code> and <code>PipeDelimitedEntityKeySerializer</code>.</li>
 <li><strong>Configurable schema and table names</strong> - <code>AuditOptions.Schema</code>, <code>HeaderTableName</code>, <code>DetailTableName</code>.</li>
-<li><strong>Schema install and upgrade</strong> - <code>MigrateAuditSchemaAsync()</code> creates or upgrades just the audit tables (also available as the <code>audittrail migrate</code> CLI command, built from source).</li>
+<li><strong>Schema install and upgrade</strong> - the <code>audittrail migrate</code> CLI command (built from source) creates or upgrades just the audit tables as a deployment step; <code>VerifyAuditSchemaAsync()</code> checks the installed version at startup, and the first audited save checks it as a backstop.</li>
+<li><strong>Post-write hook</strong> - <code>IAuditRowsWrittenHook</code> runs after a save's audit rows are inserted and before it commits, so an outbox entry carrying copies of the rows is written in the same transaction. A throwing hook rolls the whole save back.</li>
+<li><strong>One-save mode</strong> - <code>AuditOptions.SaveMode</code> can write the audit rows in the same <code>SaveChanges</code> as the data when the database sets no audited value (<code>Automatic</code> decides per save, <code>SinglePass</code> always), with no owned transaction. The default, <code>TwoPass</code>, is unchanged.</li>
 <li><strong>Optional PostgreSQL bulk path</strong> - <code>Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql</code> writes large batches with <code>COPY</code> above <code>AuditOptions.BulkInsertRowThreshold</code>.</li>
 </ul>
 <h2 id="getting-help">Getting Help</h2>
@@ -109,7 +114,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/introduction.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/docfx_project/docs/introduction.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

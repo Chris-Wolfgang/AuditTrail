@@ -96,8 +96,15 @@ without dragging the consumer's own entity model into the diff.</p>
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html">AuditMigrationsOptions</a></dt>
+      <dd><p>Deployment-time choices for the audit tables that make no difference to reading or
+writing them, so they live here rather than on the runtime <a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html">AuditOptions</a>.
+The <code>audittrail migrate</code> command sets them from its options.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Wolfgang.AuditTrail.Schema.AuditSchemaConstants.html">AuditSchemaConstants</a></dt>
-      <dd><p>Compile-time constants shared across the schema-migration components.</p>
+      <dd><p>Constants and values shared across the schema-migration components.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -110,6 +117,14 @@ without dragging the consumer's own entity model into the diff.</p>
       <dd><p>One-row record tracking the audit schema version currently installed in the
 target database. The row is upserted by <code>AuditSchemaMigrator</code>
 after a successful migration apply.</p>
+</dd>
+    </dl>
+    <h3 id="enums">
+Enums
+</h3>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.Schema.AuditTableCompression.html">AuditTableCompression</a></dt>
+      <dd><p>How <a class="xref" href="Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html#Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_Compression">Compression</a> compresses the audit tables.</p>
 </dd>
     </dl>
 

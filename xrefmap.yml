@@ -7,6 +7,210 @@ references:
   commentId: N:Wolfgang.AuditTrail
   fullName: Wolfgang.AuditTrail
   nameWithType: Wolfgang.AuditTrail
+- uid: Wolfgang.AuditTrail.AspNetCore
+  name: Wolfgang.AuditTrail.AspNetCore
+  href: api/Wolfgang.AuditTrail.AspNetCore.html
+  commentId: N:Wolfgang.AuditTrail.AspNetCore
+  fullName: Wolfgang.AuditTrail.AspNetCore
+  nameWithType: Wolfgang.AuditTrail.AspNetCore
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions
+  name: HttpContextAuditUserOptions
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html
+  commentId: T:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions
+  nameWithType: HttpContextAuditUserOptions
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId
+  name: FallbackUserId
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions_FallbackUserId
+  commentId: P:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId
+  nameWithType: HttpContextAuditUserOptions.FallbackUserId
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId*
+  name: FallbackUserId
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions_FallbackUserId_
+  commentId: Overload:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.FallbackUserId
+  nameWithType: HttpContextAuditUserOptions.FallbackUserId
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType
+  name: OnBehalfOfClaimType
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions_OnBehalfOfClaimType
+  commentId: P:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType
+  nameWithType: HttpContextAuditUserOptions.OnBehalfOfClaimType
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType*
+  name: OnBehalfOfClaimType
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions_OnBehalfOfClaimType_
+  commentId: Overload:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.OnBehalfOfClaimType
+  nameWithType: HttpContextAuditUserOptions.OnBehalfOfClaimType
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType
+  name: UserIdClaimType
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions_UserIdClaimType
+  commentId: P:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType
+  nameWithType: HttpContextAuditUserOptions.UserIdClaimType
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType*
+  name: UserIdClaimType
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions_UserIdClaimType_
+  commentId: Overload:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.UserIdClaimType
+  nameWithType: HttpContextAuditUserOptions.UserIdClaimType
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider
+  name: HttpContextAuditUserProvider
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.html
+  commentId: T:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider
+  nameWithType: HttpContextAuditUserProvider
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.#ctor(Microsoft.AspNetCore.Http.IHttpContextAccessor,Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions)
+  name: HttpContextAuditUserProvider(IHttpContextAccessor, HttpContextAuditUserOptions)
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserProvider__ctor_Microsoft_AspNetCore_Http_IHttpContextAccessor_Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions_
+  commentId: M:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.#ctor(Microsoft.AspNetCore.Http.IHttpContextAccessor,Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions)
+  name.vb: New(IHttpContextAccessor, HttpContextAuditUserOptions)
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.HttpContextAuditUserProvider(Microsoft.AspNetCore.Http.IHttpContextAccessor, Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions)
+  fullName.vb: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.New(Microsoft.AspNetCore.Http.IHttpContextAccessor, Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions)
+  nameWithType: HttpContextAuditUserProvider.HttpContextAuditUserProvider(IHttpContextAccessor, HttpContextAuditUserOptions)
+  nameWithType.vb: HttpContextAuditUserProvider.New(IHttpContextAccessor, HttpContextAuditUserOptions)
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.#ctor*
+  name: HttpContextAuditUserProvider
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserProvider__ctor_
+  commentId: Overload:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.HttpContextAuditUserProvider
+  fullName.vb: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.New
+  nameWithType: HttpContextAuditUserProvider.HttpContextAuditUserProvider
+  nameWithType.vb: HttpContextAuditUserProvider.New
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.GetCurrentUser
+  name: GetCurrentUser()
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserProvider_GetCurrentUser
+  commentId: M:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.GetCurrentUser
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.GetCurrentUser()
+  nameWithType: HttpContextAuditUserProvider.GetCurrentUser()
+- uid: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.GetCurrentUser*
+  name: GetCurrentUser
+  href: api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.html#Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserProvider_GetCurrentUser_
+  commentId: Overload:Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.GetCurrentUser
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.GetCurrentUser
+  nameWithType: HttpContextAuditUserProvider.GetCurrentUser
+- uid: Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions
+  name: ServiceCollectionExtensions
+  href: api/Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.html
+  commentId: T:Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions
+  fullName: Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions
+  nameWithType: ServiceCollectionExtensions
+- uid: Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions})
+  name: AddHttpContextAuditUser(IServiceCollection, Action<HttpContextAuditUserOptions>?)
+  href: api/Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.html#Wolfgang_AuditTrail_AspNetCore_ServiceCollectionExtensions_AddHttpContextAuditUser_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Wolfgang_AuditTrail_AspNetCore_HttpContextAuditUserOptions__
+  commentId: M:Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions})
+  name.vb: AddHttpContextAuditUser(IServiceCollection, Action(Of HttpContextAuditUserOptions))
+  fullName: Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser(Microsoft.Extensions.DependencyInjection.IServiceCollection, System.Action<Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions>?)
+  fullName.vb: Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser(Microsoft.Extensions.DependencyInjection.IServiceCollection, System.Action(Of Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions))
+  nameWithType: ServiceCollectionExtensions.AddHttpContextAuditUser(IServiceCollection, Action<HttpContextAuditUserOptions>?)
+  nameWithType.vb: ServiceCollectionExtensions.AddHttpContextAuditUser(IServiceCollection, Action(Of HttpContextAuditUserOptions))
+- uid: Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser*
+  name: AddHttpContextAuditUser
+  href: api/Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.html#Wolfgang_AuditTrail_AspNetCore_ServiceCollectionExtensions_AddHttpContextAuditUser_
+  commentId: Overload:Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.AddHttpContextAuditUser
+  nameWithType: ServiceCollectionExtensions.AddHttpContextAuditUser
+- uid: Wolfgang.AuditTrail.AuditNameAttribute
+  name: AuditNameAttribute
+  href: api/Wolfgang.AuditTrail.AuditNameAttribute.html
+  commentId: T:Wolfgang.AuditTrail.AuditNameAttribute
+  fullName: Wolfgang.AuditTrail.AuditNameAttribute
+  nameWithType: AuditNameAttribute
+- uid: Wolfgang.AuditTrail.AuditNameAttribute.#ctor(System.String)
+  name: AuditNameAttribute(string)
+  href: api/Wolfgang.AuditTrail.AuditNameAttribute.html#Wolfgang_AuditTrail_AuditNameAttribute__ctor_System_String_
+  commentId: M:Wolfgang.AuditTrail.AuditNameAttribute.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Wolfgang.AuditTrail.AuditNameAttribute.AuditNameAttribute(string)
+  fullName.vb: Wolfgang.AuditTrail.AuditNameAttribute.New(String)
+  nameWithType: AuditNameAttribute.AuditNameAttribute(string)
+  nameWithType.vb: AuditNameAttribute.New(String)
+- uid: Wolfgang.AuditTrail.AuditNameAttribute.#ctor*
+  name: AuditNameAttribute
+  href: api/Wolfgang.AuditTrail.AuditNameAttribute.html#Wolfgang_AuditTrail_AuditNameAttribute__ctor_
+  commentId: Overload:Wolfgang.AuditTrail.AuditNameAttribute.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Wolfgang.AuditTrail.AuditNameAttribute.AuditNameAttribute
+  fullName.vb: Wolfgang.AuditTrail.AuditNameAttribute.New
+  nameWithType: AuditNameAttribute.AuditNameAttribute
+  nameWithType.vb: AuditNameAttribute.New
+- uid: Wolfgang.AuditTrail.AuditNameAttribute.MaxLength
+  name: MaxLength
+  href: api/Wolfgang.AuditTrail.AuditNameAttribute.html#Wolfgang_AuditTrail_AuditNameAttribute_MaxLength
+  commentId: F:Wolfgang.AuditTrail.AuditNameAttribute.MaxLength
+  fullName: Wolfgang.AuditTrail.AuditNameAttribute.MaxLength
+  nameWithType: AuditNameAttribute.MaxLength
+- uid: Wolfgang.AuditTrail.AuditNameAttribute.Name
+  name: Name
+  href: api/Wolfgang.AuditTrail.AuditNameAttribute.html#Wolfgang_AuditTrail_AuditNameAttribute_Name
+  commentId: P:Wolfgang.AuditTrail.AuditNameAttribute.Name
+  fullName: Wolfgang.AuditTrail.AuditNameAttribute.Name
+  nameWithType: AuditNameAttribute.Name
+- uid: Wolfgang.AuditTrail.AuditNameAttribute.Name*
+  name: Name
+  href: api/Wolfgang.AuditTrail.AuditNameAttribute.html#Wolfgang_AuditTrail_AuditNameAttribute_Name_
+  commentId: Overload:Wolfgang.AuditTrail.AuditNameAttribute.Name
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AuditNameAttribute.Name
+  nameWithType: AuditNameAttribute.Name
+- uid: Wolfgang.AuditTrail.AuditNameBuilderExtensions
+  name: AuditNameBuilderExtensions
+  href: api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.html
+  commentId: T:Wolfgang.AuditTrail.AuditNameBuilderExtensions
+  fullName: Wolfgang.AuditTrail.AuditNameBuilderExtensions
+  nameWithType: AuditNameBuilderExtensions
+- uid: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder,System.String)
+  name: HasAuditName(EntityTypeBuilder, string)
+  href: api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.html#Wolfgang_AuditTrail_AuditNameBuilderExtensions_HasAuditName_Microsoft_EntityFrameworkCore_Metadata_Builders_EntityTypeBuilder_System_String_
+  commentId: M:Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder,System.String)
+  name.vb: HasAuditName(EntityTypeBuilder, String)
+  fullName: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder, string)
+  fullName.vb: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder, String)
+  nameWithType: AuditNameBuilderExtensions.HasAuditName(EntityTypeBuilder, string)
+  nameWithType.vb: AuditNameBuilderExtensions.HasAuditName(EntityTypeBuilder, String)
+- uid: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder,System.String)
+  name: HasAuditName(PropertyBuilder, string)
+  href: api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.html#Wolfgang_AuditTrail_AuditNameBuilderExtensions_HasAuditName_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder_System_String_
+  commentId: M:Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder,System.String)
+  name.vb: HasAuditName(PropertyBuilder, String)
+  fullName: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder, string)
+  fullName.vb: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder, String)
+  nameWithType: AuditNameBuilderExtensions.HasAuditName(PropertyBuilder, string)
+  nameWithType.vb: AuditNameBuilderExtensions.HasAuditName(PropertyBuilder, String)
+- uid: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName*
+  name: HasAuditName
+  href: api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.html#Wolfgang_AuditTrail_AuditNameBuilderExtensions_HasAuditName_
+  commentId: Overload:Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName
+  nameWithType: AuditNameBuilderExtensions.HasAuditName
+- uid: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName``1(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{``0},System.String)
+  name: HasAuditName<TEntity>(EntityTypeBuilder<TEntity>, string)
+  href: api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.html#Wolfgang_AuditTrail_AuditNameBuilderExtensions_HasAuditName__1_Microsoft_EntityFrameworkCore_Metadata_Builders_EntityTypeBuilder___0__System_String_
+  commentId: M:Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName``1(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{``0},System.String)
+  name.vb: HasAuditName(Of TEntity)(EntityTypeBuilder(Of TEntity), String)
+  fullName: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName<TEntity>(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>, string)
+  fullName.vb: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Of TEntity)(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder(Of TEntity), String)
+  nameWithType: AuditNameBuilderExtensions.HasAuditName<TEntity>(EntityTypeBuilder<TEntity>, string)
+  nameWithType.vb: AuditNameBuilderExtensions.HasAuditName(Of TEntity)(EntityTypeBuilder(Of TEntity), String)
+- uid: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0},System.String)
+  name: HasAuditName<TProperty>(PropertyBuilder<TProperty>, string)
+  href: api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.html#Wolfgang_AuditTrail_AuditNameBuilderExtensions_HasAuditName__1_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder___0__System_String_
+  commentId: M:Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0},System.String)
+  name.vb: HasAuditName(Of TProperty)(PropertyBuilder(Of TProperty), String)
+  fullName: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName<TProperty>(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>, string)
+  fullName.vb: Wolfgang.AuditTrail.AuditNameBuilderExtensions.HasAuditName(Of TProperty)(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder(Of TProperty), String)
+  nameWithType: AuditNameBuilderExtensions.HasAuditName<TProperty>(PropertyBuilder<TProperty>, string)
+  nameWithType.vb: AuditNameBuilderExtensions.HasAuditName(Of TProperty)(PropertyBuilder(Of TProperty), String)
 - uid: Wolfgang.AuditTrail.AuditOperation
   name: AuditOperation
   href: api/Wolfgang.AuditTrail.AuditOperation.html
@@ -102,6 +306,19 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.AuditOptions.HeaderTableName
   nameWithType: AuditOptions.HeaderTableName
+- uid: Wolfgang.AuditTrail.AuditOptions.SaveMode
+  name: SaveMode
+  href: api/Wolfgang.AuditTrail.AuditOptions.html#Wolfgang_AuditTrail_AuditOptions_SaveMode
+  commentId: P:Wolfgang.AuditTrail.AuditOptions.SaveMode
+  fullName: Wolfgang.AuditTrail.AuditOptions.SaveMode
+  nameWithType: AuditOptions.SaveMode
+- uid: Wolfgang.AuditTrail.AuditOptions.SaveMode*
+  name: SaveMode
+  href: api/Wolfgang.AuditTrail.AuditOptions.html#Wolfgang_AuditTrail_AuditOptions_SaveMode_
+  commentId: Overload:Wolfgang.AuditTrail.AuditOptions.SaveMode
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AuditOptions.SaveMode
+  nameWithType: AuditOptions.SaveMode
 - uid: Wolfgang.AuditTrail.AuditOptions.Schema
   name: Schema
   href: api/Wolfgang.AuditTrail.AuditOptions.html#Wolfgang_AuditTrail_AuditOptions_Schema
@@ -128,6 +345,104 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.AuditOptions.ValueSerializer
   nameWithType: AuditOptions.ValueSerializer
+- uid: Wolfgang.AuditTrail.AuditRedactAttribute
+  name: AuditRedactAttribute
+  href: api/Wolfgang.AuditTrail.AuditRedactAttribute.html
+  commentId: T:Wolfgang.AuditTrail.AuditRedactAttribute
+  fullName: Wolfgang.AuditTrail.AuditRedactAttribute
+  nameWithType: AuditRedactAttribute
+- uid: Wolfgang.AuditTrail.AuditRedactBuilderExtensions
+  name: AuditRedactBuilderExtensions
+  href: api/Wolfgang.AuditTrail.AuditRedactBuilderExtensions.html
+  commentId: T:Wolfgang.AuditTrail.AuditRedactBuilderExtensions
+  fullName: Wolfgang.AuditTrail.AuditRedactBuilderExtensions
+  nameWithType: AuditRedactBuilderExtensions
+- uid: Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  name: AuditRedact(PropertyBuilder)
+  href: api/Wolfgang.AuditTrail.AuditRedactBuilderExtensions.html#Wolfgang_AuditTrail_AuditRedactBuilderExtensions_AuditRedact_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder_
+  commentId: M:Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  fullName: Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  nameWithType: AuditRedactBuilderExtensions.AuditRedact(PropertyBuilder)
+- uid: Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact*
+  name: AuditRedact
+  href: api/Wolfgang.AuditTrail.AuditRedactBuilderExtensions.html#Wolfgang_AuditTrail_AuditRedactBuilderExtensions_AuditRedact_
+  commentId: Overload:Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact
+  nameWithType: AuditRedactBuilderExtensions.AuditRedact
+- uid: Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name: AuditRedact<TProperty>(PropertyBuilder<TProperty>)
+  href: api/Wolfgang.AuditTrail.AuditRedactBuilderExtensions.html#Wolfgang_AuditTrail_AuditRedactBuilderExtensions_AuditRedact__1_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder___0__
+  commentId: M:Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name.vb: AuditRedact(Of TProperty)(PropertyBuilder(Of TProperty))
+  fullName: Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact<TProperty>(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>)
+  fullName.vb: Wolfgang.AuditTrail.AuditRedactBuilderExtensions.AuditRedact(Of TProperty)(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder(Of TProperty))
+  nameWithType: AuditRedactBuilderExtensions.AuditRedact<TProperty>(PropertyBuilder<TProperty>)
+  nameWithType.vb: AuditRedactBuilderExtensions.AuditRedact(Of TProperty)(PropertyBuilder(Of TProperty))
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData
+  name: AuditRowsWrittenEventData
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html
+  commentId: T:Wolfgang.AuditTrail.AuditRowsWrittenEventData
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData
+  nameWithType: AuditRowsWrittenEventData
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.#ctor(Microsoft.EntityFrameworkCore.DbContext,System.Guid,System.Collections.Generic.IReadOnlyList{Wolfgang.AuditTrail.Entities.AuditHeader})
+  name: AuditRowsWrittenEventData(DbContext, Guid, IReadOnlyList<AuditHeader>)
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData__ctor_Microsoft_EntityFrameworkCore_DbContext_System_Guid_System_Collections_Generic_IReadOnlyList_Wolfgang_AuditTrail_Entities_AuditHeader__
+  commentId: M:Wolfgang.AuditTrail.AuditRowsWrittenEventData.#ctor(Microsoft.EntityFrameworkCore.DbContext,System.Guid,System.Collections.Generic.IReadOnlyList{Wolfgang.AuditTrail.Entities.AuditHeader})
+  name.vb: New(DbContext, Guid, IReadOnlyList(Of AuditHeader))
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.AuditRowsWrittenEventData(Microsoft.EntityFrameworkCore.DbContext, System.Guid, System.Collections.Generic.IReadOnlyList<Wolfgang.AuditTrail.Entities.AuditHeader>)
+  fullName.vb: Wolfgang.AuditTrail.AuditRowsWrittenEventData.New(Microsoft.EntityFrameworkCore.DbContext, System.Guid, System.Collections.Generic.IReadOnlyList(Of Wolfgang.AuditTrail.Entities.AuditHeader))
+  nameWithType: AuditRowsWrittenEventData.AuditRowsWrittenEventData(DbContext, Guid, IReadOnlyList<AuditHeader>)
+  nameWithType.vb: AuditRowsWrittenEventData.New(DbContext, Guid, IReadOnlyList(Of AuditHeader))
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.#ctor*
+  name: AuditRowsWrittenEventData
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData__ctor_
+  commentId: Overload:Wolfgang.AuditTrail.AuditRowsWrittenEventData.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.AuditRowsWrittenEventData
+  fullName.vb: Wolfgang.AuditTrail.AuditRowsWrittenEventData.New
+  nameWithType: AuditRowsWrittenEventData.AuditRowsWrittenEventData
+  nameWithType.vb: AuditRowsWrittenEventData.New
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.DbContext
+  name: DbContext
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData_DbContext
+  commentId: P:Wolfgang.AuditTrail.AuditRowsWrittenEventData.DbContext
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.DbContext
+  nameWithType: AuditRowsWrittenEventData.DbContext
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.DbContext*
+  name: DbContext
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData_DbContext_
+  commentId: Overload:Wolfgang.AuditTrail.AuditRowsWrittenEventData.DbContext
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.DbContext
+  nameWithType: AuditRowsWrittenEventData.DbContext
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.Headers
+  name: Headers
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData_Headers
+  commentId: P:Wolfgang.AuditTrail.AuditRowsWrittenEventData.Headers
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.Headers
+  nameWithType: AuditRowsWrittenEventData.Headers
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.Headers*
+  name: Headers
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData_Headers_
+  commentId: Overload:Wolfgang.AuditTrail.AuditRowsWrittenEventData.Headers
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.Headers
+  nameWithType: AuditRowsWrittenEventData.Headers
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.TransactionId
+  name: TransactionId
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData_TransactionId
+  commentId: P:Wolfgang.AuditTrail.AuditRowsWrittenEventData.TransactionId
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.TransactionId
+  nameWithType: AuditRowsWrittenEventData.TransactionId
+- uid: Wolfgang.AuditTrail.AuditRowsWrittenEventData.TransactionId*
+  name: TransactionId
+  href: api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html#Wolfgang_AuditTrail_AuditRowsWrittenEventData_TransactionId_
+  commentId: Overload:Wolfgang.AuditTrail.AuditRowsWrittenEventData.TransactionId
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.AuditRowsWrittenEventData.TransactionId
+  nameWithType: AuditRowsWrittenEventData.TransactionId
 - uid: Wolfgang.AuditTrail.AuditSaveChangesInterceptor
   name: AuditSaveChangesInterceptor
   href: api/Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html
@@ -152,6 +467,15 @@ references:
   fullName.vb: Wolfgang.AuditTrail.AuditSaveChangesInterceptor.New(Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter)
   nameWithType: AuditSaveChangesInterceptor.AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions, IAuditBulkWriter?)
   nameWithType.vb: AuditSaveChangesInterceptor.New(IAuditUserProvider, AuditOptions, IAuditBulkWriter)
+- uid: Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor(Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})
+  name: AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions, IAuditBulkWriter?, IEnumerable<IAuditRowsWrittenHook>?)
+  href: api/Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html#Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_Collections_Generic_IEnumerable_Wolfgang_AuditTrail_IAuditRowsWrittenHook__
+  commentId: M:Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor(Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})
+  name.vb: New(IAuditUserProvider, AuditOptions, IAuditBulkWriter, IEnumerable(Of IAuditRowsWrittenHook))
+  fullName: Wolfgang.AuditTrail.AuditSaveChangesInterceptor.AuditSaveChangesInterceptor(Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter?, System.Collections.Generic.IEnumerable<Wolfgang.AuditTrail.IAuditRowsWrittenHook>?)
+  fullName.vb: Wolfgang.AuditTrail.AuditSaveChangesInterceptor.New(Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter, System.Collections.Generic.IEnumerable(Of Wolfgang.AuditTrail.IAuditRowsWrittenHook))
+  nameWithType: AuditSaveChangesInterceptor.AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions, IAuditBulkWriter?, IEnumerable<IAuditRowsWrittenHook>?)
+  nameWithType.vb: AuditSaveChangesInterceptor.New(IAuditUserProvider, AuditOptions, IAuditBulkWriter, IEnumerable(Of IAuditRowsWrittenHook))
 - uid: Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor(Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.TimeProvider,System.Func{System.Guid})
   name: AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func<Guid>?)
   href: api/Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html#Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_TimeProvider_System_Func_System_Guid__
@@ -261,6 +585,30 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.AuditSaveChangesInterceptor.SavingChangesAsync
   nameWithType: AuditSaveChangesInterceptor.SavingChangesAsync
+- uid: Wolfgang.AuditTrail.AuditSaveMode
+  name: AuditSaveMode
+  href: api/Wolfgang.AuditTrail.AuditSaveMode.html
+  commentId: T:Wolfgang.AuditTrail.AuditSaveMode
+  fullName: Wolfgang.AuditTrail.AuditSaveMode
+  nameWithType: AuditSaveMode
+- uid: Wolfgang.AuditTrail.AuditSaveMode.Automatic
+  name: Automatic
+  href: api/Wolfgang.AuditTrail.AuditSaveMode.html#Wolfgang_AuditTrail_AuditSaveMode_Automatic
+  commentId: F:Wolfgang.AuditTrail.AuditSaveMode.Automatic
+  fullName: Wolfgang.AuditTrail.AuditSaveMode.Automatic
+  nameWithType: AuditSaveMode.Automatic
+- uid: Wolfgang.AuditTrail.AuditSaveMode.SinglePass
+  name: SinglePass
+  href: api/Wolfgang.AuditTrail.AuditSaveMode.html#Wolfgang_AuditTrail_AuditSaveMode_SinglePass
+  commentId: F:Wolfgang.AuditTrail.AuditSaveMode.SinglePass
+  fullName: Wolfgang.AuditTrail.AuditSaveMode.SinglePass
+  nameWithType: AuditSaveMode.SinglePass
+- uid: Wolfgang.AuditTrail.AuditSaveMode.TwoPass
+  name: TwoPass
+  href: api/Wolfgang.AuditTrail.AuditSaveMode.html#Wolfgang_AuditTrail_AuditSaveMode_TwoPass
+  commentId: F:Wolfgang.AuditTrail.AuditSaveMode.TwoPass
+  fullName: Wolfgang.AuditTrail.AuditSaveMode.TwoPass
+  nameWithType: AuditSaveMode.TwoPass
 - uid: Wolfgang.AuditTrail.AuditUser
   name: AuditUser
   href: api/Wolfgang.AuditTrail.AuditUser.html
@@ -387,6 +735,15 @@ references:
   fullName.vb: Wolfgang.AuditTrail.AuditingDbContext.New(Microsoft.EntityFrameworkCore.DbContextOptions, Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter)
   nameWithType: AuditingDbContext.AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?)
   nameWithType.vb: AuditingDbContext.New(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter)
+- uid: Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})
+  name: AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, IEnumerable<IAuditRowsWrittenHook>?)
+  href: api/Wolfgang.AuditTrail.AuditingDbContext.html#Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_Collections_Generic_IEnumerable_Wolfgang_AuditTrail_IAuditRowsWrittenHook__
+  commentId: M:Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})
+  name.vb: New(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter, IEnumerable(Of IAuditRowsWrittenHook))
+  fullName: Wolfgang.AuditTrail.AuditingDbContext.AuditingDbContext(Microsoft.EntityFrameworkCore.DbContextOptions, Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter?, System.Collections.Generic.IEnumerable<Wolfgang.AuditTrail.IAuditRowsWrittenHook>?)
+  fullName.vb: Wolfgang.AuditTrail.AuditingDbContext.New(Microsoft.EntityFrameworkCore.DbContextOptions, Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter, System.Collections.Generic.IEnumerable(Of Wolfgang.AuditTrail.IAuditRowsWrittenHook))
+  nameWithType: AuditingDbContext.AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, IEnumerable<IAuditRowsWrittenHook>?)
+  nameWithType.vb: AuditingDbContext.New(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter, IEnumerable(Of IAuditRowsWrittenHook))
 - uid: Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.TimeProvider,System.Func{System.Guid})
   name: AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func<Guid>?)
   href: api/Wolfgang.AuditTrail.AuditingDbContext.html#Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_TimeProvider_System_Func_System_Guid__
@@ -464,6 +821,53 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.AuditingDbContext.SaveChangesAsync
   nameWithType: AuditingDbContext.SaveChangesAsync
+- uid: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider
+  name: CurrentPrincipalAuditUserProvider
+  href: api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html
+  commentId: T:Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider
+  fullName: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider
+  nameWithType: CurrentPrincipalAuditUserProvider
+- uid: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.#ctor
+  name: CurrentPrincipalAuditUserProvider()
+  href: api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html#Wolfgang_AuditTrail_CurrentPrincipalAuditUserProvider__ctor
+  commentId: M:Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.#ctor
+  name.vb: New()
+  fullName: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider()
+  fullName.vb: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.New()
+  nameWithType: CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider()
+  nameWithType.vb: CurrentPrincipalAuditUserProvider.New()
+- uid: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.#ctor(System.String)
+  name: CurrentPrincipalAuditUserProvider(string?)
+  href: api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html#Wolfgang_AuditTrail_CurrentPrincipalAuditUserProvider__ctor_System_String_
+  commentId: M:Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.#ctor(System.String)
+  name.vb: New(String)
+  fullName: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider(string?)
+  fullName.vb: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.New(String)
+  nameWithType: CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider(string?)
+  nameWithType.vb: CurrentPrincipalAuditUserProvider.New(String)
+- uid: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.#ctor*
+  name: CurrentPrincipalAuditUserProvider
+  href: api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html#Wolfgang_AuditTrail_CurrentPrincipalAuditUserProvider__ctor_
+  commentId: Overload:Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider
+  fullName.vb: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.New
+  nameWithType: CurrentPrincipalAuditUserProvider.CurrentPrincipalAuditUserProvider
+  nameWithType.vb: CurrentPrincipalAuditUserProvider.New
+- uid: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.GetCurrentUser
+  name: GetCurrentUser()
+  href: api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html#Wolfgang_AuditTrail_CurrentPrincipalAuditUserProvider_GetCurrentUser
+  commentId: M:Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.GetCurrentUser
+  fullName: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.GetCurrentUser()
+  nameWithType: CurrentPrincipalAuditUserProvider.GetCurrentUser()
+- uid: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.GetCurrentUser*
+  name: GetCurrentUser
+  href: api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html#Wolfgang_AuditTrail_CurrentPrincipalAuditUserProvider_GetCurrentUser_
+  commentId: Overload:Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.GetCurrentUser
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.GetCurrentUser
+  nameWithType: CurrentPrincipalAuditUserProvider.GetCurrentUser
 - uid: Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions
   name: DbContextOptionsBuilderExtensions
   href: api/Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions.html
@@ -547,6 +951,12 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.Entities.AuditDetail.HeaderId
   nameWithType: AuditDetail.HeaderId
+- uid: Wolfgang.AuditTrail.Entities.AuditDetail.RedactedValueType
+  name: RedactedValueType
+  href: api/Wolfgang.AuditTrail.Entities.AuditDetail.html#Wolfgang_AuditTrail_Entities_AuditDetail_RedactedValueType
+  commentId: F:Wolfgang.AuditTrail.Entities.AuditDetail.RedactedValueType
+  fullName: Wolfgang.AuditTrail.Entities.AuditDetail.RedactedValueType
+  nameWithType: AuditDetail.RedactedValueType
 - uid: Wolfgang.AuditTrail.Entities.AuditDetail.ValueText
   name: ValueText
   href: api/Wolfgang.AuditTrail.Entities.AuditDetail.html#Wolfgang_AuditTrail_Entities_AuditDetail_ValueText
@@ -579,6 +989,19 @@ references:
   commentId: T:Wolfgang.AuditTrail.Entities.AuditHeader
   fullName: Wolfgang.AuditTrail.Entities.AuditHeader
   nameWithType: AuditHeader
+- uid: Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq
+  name: AuditSeq
+  href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_AuditSeq
+  commentId: P:Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq
+  fullName: Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq
+  nameWithType: AuditHeader.AuditSeq
+- uid: Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq*
+  name: AuditSeq
+  href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_AuditSeq_
+  commentId: Overload:Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Entities.AuditHeader.AuditSeq
+  nameWithType: AuditHeader.AuditSeq
 - uid: Wolfgang.AuditTrail.Entities.AuditHeader.AuditedAtUtc
   name: AuditedAtUtc
   href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_AuditedAtUtc
@@ -657,6 +1080,19 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.Entities.AuditHeader.HeaderId
   nameWithType: AuditHeader.HeaderId
+- uid: Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc
+  name: OccurredAtUtc
+  href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_OccurredAtUtc
+  commentId: P:Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc
+  fullName: Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc
+  nameWithType: AuditHeader.OccurredAtUtc
+- uid: Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc*
+  name: OccurredAtUtc
+  href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_OccurredAtUtc_
+  commentId: Overload:Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Entities.AuditHeader.OccurredAtUtc
+  nameWithType: AuditHeader.OccurredAtUtc
 - uid: Wolfgang.AuditTrail.Entities.AuditHeader.OnBehalfOfUserId
   name: OnBehalfOfUserId
   href: api/Wolfgang.AuditTrail.Entities.AuditHeader.html#Wolfgang_AuditTrail_Entities_AuditHeader_OnBehalfOfUserId
@@ -722,6 +1158,104 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.Entities.AuditHeader.UserId
   nameWithType: AuditHeader.UserId
+- uid: Wolfgang.AuditTrail.EnvironmentAuditUserProvider
+  name: EnvironmentAuditUserProvider
+  href: api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html
+  commentId: T:Wolfgang.AuditTrail.EnvironmentAuditUserProvider
+  fullName: Wolfgang.AuditTrail.EnvironmentAuditUserProvider
+  nameWithType: EnvironmentAuditUserProvider
+- uid: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.#ctor
+  name: EnvironmentAuditUserProvider()
+  href: api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html#Wolfgang_AuditTrail_EnvironmentAuditUserProvider__ctor
+  commentId: M:Wolfgang.AuditTrail.EnvironmentAuditUserProvider.#ctor
+  name.vb: New()
+  fullName: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.EnvironmentAuditUserProvider()
+  fullName.vb: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.New()
+  nameWithType: EnvironmentAuditUserProvider.EnvironmentAuditUserProvider()
+  nameWithType.vb: EnvironmentAuditUserProvider.New()
+- uid: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.#ctor(System.Boolean)
+  name: EnvironmentAuditUserProvider(bool)
+  href: api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html#Wolfgang_AuditTrail_EnvironmentAuditUserProvider__ctor_System_Boolean_
+  commentId: M:Wolfgang.AuditTrail.EnvironmentAuditUserProvider.#ctor(System.Boolean)
+  name.vb: New(Boolean)
+  fullName: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.EnvironmentAuditUserProvider(bool)
+  fullName.vb: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.New(Boolean)
+  nameWithType: EnvironmentAuditUserProvider.EnvironmentAuditUserProvider(bool)
+  nameWithType.vb: EnvironmentAuditUserProvider.New(Boolean)
+- uid: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.#ctor*
+  name: EnvironmentAuditUserProvider
+  href: api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html#Wolfgang_AuditTrail_EnvironmentAuditUserProvider__ctor_
+  commentId: Overload:Wolfgang.AuditTrail.EnvironmentAuditUserProvider.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.EnvironmentAuditUserProvider
+  fullName.vb: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.New
+  nameWithType: EnvironmentAuditUserProvider.EnvironmentAuditUserProvider
+  nameWithType.vb: EnvironmentAuditUserProvider.New
+- uid: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.GetCurrentUser
+  name: GetCurrentUser()
+  href: api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html#Wolfgang_AuditTrail_EnvironmentAuditUserProvider_GetCurrentUser
+  commentId: M:Wolfgang.AuditTrail.EnvironmentAuditUserProvider.GetCurrentUser
+  fullName: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.GetCurrentUser()
+  nameWithType: EnvironmentAuditUserProvider.GetCurrentUser()
+- uid: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.GetCurrentUser*
+  name: GetCurrentUser
+  href: api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html#Wolfgang_AuditTrail_EnvironmentAuditUserProvider_GetCurrentUser_
+  commentId: Overload:Wolfgang.AuditTrail.EnvironmentAuditUserProvider.GetCurrentUser
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.EnvironmentAuditUserProvider.GetCurrentUser
+  nameWithType: EnvironmentAuditUserProvider.GetCurrentUser
+- uid: Wolfgang.AuditTrail.FixedAuditUserProvider
+  name: FixedAuditUserProvider
+  href: api/Wolfgang.AuditTrail.FixedAuditUserProvider.html
+  commentId: T:Wolfgang.AuditTrail.FixedAuditUserProvider
+  fullName: Wolfgang.AuditTrail.FixedAuditUserProvider
+  nameWithType: FixedAuditUserProvider
+- uid: Wolfgang.AuditTrail.FixedAuditUserProvider.#ctor(Wolfgang.AuditTrail.AuditUser)
+  name: FixedAuditUserProvider(AuditUser)
+  href: api/Wolfgang.AuditTrail.FixedAuditUserProvider.html#Wolfgang_AuditTrail_FixedAuditUserProvider__ctor_Wolfgang_AuditTrail_AuditUser_
+  commentId: M:Wolfgang.AuditTrail.FixedAuditUserProvider.#ctor(Wolfgang.AuditTrail.AuditUser)
+  name.vb: New(AuditUser)
+  fullName: Wolfgang.AuditTrail.FixedAuditUserProvider.FixedAuditUserProvider(Wolfgang.AuditTrail.AuditUser)
+  fullName.vb: Wolfgang.AuditTrail.FixedAuditUserProvider.New(Wolfgang.AuditTrail.AuditUser)
+  nameWithType: FixedAuditUserProvider.FixedAuditUserProvider(AuditUser)
+  nameWithType.vb: FixedAuditUserProvider.New(AuditUser)
+- uid: Wolfgang.AuditTrail.FixedAuditUserProvider.#ctor*
+  name: FixedAuditUserProvider
+  href: api/Wolfgang.AuditTrail.FixedAuditUserProvider.html#Wolfgang_AuditTrail_FixedAuditUserProvider__ctor_
+  commentId: Overload:Wolfgang.AuditTrail.FixedAuditUserProvider.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Wolfgang.AuditTrail.FixedAuditUserProvider.FixedAuditUserProvider
+  fullName.vb: Wolfgang.AuditTrail.FixedAuditUserProvider.New
+  nameWithType: FixedAuditUserProvider.FixedAuditUserProvider
+  nameWithType.vb: FixedAuditUserProvider.New
+- uid: Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser
+  name: GetCurrentUser()
+  href: api/Wolfgang.AuditTrail.FixedAuditUserProvider.html#Wolfgang_AuditTrail_FixedAuditUserProvider_GetCurrentUser
+  commentId: M:Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser
+  fullName: Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser()
+  nameWithType: FixedAuditUserProvider.GetCurrentUser()
+- uid: Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser*
+  name: GetCurrentUser
+  href: api/Wolfgang.AuditTrail.FixedAuditUserProvider.html#Wolfgang_AuditTrail_FixedAuditUserProvider_GetCurrentUser_
+  commentId: Overload:Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser
+  nameWithType: FixedAuditUserProvider.GetCurrentUser
+- uid: Wolfgang.AuditTrail.FixedAuditUserProvider.User
+  name: User
+  href: api/Wolfgang.AuditTrail.FixedAuditUserProvider.html#Wolfgang_AuditTrail_FixedAuditUserProvider_User
+  commentId: P:Wolfgang.AuditTrail.FixedAuditUserProvider.User
+  fullName: Wolfgang.AuditTrail.FixedAuditUserProvider.User
+  nameWithType: FixedAuditUserProvider.User
+- uid: Wolfgang.AuditTrail.FixedAuditUserProvider.User*
+  name: User
+  href: api/Wolfgang.AuditTrail.FixedAuditUserProvider.html#Wolfgang_AuditTrail_FixedAuditUserProvider_User_
+  commentId: Overload:Wolfgang.AuditTrail.FixedAuditUserProvider.User
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.FixedAuditUserProvider.User
+  nameWithType: FixedAuditUserProvider.User
 - uid: Wolfgang.AuditTrail.IAuditBulkWriter
   name: IAuditBulkWriter
   href: api/Wolfgang.AuditTrail.IAuditBulkWriter.html
@@ -795,6 +1329,38 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.IAuditEntityKeySerializer.Serialize
   nameWithType: IAuditEntityKeySerializer.Serialize
+- uid: Wolfgang.AuditTrail.IAuditRowsWrittenHook
+  name: IAuditRowsWrittenHook
+  href: api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.html
+  commentId: T:Wolfgang.AuditTrail.IAuditRowsWrittenHook
+  fullName: Wolfgang.AuditTrail.IAuditRowsWrittenHook
+  nameWithType: IAuditRowsWrittenHook
+- uid: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten(Wolfgang.AuditTrail.AuditRowsWrittenEventData)
+  name: OnAuditRowsWritten(AuditRowsWrittenEventData)
+  href: api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.html#Wolfgang_AuditTrail_IAuditRowsWrittenHook_OnAuditRowsWritten_Wolfgang_AuditTrail_AuditRowsWrittenEventData_
+  commentId: M:Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten(Wolfgang.AuditTrail.AuditRowsWrittenEventData)
+  fullName: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten(Wolfgang.AuditTrail.AuditRowsWrittenEventData)
+  nameWithType: IAuditRowsWrittenHook.OnAuditRowsWritten(AuditRowsWrittenEventData)
+- uid: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten*
+  name: OnAuditRowsWritten
+  href: api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.html#Wolfgang_AuditTrail_IAuditRowsWrittenHook_OnAuditRowsWritten_
+  commentId: Overload:Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWritten
+  nameWithType: IAuditRowsWrittenHook.OnAuditRowsWritten
+- uid: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync(Wolfgang.AuditTrail.AuditRowsWrittenEventData,System.Threading.CancellationToken)
+  name: OnAuditRowsWrittenAsync(AuditRowsWrittenEventData, CancellationToken)
+  href: api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.html#Wolfgang_AuditTrail_IAuditRowsWrittenHook_OnAuditRowsWrittenAsync_Wolfgang_AuditTrail_AuditRowsWrittenEventData_System_Threading_CancellationToken_
+  commentId: M:Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync(Wolfgang.AuditTrail.AuditRowsWrittenEventData,System.Threading.CancellationToken)
+  fullName: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync(Wolfgang.AuditTrail.AuditRowsWrittenEventData, System.Threading.CancellationToken)
+  nameWithType: IAuditRowsWrittenHook.OnAuditRowsWrittenAsync(AuditRowsWrittenEventData, CancellationToken)
+- uid: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync*
+  name: OnAuditRowsWrittenAsync
+  href: api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.html#Wolfgang_AuditTrail_IAuditRowsWrittenHook_OnAuditRowsWrittenAsync_
+  commentId: Overload:Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.IAuditRowsWrittenHook.OnAuditRowsWrittenAsync
+  nameWithType: IAuditRowsWrittenHook.OnAuditRowsWrittenAsync
 - uid: Wolfgang.AuditTrail.IAuditUserProvider
   name: IAuditUserProvider
   href: api/Wolfgang.AuditTrail.IAuditUserProvider.html
@@ -934,6 +1500,49 @@ references:
   commentId: T:Wolfgang.AuditTrail.NotAuditedAttribute
   fullName: Wolfgang.AuditTrail.NotAuditedAttribute
   nameWithType: NotAuditedAttribute
+- uid: Wolfgang.AuditTrail.NotAuditedBuilderExtensions
+  name: NotAuditedBuilderExtensions
+  href: api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html
+  commentId: T:Wolfgang.AuditTrail.NotAuditedBuilderExtensions
+  fullName: Wolfgang.AuditTrail.NotAuditedBuilderExtensions
+  nameWithType: NotAuditedBuilderExtensions
+- uid: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder)
+  name: NotAudited(EntityTypeBuilder)
+  href: api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html#Wolfgang_AuditTrail_NotAuditedBuilderExtensions_NotAudited_Microsoft_EntityFrameworkCore_Metadata_Builders_EntityTypeBuilder_
+  commentId: M:Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder)
+  fullName: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder)
+  nameWithType: NotAuditedBuilderExtensions.NotAudited(EntityTypeBuilder)
+- uid: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  name: NotAudited(PropertyBuilder)
+  href: api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html#Wolfgang_AuditTrail_NotAuditedBuilderExtensions_NotAudited_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder_
+  commentId: M:Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  fullName: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  nameWithType: NotAuditedBuilderExtensions.NotAudited(PropertyBuilder)
+- uid: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited*
+  name: NotAudited
+  href: api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html#Wolfgang_AuditTrail_NotAuditedBuilderExtensions_NotAudited_
+  commentId: Overload:Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited
+  nameWithType: NotAuditedBuilderExtensions.NotAudited
+- uid: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited``1(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{``0})
+  name: NotAudited<TEntity>(EntityTypeBuilder<TEntity>)
+  href: api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html#Wolfgang_AuditTrail_NotAuditedBuilderExtensions_NotAudited__1_Microsoft_EntityFrameworkCore_Metadata_Builders_EntityTypeBuilder___0__
+  commentId: M:Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited``1(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{``0})
+  name.vb: NotAudited(Of TEntity)(EntityTypeBuilder(Of TEntity))
+  fullName: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited<TEntity>(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity>)
+  fullName.vb: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Of TEntity)(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder(Of TEntity))
+  nameWithType: NotAuditedBuilderExtensions.NotAudited<TEntity>(EntityTypeBuilder<TEntity>)
+  nameWithType.vb: NotAuditedBuilderExtensions.NotAudited(Of TEntity)(EntityTypeBuilder(Of TEntity))
+- uid: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name: NotAudited<TProperty>(PropertyBuilder<TProperty>)
+  href: api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html#Wolfgang_AuditTrail_NotAuditedBuilderExtensions_NotAudited__1_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder___0__
+  commentId: M:Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name.vb: NotAudited(Of TProperty)(PropertyBuilder(Of TProperty))
+  fullName: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited<TProperty>(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>)
+  fullName.vb: Wolfgang.AuditTrail.NotAuditedBuilderExtensions.NotAudited(Of TProperty)(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder(Of TProperty))
+  nameWithType: NotAuditedBuilderExtensions.NotAudited<TProperty>(PropertyBuilder<TProperty>)
+  nameWithType.vb: NotAuditedBuilderExtensions.NotAudited(Of TProperty)(PropertyBuilder(Of TProperty))
 - uid: Wolfgang.AuditTrail.Npgsql
   name: Wolfgang.AuditTrail.Npgsql
   href: api/Wolfgang.AuditTrail.Npgsql.html
@@ -1050,6 +1659,15 @@ references:
   fullName.vb: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.New(Microsoft.EntityFrameworkCore.DbContextOptions(Of Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext), Wolfgang.AuditTrail.AuditOptions)
   nameWithType: AuditMigrationsDbContext.AuditMigrationsDbContext(DbContextOptions<AuditMigrationsDbContext>, AuditOptions)
   nameWithType.vb: AuditMigrationsDbContext.New(DbContextOptions(Of AuditMigrationsDbContext), AuditOptions)
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext},Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.Schema.AuditMigrationsOptions)
+  name: AuditMigrationsDbContext(DbContextOptions<AuditMigrationsDbContext>, AuditOptions, AuditMigrationsOptions)
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.html#Wolfgang_AuditTrail_Schema_AuditMigrationsDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_Schema_AuditMigrationsDbContext__Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_
+  commentId: M:Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext},Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.Schema.AuditMigrationsOptions)
+  name.vb: New(DbContextOptions(Of AuditMigrationsDbContext), AuditOptions, AuditMigrationsOptions)
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.AuditMigrationsDbContext(Microsoft.EntityFrameworkCore.DbContextOptions<Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext>, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.Schema.AuditMigrationsOptions)
+  fullName.vb: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.New(Microsoft.EntityFrameworkCore.DbContextOptions(Of Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext), Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.Schema.AuditMigrationsOptions)
+  nameWithType: AuditMigrationsDbContext.AuditMigrationsDbContext(DbContextOptions<AuditMigrationsDbContext>, AuditOptions, AuditMigrationsOptions)
+  nameWithType.vb: AuditMigrationsDbContext.New(DbContextOptions(Of AuditMigrationsDbContext), AuditOptions, AuditMigrationsOptions)
 - uid: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.#ctor*
   name: AuditMigrationsDbContext
   href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.html#Wolfgang_AuditTrail_Schema_AuditMigrationsDbContext__ctor_
@@ -1060,6 +1678,19 @@ references:
   fullName.vb: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.New
   nameWithType: AuditMigrationsDbContext.AuditMigrationsDbContext
   nameWithType.vb: AuditMigrationsDbContext.New
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.MigrationsOptions
+  name: MigrationsOptions
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.html#Wolfgang_AuditTrail_Schema_AuditMigrationsDbContext_MigrationsOptions
+  commentId: P:Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.MigrationsOptions
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.MigrationsOptions
+  nameWithType: AuditMigrationsDbContext.MigrationsOptions
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.MigrationsOptions*
+  name: MigrationsOptions
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.html#Wolfgang_AuditTrail_Schema_AuditMigrationsDbContext_MigrationsOptions_
+  commentId: Overload:Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.MigrationsOptions
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.MigrationsOptions
+  nameWithType: AuditMigrationsDbContext.MigrationsOptions
 - uid: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder)
   name: OnModelCreating(ModelBuilder)
   href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.html#Wolfgang_AuditTrail_Schema_AuditMigrationsDbContext_OnModelCreating_Microsoft_EntityFrameworkCore_ModelBuilder_
@@ -1086,6 +1717,51 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsDbContext.Options
   nameWithType: AuditMigrationsDbContext.Options
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions
+  name: AuditMigrationsOptions
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html
+  commentId: T:Wolfgang.AuditTrail.Schema.AuditMigrationsOptions
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions
+  nameWithType: AuditMigrationsOptions
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression
+  name: Compression
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html#Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_Compression
+  commentId: P:Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression
+  nameWithType: AuditMigrationsOptions.Compression
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression*
+  name: Compression
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html#Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_Compression_
+  commentId: Overload:Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression
+  nameWithType: AuditMigrationsOptions.Compression
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.ReclusterHeader
+  name: ReclusterHeader
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html#Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_ReclusterHeader
+  commentId: P:Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.ReclusterHeader
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.ReclusterHeader
+  nameWithType: AuditMigrationsOptions.ReclusterHeader
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.ReclusterHeader*
+  name: ReclusterHeader
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html#Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_ReclusterHeader_
+  commentId: Overload:Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.ReclusterHeader
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.ReclusterHeader
+  nameWithType: AuditMigrationsOptions.ReclusterHeader
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc
+  name: SparseOccurredAtUtc
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html#Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_SparseOccurredAtUtc
+  commentId: P:Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc
+  nameWithType: AuditMigrationsOptions.SparseOccurredAtUtc
+- uid: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc*
+  name: SparseOccurredAtUtc
+  href: api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html#Wolfgang_AuditTrail_Schema_AuditMigrationsOptions_SparseOccurredAtUtc_
+  commentId: Overload:Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.SparseOccurredAtUtc
+  nameWithType: AuditMigrationsOptions.SparseOccurredAtUtc
 - uid: Wolfgang.AuditTrail.Schema.AuditSchemaConstants
   name: AuditSchemaConstants
   href: api/Wolfgang.AuditTrail.Schema.AuditSchemaConstants.html
@@ -1098,6 +1774,19 @@ references:
   commentId: F:Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion
   fullName: Wolfgang.AuditTrail.Schema.AuditSchemaConstants.CurrentSchemaVersion
   nameWithType: AuditSchemaConstants.CurrentSchemaVersion
+- uid: Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion
+  name: LatestSchemaVersion
+  href: api/Wolfgang.AuditTrail.Schema.AuditSchemaConstants.html#Wolfgang_AuditTrail_Schema_AuditSchemaConstants_LatestSchemaVersion
+  commentId: P:Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion
+  fullName: Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion
+  nameWithType: AuditSchemaConstants.LatestSchemaVersion
+- uid: Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion*
+  name: LatestSchemaVersion
+  href: api/Wolfgang.AuditTrail.Schema.AuditSchemaConstants.html#Wolfgang_AuditTrail_Schema_AuditSchemaConstants_LatestSchemaVersion_
+  commentId: Overload:Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.Schema.AuditSchemaConstants.LatestSchemaVersion
+  nameWithType: AuditSchemaConstants.LatestSchemaVersion
 - uid: Wolfgang.AuditTrail.Schema.AuditSchemaConstants.VersionTableName
   name: VersionTableName
   href: api/Wolfgang.AuditTrail.Schema.AuditSchemaConstants.html#Wolfgang_AuditTrail_Schema_AuditSchemaConstants_VersionTableName
@@ -1187,6 +1876,30 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.Schema.AuditSchemaVersion.Version
   nameWithType: AuditSchemaVersion.Version
+- uid: Wolfgang.AuditTrail.Schema.AuditTableCompression
+  name: AuditTableCompression
+  href: api/Wolfgang.AuditTrail.Schema.AuditTableCompression.html
+  commentId: T:Wolfgang.AuditTrail.Schema.AuditTableCompression
+  fullName: Wolfgang.AuditTrail.Schema.AuditTableCompression
+  nameWithType: AuditTableCompression
+- uid: Wolfgang.AuditTrail.Schema.AuditTableCompression.None
+  name: None
+  href: api/Wolfgang.AuditTrail.Schema.AuditTableCompression.html#Wolfgang_AuditTrail_Schema_AuditTableCompression_None
+  commentId: F:Wolfgang.AuditTrail.Schema.AuditTableCompression.None
+  fullName: Wolfgang.AuditTrail.Schema.AuditTableCompression.None
+  nameWithType: AuditTableCompression.None
+- uid: Wolfgang.AuditTrail.Schema.AuditTableCompression.Page
+  name: Page
+  href: api/Wolfgang.AuditTrail.Schema.AuditTableCompression.html#Wolfgang_AuditTrail_Schema_AuditTableCompression_Page
+  commentId: F:Wolfgang.AuditTrail.Schema.AuditTableCompression.Page
+  fullName: Wolfgang.AuditTrail.Schema.AuditTableCompression.Page
+  nameWithType: AuditTableCompression.Page
+- uid: Wolfgang.AuditTrail.Schema.AuditTableCompression.Row
+  name: Row
+  href: api/Wolfgang.AuditTrail.Schema.AuditTableCompression.html#Wolfgang_AuditTrail_Schema_AuditTableCompression_Row
+  commentId: F:Wolfgang.AuditTrail.Schema.AuditTableCompression.Row
+  fullName: Wolfgang.AuditTrail.Schema.AuditTableCompression.Row
+  nameWithType: AuditTableCompression.Row
 - uid: Wolfgang.AuditTrail.Serializers
   name: Wolfgang.AuditTrail.Serializers
   href: api/Wolfgang.AuditTrail.Serializers.html
@@ -1830,6 +2543,76 @@ references:
   fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Null_string_round_trips
   nameWithType: AuditValueSerializerContractTests<TSut>.Null_string_round_trips
   nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Null_string_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_DateTimeOffset_round_trips(System.Nullable{System.DateTimeOffset})
+  name: Nullable_DateTimeOffset_round_trips(DateTimeOffset?)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_DateTimeOffset_round_trips_System_Nullable_System_DateTimeOffset__
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_DateTimeOffset_round_trips(System.Nullable{System.DateTimeOffset})
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_DateTimeOffset_round_trips(System.DateTimeOffset?)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_DateTimeOffset_round_trips(System.DateTimeOffset?)
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_DateTimeOffset_round_trips(DateTimeOffset?)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_DateTimeOffset_round_trips(DateTimeOffset?)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_DateTimeOffset_round_trips*
+  name: Nullable_DateTimeOffset_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_DateTimeOffset_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_DateTimeOffset_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_DateTimeOffset_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_DateTimeOffset_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_DateTimeOffset_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_DateTimeOffset_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Decimal_round_trips(System.Nullable{System.Decimal})
+  name: Nullable_Decimal_round_trips(decimal?)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_Decimal_round_trips_System_Nullable_System_Decimal__
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Decimal_round_trips(System.Nullable{System.Decimal})
+  name.vb: Nullable_Decimal_round_trips(Decimal?)
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Decimal_round_trips(decimal?)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_Decimal_round_trips(Decimal?)
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_Decimal_round_trips(decimal?)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_Decimal_round_trips(Decimal?)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Decimal_round_trips*
+  name: Nullable_Decimal_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_Decimal_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Decimal_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Decimal_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_Decimal_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_Decimal_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_Decimal_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Guid_round_trips(System.Nullable{System.Guid})
+  name: Nullable_Guid_round_trips(Guid?)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_Guid_round_trips_System_Nullable_System_Guid__
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Guid_round_trips(System.Nullable{System.Guid})
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Guid_round_trips(System.Guid?)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_Guid_round_trips(System.Guid?)
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_Guid_round_trips(Guid?)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_Guid_round_trips(Guid?)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Guid_round_trips*
+  name: Nullable_Guid_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_Guid_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Guid_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Guid_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_Guid_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_Guid_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_Guid_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Int32_round_trips(System.Nullable{System.Int32})
+  name: Nullable_Int32_round_trips(int?)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_Int32_round_trips_System_Nullable_System_Int32__
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Int32_round_trips(System.Nullable{System.Int32})
+  name.vb: Nullable_Int32_round_trips(Integer?)
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Int32_round_trips(int?)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_Int32_round_trips(Integer?)
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_Int32_round_trips(int?)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_Int32_round_trips(Integer?)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Int32_round_trips*
+  name: Nullable_Int32_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Nullable_Int32_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Nullable_Int32_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Nullable_Int32_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Nullable_Int32_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Nullable_Int32_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Nullable_Int32_round_trips
 - uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.SByte_round_trips(System.SByte)
   name: SByte_round_trips(sbyte)
   href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_SByte_round_trips_System_SByte_
@@ -1881,6 +2664,57 @@ references:
   fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).SampleEnum.Gamma
   nameWithType: AuditValueSerializerContractTests<TSut>.SampleEnum.Gamma
   nameWithType.vb: AuditValueSerializerContractTests(Of TSut).SampleEnum.Gamma
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NaN_round_trips
+  name: Single_NaN_round_trips()
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Single_NaN_round_trips
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NaN_round_trips
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_NaN_round_trips()
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Single_NaN_round_trips()
+  nameWithType: AuditValueSerializerContractTests<TSut>.Single_NaN_round_trips()
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Single_NaN_round_trips()
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NaN_round_trips*
+  name: Single_NaN_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Single_NaN_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NaN_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_NaN_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Single_NaN_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Single_NaN_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Single_NaN_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NegativeInfinity_round_trips
+  name: Single_NegativeInfinity_round_trips()
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Single_NegativeInfinity_round_trips
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NegativeInfinity_round_trips
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_NegativeInfinity_round_trips()
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Single_NegativeInfinity_round_trips()
+  nameWithType: AuditValueSerializerContractTests<TSut>.Single_NegativeInfinity_round_trips()
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Single_NegativeInfinity_round_trips()
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NegativeInfinity_round_trips*
+  name: Single_NegativeInfinity_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Single_NegativeInfinity_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_NegativeInfinity_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_NegativeInfinity_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Single_NegativeInfinity_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Single_NegativeInfinity_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Single_NegativeInfinity_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_PositiveInfinity_round_trips
+  name: Single_PositiveInfinity_round_trips()
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Single_PositiveInfinity_round_trips
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_PositiveInfinity_round_trips
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_PositiveInfinity_round_trips()
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Single_PositiveInfinity_round_trips()
+  nameWithType: AuditValueSerializerContractTests<TSut>.Single_PositiveInfinity_round_trips()
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Single_PositiveInfinity_round_trips()
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_PositiveInfinity_round_trips*
+  name: Single_PositiveInfinity_round_trips
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Single_PositiveInfinity_round_trips_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_PositiveInfinity_round_trips
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Single_PositiveInfinity_round_trips
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Single_PositiveInfinity_round_trips
+  nameWithType: AuditValueSerializerContractTests<TSut>.Single_PositiveInfinity_round_trips
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Single_PositiveInfinity_round_trips
 - uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Single_round_trips_for_finite_values(System.Single)
   name: Single_round_trips_for_finite_values(float)
   href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Single_round_trips_for_finite_values_System_Single_
@@ -2023,6 +2857,24 @@ references:
   fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).UInt64_round_trips
   nameWithType: AuditValueSerializerContractTests<TSut>.UInt64_round_trips
   nameWithType.vb: AuditValueSerializerContractTests(Of TSut).UInt64_round_trips
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Values_encoded_in_one_culture_decode_the_same_in_another(System.String,System.String)
+  name: Values_encoded_in_one_culture_decode_the_same_in_another(string, string)
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Values_encoded_in_one_culture_decode_the_same_in_another_System_String_System_String_
+  commentId: M:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Values_encoded_in_one_culture_decode_the_same_in_another(System.String,System.String)
+  name.vb: Values_encoded_in_one_culture_decode_the_same_in_another(String, String)
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Values_encoded_in_one_culture_decode_the_same_in_another(string, string)
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Values_encoded_in_one_culture_decode_the_same_in_another(String, String)
+  nameWithType: AuditValueSerializerContractTests<TSut>.Values_encoded_in_one_culture_decode_the_same_in_another(string, string)
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Values_encoded_in_one_culture_decode_the_same_in_another(String, String)
+- uid: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Values_encoded_in_one_culture_decode_the_same_in_another*
+  name: Values_encoded_in_one_culture_decode_the_same_in_another
+  href: api/Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests-1.html#Wolfgang_AuditTrail_TestKit_Xunit_AuditValueSerializerContractTests_1_Values_encoded_in_one_culture_decode_the_same_in_another_
+  commentId: Overload:Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests`1.Values_encoded_in_one_culture_decode_the_same_in_another
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<TSut>.Values_encoded_in_one_culture_decode_the_same_in_another
+  fullName.vb: Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests(Of TSut).Values_encoded_in_one_culture_decode_the_same_in_another
+  nameWithType: AuditValueSerializerContractTests<TSut>.Values_encoded_in_one_culture_decode_the_same_in_another
+  nameWithType.vb: AuditValueSerializerContractTests(Of TSut).Values_encoded_in_one_culture_decode_the_same_in_another
 - uid: Wolfgang.AuditTrail.TestKit.Xunit.InMemoryAuditValueBuffer
   name: InMemoryAuditValueBuffer
   href: api/Wolfgang.AuditTrail.TestKit.Xunit.InMemoryAuditValueBuffer.html

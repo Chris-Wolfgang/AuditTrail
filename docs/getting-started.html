@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/docfx_project/docs/getting-started.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 <p>This guide will help you quickly get up and running with Wolfgang.AuditTrail.</p>
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li>.NET 6, 8 or 10 (the library targets <code>net6.0</code>, <code>net8.0</code> and <code>net10.0</code>)</li>
+<li>A project targeting a framework the packages ship for: <code>netstandard2.0</code>, <code>net6.0</code>, <code>net8.0</code>, <code>net10.0</code> or <code>net11.0</code> (per-package targets are in the README; the .NET 11 SDK is needed only to build this repository)</li>
 <li>EF Core 6 or later with a relational provider (SQL Server, PostgreSQL, SQLite, ...)</li>
 </ul>
 <h2 id="installation">Installation</h2>
@@ -163,10 +163,182 @@ public class AppDbContext : IdentityDbContext&lt;AppUser&gt;
 </tr>
 </tbody>
 </table>
-<h3 id="create-the-audit-tables">Create the audit tables</h3>
-<p>On .NET 8 and later, install (or upgrade) just the audit tables with:</p>
-<pre><code class="lang-csharp">await ctx.MigrateAuditSchemaAsync();
+<h3 id="who-made-the-change-iaudituserprovider">Who made the change (<code>IAuditUserProvider</code>)</h3>
+<p>Every audit header records a user. The app decides where that user comes from: register an
+<code>IAuditUserProvider</code>, and AuditTrail calls its <code>GetCurrentUser()</code> on every save. The provider
+is a singleton, so it works the same with <code>AddDbContext</code>, <code>AddDbContextPool</code> and
+<code>AddDbContextFactory</code>. Read the user inside <code>GetCurrentUser()</code> from something that knows the
+current request or job, not in the constructor.</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desktop, console or service running as the user</td>
+<td><code>EnvironmentAuditUserProvider</code> (OS account; <code>includeDomain: true</code> for <code>DOMAIN\name</code>)</td>
+</tr>
+<tr>
+<td>App that sets <code>Thread.CurrentPrincipal</code> (WPF/WinForms sign-in, WCF, jobs run as a user)</td>
+<td><code>CurrentPrincipalAuditUserProvider</code> (optional fallback id, otherwise it throws)</td>
+</tr>
+<tr>
+<td>Job, import or seeding under one known identity; tests</td>
+<td><code>FixedAuditUserProvider</code></td>
+</tr>
+<tr>
+<td>ASP.NET Core</td>
+<td><code>HttpContextAuditUserProvider</code>, from the <code>Wolfgang.AuditTrail.AspNetCore</code> package</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="lang-csharp">// A provider with constructor arguments is registered as an instance first;
+// AddEfCoreAuditing keeps it.
+services.AddSingleton&lt;IAuditUserProvider&gt;(new FixedAuditUserProvider(new AuditUser(&quot;nightly-import&quot;)));
+services.AddEfCoreAuditing&lt;FixedAuditUserProvider&gt;();
 </code></pre>
+<pre><code class="lang-csharp">// ASP.NET Core: record the user signed in to the current request.
+services.AddHttpContextAuditUser(options =&gt;
+{
+    options.FallbackUserId = &quot;anonymous&quot;; // omit to fail a save when nobody is signed in
+});
+services.AddEfCoreAuditing&lt;HttpContextAuditUserProvider&gt;();
+</code></pre>
+<p><code>HttpContextAuditUserProvider</code> records the <code>ClaimTypes.NameIdentifier</code> claim, or the identity's
+name when the user has no such claim. Set <code>UserIdClaimType</code> to read another claim (<code>&quot;sub&quot;</code> for
+JWTs with <code>MapInboundClaims = false</code>) and <code>OnBehalfOfClaimType</code> to record an impersonated user.
+<code>FallbackUserId</code> covers anonymous requests and saves outside a request, such as in a background
+service. A signed-in user with neither the claim nor a name fails the save rather than being
+recorded as the fallback.</p>
+<p>A provider registered as scoped by hand can't be used by a pooled or factory-built context,
+because those build their options once from the root provider; <code>UseAuditing</code> says so when it
+happens.</p>
+<h3 id="create-the-audit-tables">Create the audit tables</h3>
+<p>Installing and upgrading the audit tables is a deployment step, not something the
+application does while it starts. Run the <code>audittrail</code> CLI (built from source, see the
+README) against the database before the application starts:</p>
+<pre><code class="lang-bash">audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB
+audittrail migrate --provider sqlserver --connection-string-env AUDIT_DB --dry-run &gt; audit.sql
+</code></pre>
+<p>The command builds the audit tables from <code>AuditOptions</code> alone: <code>Schema</code>, <code>HeaderTableName</code>
+and <code>DetailTableName</code>. It does not read your <code>DbContext</code>'s model, so a <code>HasDefaultSchema</code>
+call, a naming convention (snake_case and the like) or a column override on the audit
+entities in your <code>OnModelCreating</code> does not reach the tables it creates, and the first
+audited save then fails on a table or column that does not exist. Put the audit tables in a
+schema with <code>AuditOptions.Schema</code> and pass the same value as <code>--schema</code>; rename them only
+through <code>HeaderTableName</code> / <code>DetailTableName</code> and <code>--header-table</code> / <code>--detail-table</code>; and
+leave their column names to the library.</p>
+<p><code>--dry-run</code> changes nothing. It writes the complete script to stdout, including the
+statement that records the schema version, and its informational header to stderr, so the
+redirected file can be reviewed and applied as it is; a later <code>audittrail migrate</code> then
+finds the schema current.</p>
+<p>On SQL Server, <code>--sparse-occurred-at</code> creates <code>AuditHeader.OccurredAtUtc</code> as a <code>SPARSE</code>
+column. A <code>NULL</code> then takes 0 bytes instead of 8, and a set value takes 12, so it saves space
+while fewer than about two thirds of the rows are imported history (see
+<a href="importing-audit-rows.html">Importing audit rows</a>). It applies when the column is created: on a
+fresh install, or by the upgrade to schema version 4. An existing column is left as it is,
+and other providers ignore the option. Every deployment of one database must pass the same
+choice, and so must any migrations you generate yourself for the audit tables.</p>
+<p><code>--compress row</code> or <code>--compress page</code> compresses the audit tables and their indexes. Audit
+data is written once, read rarely and repetitive, so it compresses well, at a CPU cost on
+every write. SQL Server uses <code>DATA_COMPRESSION</code> (every edition since 2016 SP1); MySQL and
+MariaDB use <code>ROW_FORMAT=COMPRESSED</code> for either mode; PostgreSQL and SQLite have no
+table-level compression and ignore the option. A table that is not yet compressed this way
+is rebuilt, which on a large audit table takes time and can block writes; SQL Server
+rebuilds <code>ONLINE</code> on editions that support it. The check runs on every migrate, so turning
+compression on later works, and a table already compressed is left alone. From code, set
+<code>AuditMigrationsOptions.Compression</code> (and <code>SparseOccurredAtUtc</code>) on the
+<code>AuditMigrationsDbContext</code> you pass to <code>AuditSchemaMigrator.RunAsync</code>.</p>
+<p>On .NET 8 and later, check the installed version at startup. A database the command has
+not installed or upgraded fails here with <code>AuditSchemaVersionMismatchException</code>, whose
+message names both versions and the <code>audittrail migrate</code> command:</p>
+<pre><code class="lang-csharp">await ctx.VerifyAuditSchemaAsync();
+</code></pre>
+<p>The first audited save on each connection runs the same check as a backstop.
+<code>MigrateAuditSchemaAsync()</code> is obsolete and will be removed in a later minor release.</p>
+<h4 id="tables-created-without-a-recorded-version">Tables created without a recorded version</h4>
+<p>Audit tables created before version tracking existed, or by <code>EnsureCreated</code>, the obsolete
+<code>AuditSchemaInstaller</code> or your own EF migration, have no row in <code>__AuditSchemaVersion</code>. When
+<code>audittrail migrate</code> finds such tables with exactly schema version 1's columns, it records
+them as version 1 and upgrades them from there, creating the version table if it is missing;
+the rows already in them are kept. Tables with any other layout stop the command with a
+message that lists the columns it expected and found. Tables created by this release are
+already current: record version <code>AuditSchemaConstants.LatestSchemaVersion</code> in
+<code>__AuditSchemaVersion</code> (<code>Id</code> 1) instead of running the command over them.</p>
+<p>The migrator runs on .NET 8 and later. An application that targets <code>net6.0</code> upgrades its
+audit tables by running the <code>audittrail</code> CLI from a deployment machine or pipeline; the
+CLI needs only the connection string, not the application.</p>
+<h3 id="insert-order-auditseq">Insert order (<code>AuditSeq</code>)</h3>
+<p><code>AuditHeader.AuditSeq</code> (schema version 5) is the order the database stored each header in,
+numbered by the database: sort by it to read the trail in insert order, which neither the ids
+nor <code>AuditedAtUtc</code> can promise once several servers write or rows are imported. Never set it.
+EF reads it back after an insert, so a saved header carries its number, except on SQLite,
+where a trigger numbers the row just after the insert and the saved object keeps 0.</p>
+<p>How each provider numbers it:</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>New rows</th>
+<th>Table layout on a fresh install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL Server</td>
+<td>sequence <code>&lt;HeaderTable&gt;_AuditSeq</code> as the column default</td>
+<td>clustered on <code>AuditSeq</code> (fill factor 100); <code>HeaderId</code> is a non-clustered primary key</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td>identity column</td>
+<td><code>HeaderId</code> primary key; unique index on <code>AuditSeq</code></td>
+</tr>
+<tr>
+<td>MySQL / MariaDB</td>
+<td><code>AUTO_INCREMENT</code></td>
+<td><code>AuditSeq</code> is the primary key (InnoDB clusters on it); <code>HeaderId</code> is unique</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td><code>AFTER INSERT</code> trigger copying the <code>rowid</code></td>
+<td><code>HeaderId</code> primary key; index on <code>AuditSeq</code></td>
+</tr>
+</tbody>
+</table>
+<p>The upgrade to version 5 numbers the rows already there in the order they were written
+(<code>AuditedAtUtc</code>, then <code>TransactionId</code>, then <code>Ordinal</code>), in one statement, and new rows continue
+after them. On SQL Server an upgraded table keeps <code>HeaderId</code> as its clustered key; only a fresh
+install clusters on <code>AuditSeq</code>, unless you ask for it (below). On MySQL the upgrade moves the primary key, which rebuilds the
+table.</p>
+<p><code>audittrail migrate --recluster-header</code> gives an upgraded SQL Server table the fresh layout:
+<code>AuditSeq</code> clustered, <code>HeaderId</code> a non-clustered primary key. It rebuilds the table, all its
+indexes and the detail table's foreign key in one transaction, offline, so audited saves wait
+until it is done; run it in a maintenance window. SQL commands time out after 30 seconds by
+default, so for a large table add <code>Command Timeout=0</code> (no limit) to the connection string. If it
+fails, the table is as it was. It keeps the table's compression, does nothing to a table that
+already has the layout, and works on any later run, not only during the upgrade. From code, set
+<code>AuditMigrationsOptions.ReclusterHeader</code>. Other providers ignore it.</p>
+<p>On MySQL, MariaDB and SQLite, tables you create yourself (<code>EnsureCreated</code> or your own
+migration) hold 0 in <code>AuditSeq</code> until <code>audittrail migrate</code> next runs; it numbers them and adds
+the <code>AUTO_INCREMENT</code> key or the trigger, and it checks this on every run.</p>
+<h3 id="audit-ids">Audit ids</h3>
+<p><code>AuditHeader.HeaderId</code> and <code>TransactionId</code> are time-ordered GUID v7 values by default, so new
+audit rows append at the end of the key and <code>(TransactionId, Ordinal)</code> indexes instead of
+splitting pages at random points. The first 48 bits are the creation time in milliseconds,
+taken from the context's <code>TimeProvider</code>, so an id shows roughly when its save ran. Values sort
+by time in their string form and as big-endian bytes; if you map these columns to raw bytes
+(for example <code>BINARY(16)</code>), store them big-endian (<code>Guid.ToByteArray(bigEndian: true)</code>, .NET 8+).</p>
+<p>SQL Server is the exception. It compares a <code>uniqueidentifier</code> by its last six bytes first, and
+those are random in a v7 value, so new rows still land at random points in these indexes, as they
+did with <code>Guid.NewGuid()</code>. If that matters to you, pass a <code>guidProvider</code> that makes ids in SQL
+Server's order.</p>
+<p>To share one id strategy with the rest of your app, pass your own <code>guidProvider</code> to the
+<code>AuditingDbContext</code> or <code>AuditSaveChangesInterceptor</code> constructor. Existing rows keep their ids,
+and the columns are unchanged.</p>
 <h2 id="next-steps">Next Steps</h2>
 <ul>
 <li>Explore the <a href="../api/index.html">API Reference</a> for detailed documentation</li>
@@ -183,7 +355,7 @@ public class AppDbContext : IdentityDbContext&lt;AppUser&gt;
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

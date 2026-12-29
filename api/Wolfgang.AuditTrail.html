@@ -96,9 +96,38 @@ transparently in the same transaction.</p>
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.AuditNameAttribute.html">AuditNameAttribute</a></dt>
+      <dd><p>Sets the name written to the audit rows for an entity type or a property, so its history
+keeps one name after the class or property is renamed.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.AuditNameBuilderExtensions.html">AuditNameBuilderExtensions</a></dt>
+      <dd><p>Fluent equivalent of <a class="xref" href="Wolfgang.AuditTrail.AuditNameAttribute.html">AuditNameAttribute</a>: sets the name written to the audit rows
+for an entity type or a property, so its history keeps one name after a rename.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html">AuditOptions</a></dt>
       <dd><p>Configures how the audit interceptor captures changes and how the schema installer
 creates the audit tables.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.AuditRedactAttribute.html">AuditRedactAttribute</a></dt>
+      <dd><p>Records that a property changed, by whom and when, without storing its value.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.AuditRedactBuilderExtensions.html">AuditRedactBuilderExtensions</a></dt>
+      <dd><p>Fluent equivalent of <a class="xref" href="Wolfgang.AuditTrail.AuditRedactAttribute.html">AuditRedactAttribute</a>: records that a property changed,
+by whom and when, without storing its value.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.AuditRowsWrittenEventData.html">AuditRowsWrittenEventData</a></dt>
+      <dd><p>What an <a class="xref" href="Wolfgang.AuditTrail.IAuditRowsWrittenHook.html">IAuditRowsWrittenHook</a> receives: the context being saved, the save's
+audit transaction id, and the audit rows just written.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -115,9 +144,30 @@ audit header + detail rows in the same transaction as the user's save.</p>
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html">CurrentPrincipalAuditUserProvider</a></dt>
+      <dd><p>An <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html">IAuditUserProvider</a> that records the name of the authenticated identity on
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.thread.currentprincipal">CurrentPrincipal</a>, for apps that set the principal themselves (WPF and
+WinForms apps with their own sign-in, WCF services, message handlers, background jobs that
+run as a user).</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions.html">DbContextOptionsBuilderExtensions</a></dt>
       <dd><p>EF Core <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.dbcontextoptionsbuilder">DbContextOptionsBuilder</a> extensions that wire the
 <a class="xref" href="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html">AuditSaveChangesInterceptor</a> into a consumer's <code>DbContext</code>.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html">EnvironmentAuditUserProvider</a></dt>
+      <dd><p>An <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html">IAuditUserProvider</a> that records the operating-system account the process
+runs as (<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.environment.username">UserName</a>), for desktop, console and service apps where
+that account is the user.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.FixedAuditUserProvider.html">FixedAuditUserProvider</a></dt>
+      <dd><p>An <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html">IAuditUserProvider</a> that always returns the same user, for work that runs
+under one known identity: scheduled jobs, imports, data fixes, seeding and tests.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -129,6 +179,12 @@ consumer's <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsof
     <dl class="jumplist">
       <dt><a class="xref" href="Wolfgang.AuditTrail.NotAuditedAttribute.html">NotAuditedAttribute</a></dt>
       <dd><p>Excludes an entity type or a single property from audit capture.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html">NotAuditedBuilderExtensions</a></dt>
+      <dd><p>Fluent equivalent of <a class="xref" href="Wolfgang.AuditTrail.NotAuditedAttribute.html">NotAuditedAttribute</a>: excludes an entity type or one
+property from audit capture without changing its class.</p>
 </dd>
     </dl>
     <dl class="jumplist">
@@ -168,6 +224,13 @@ including whenever no writer is registered.</p>
 </dd>
     </dl>
     <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.IAuditRowsWrittenHook.html">IAuditRowsWrittenHook</a></dt>
+      <dd><p>Called after a save's audit rows are inserted and before its transaction commits, so
+work that must stay in step with the audit (for example an outbox entry carrying copies
+of the rows) is written in the same transaction as the data and its history.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
       <dt><a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html">IAuditUserProvider</a></dt>
       <dd><p>Supplies the <a class="xref" href="Wolfgang.AuditTrail.AuditUser.html">AuditUser</a> stamped onto each audit header row.</p>
 </dd>
@@ -198,6 +261,12 @@ Enums
 The underlying byte values are the ASCII codes for <code>'I'</code>, <code>'U'</code>, and <code>'D'</code>;
 the EF model converts the enum through <code>char</code> on the way out so the database
 column literally contains <code>'I'</code> / <code>'U'</code> / <code>'D'</code> when queried directly.</p>
+</dd>
+    </dl>
+    <dl class="jumplist">
+      <dt><a class="xref" href="Wolfgang.AuditTrail.AuditSaveMode.html">AuditSaveMode</a></dt>
+      <dd><p>How an audited save writes its audit rows: in a second save after the data, or in the
+same save as the data. Set through <a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html#Wolfgang_AuditTrail_AuditOptions_SaveMode">SaveMode</a>.</p>
 </dd>
     </dl>
 

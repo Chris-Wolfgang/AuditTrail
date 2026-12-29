@@ -23,6 +23,90 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserOptions.yml\" sourcestartlinenumber=\"1\">How <xref href=\"Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider\" data-throw-if-not-resolved=\"false\"></xref> reads the user from the current request.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider.yml\" sourcestartlinenumber=\"1\">An <xref href=\"Wolfgang.AuditTrail.IAuditUserProvider\" data-throw-if-not-resolved=\"false\"></xref> for ASP.NET Core that records the user signed in to the\ncurrent request.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AspNetCore.ServiceCollectionExtensions.yml\" sourcestartlinenumber=\"1\">Dependency-injection helper for registering <xref href=\"Wolfgang.AuditTrail.AspNetCore.HttpContextAuditUserProvider\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AspNetCore.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AspNetCore.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AspNetCore",
+      "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AuditNameAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AuditNameAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AuditNameAttribute",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditNameAttribute.yml\" sourcestartlinenumber=\"1\">Sets the name written to the audit rows for an entity type or a property, so its history\nkeeps one name after the class or property is renamed.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AuditNameBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditNameBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Fluent equivalent of <xref href=\"Wolfgang.AuditTrail.AuditNameAttribute\" data-throw-if-not-resolved=\"false\"></xref>: sets the name written to the audit rows\nfor an entity type or a property, so its history keeps one name after a rename.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Wolfgang.AuditTrail.AuditOperation.yml",
       "output": {
         ".html": {
@@ -51,6 +135,48 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AuditRedactAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AuditRedactAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AuditRedactAttribute",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditRedactAttribute.yml\" sourcestartlinenumber=\"1\">Records that a property changed, by whom and when, without storing its value.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AuditRedactBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AuditRedactBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AuditRedactBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditRedactBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Fluent equivalent of <xref href=\"Wolfgang.AuditTrail.AuditRedactAttribute\" data-throw-if-not-resolved=\"false\"></xref>: records that a property changed,\nby whom and when, without storing its value.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AuditRowsWrittenEventData",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditRowsWrittenEventData.yml\" sourcestartlinenumber=\"1\">What an <xref href=\"Wolfgang.AuditTrail.IAuditRowsWrittenHook\" data-throw-if-not-resolved=\"false\"></xref> receives: the context being saved, the save's\naudit transaction id, and the audit rows just written.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Wolfgang.AuditTrail.AuditSaveChangesInterceptor.yml",
       "output": {
         ".html": {
@@ -62,6 +188,20 @@
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.AuditSaveChangesInterceptor",
       "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditSaveChangesInterceptor.yml\" sourcestartlinenumber=\"1\">Auto-transaction <xref href=\"Microsoft.EntityFrameworkCore.Diagnostics.ISaveChangesInterceptor\" data-throw-if-not-resolved=\"false\"></xref> that captures Insert /\nUpdate / Delete operations via <xref href=\"Microsoft.EntityFrameworkCore.DbContext.ChangeTracker\" data-throw-if-not-resolved=\"false\"></xref> and writes\naudit header + detail rows in the same transaction as the user's save.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.AuditSaveMode.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.AuditSaveMode.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.AuditSaveMode",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditSaveMode.yml\" sourcestartlinenumber=\"1\">How an audited save writes its audit rows: in a second save after the data, or in the\nsame save as the data. Set through <xref href=\"Wolfgang.AuditTrail.AuditOptions.SaveMode\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -104,6 +244,20 @@
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.AuditingDbContext",
       "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.AuditingDbContext.yml\" sourcestartlinenumber=\"1\">Base <xref href=\"Microsoft.EntityFrameworkCore.DbContext\" data-throw-if-not-resolved=\"false\"></xref> that writes audit rows atomically with every\n<xref href=\"Microsoft.EntityFrameworkCore.DbContext.SaveChanges\" data-throw-if-not-resolved=\"false\"></xref> / <xref href=\"Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(System.Threading.CancellationToken)\" data-throw-if-not-resolved=\"false\"></xref>\ncall. Derive your application's context from this instead of <xref href=\"Microsoft.EntityFrameworkCore.DbContext\" data-throw-if-not-resolved=\"false\"></xref>\nand continue calling <code>SaveChangesAsync</code> as usual — audit capture happens\ntransparently in the same transaction.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.yml\" sourcestartlinenumber=\"1\">An <xref href=\"Wolfgang.AuditTrail.IAuditUserProvider\" data-throw-if-not-resolved=\"false\"></xref> that records the name of the authenticated identity on\n<xref href=\"System.Threading.Thread.CurrentPrincipal\" data-throw-if-not-resolved=\"false\"></xref>, for apps that set the principal themselves (WPF and\nWinForms apps with their own sign-in, WCF services, message handlers, background jobs that\nrun as a user).</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -163,6 +317,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.EnvironmentAuditUserProvider",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.EnvironmentAuditUserProvider.yml\" sourcestartlinenumber=\"1\">An <xref href=\"Wolfgang.AuditTrail.IAuditUserProvider\" data-throw-if-not-resolved=\"false\"></xref> that records the operating-system account the process\nruns as (<xref href=\"System.Environment.UserName\" data-throw-if-not-resolved=\"false\"></xref>), for desktop, console and service apps where\nthat account is the user.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.FixedAuditUserProvider.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.FixedAuditUserProvider.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.FixedAuditUserProvider",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.FixedAuditUserProvider.yml\" sourcestartlinenumber=\"1\">An <xref href=\"Wolfgang.AuditTrail.IAuditUserProvider\" data-throw-if-not-resolved=\"false\"></xref> that always returns the same user, for work that runs\nunder one known identity: scheduled jobs, imports, data fixes, seeding and tests.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Wolfgang.AuditTrail.IAuditBulkWriter.yml",
       "output": {
         ".html": {
@@ -188,6 +370,20 @@
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.IAuditEntityKeySerializer",
       "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.IAuditEntityKeySerializer.yml\" sourcestartlinenumber=\"1\">Serializes an entity's primary key value(s) into the string stored in\n<code>AuditHeader.EntityKey</code>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.IAuditRowsWrittenHook",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.IAuditRowsWrittenHook.yml\" sourcestartlinenumber=\"1\">Called after a save's audit rows are inserted and before its transaction commits, so\nwork that must stay in step with the audit (for example an outbox entry carrying copies\nof the rows) is written in the same transaction as the data and its history.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -275,6 +471,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.NotAuditedBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.NotAuditedBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Fluent equivalent of <xref href=\"Wolfgang.AuditTrail.NotAuditedAttribute\" data-throw-if-not-resolved=\"false\"></xref>: excludes an entity type or one\nproperty from audit capture without changing its class.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Wolfgang.AuditTrail.Npgsql.NpgsqlCopyAuditBulkWriter.yml",
       "output": {
         ".html": {
@@ -331,6 +541,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.Schema.AuditMigrationsOptions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.yml\" sourcestartlinenumber=\"1\">Deployment-time choices for the audit tables that make no difference to reading or\nwriting them, so they live here rather than on the runtime <xref href=\"Wolfgang.AuditTrail.AuditOptions\" data-throw-if-not-resolved=\"false\"></xref>.\nThe <code>audittrail migrate</code> command sets them from its options.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Wolfgang.AuditTrail.Schema.AuditSchemaConstants.yml",
       "output": {
         ".html": {
@@ -341,7 +565,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.Schema.AuditSchemaConstants",
-      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.Schema.AuditSchemaConstants.yml\" sourcestartlinenumber=\"1\">Compile-time constants shared across the schema-migration components.</p>\n"
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.Schema.AuditSchemaConstants.yml\" sourcestartlinenumber=\"1\">Constants and values shared across the schema-migration components.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -370,6 +594,20 @@
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.Schema.AuditSchemaVersion",
       "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.Schema.AuditSchemaVersion.yml\" sourcestartlinenumber=\"1\">One-row record tracking the audit schema version currently installed in the\ntarget database. The row is upserted by <code>AuditSchemaMigrator</code>\nafter a successful migration apply.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.Schema.AuditTableCompression.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.Schema.AuditTableCompression.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.Schema.AuditTableCompression",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.Schema.AuditTableCompression.yml\" sourcestartlinenumber=\"1\">How <xref href=\"Wolfgang.AuditTrail.Schema.AuditMigrationsOptions.Compression\" data-throw-if-not-resolved=\"false\"></xref> compresses the audit tables.</p>\n"
     },
     {
       "type": "ManagedReference",

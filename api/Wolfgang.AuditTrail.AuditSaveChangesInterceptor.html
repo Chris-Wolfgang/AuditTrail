@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.5.0/apiSpec/new?filename=Wolfgang_AuditTrail_AuditSaveChangesInterceptor.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.AuditSaveChangesInterceptor%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.6.0/apiSpec/new?filename=Wolfgang_AuditTrail_AuditSaveChangesInterceptor.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.AuditSaveChangesInterceptor%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 
   <h1 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor" class="text-break">
     <span dir="auto">Class AuditSaveChangesInterceptor</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L93"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L110"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -153,9 +153,9 @@ base (such as <code>IdentityDbContext&lt;TUser&gt;</code>, a multi-tenant base, 
 internal enterprise base) and cannot also inherit from
 <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a>. Register via:
 </p>
-<pre><code class="lang-csharp">services.AddEfCoreAuditing&lt;MyUserProvider&gt;();
-services.AddDbContext&lt;AppDbContext&gt;((sp, opts) =&gt; opts
-    .UseSqlServer(connStr)
+<pre><code class="lang-csharp">services.AddEfCoreAuditing&lt;ExampleUserProvider&gt;();
+services.AddDbContext&lt;ShopDbContext&gt;((sp, opts) =&gt; opts
+    .UseSqlServer(connectionString)
     .UseAuditing(sp));</code></pre>
 <p>
 <strong>Cancellation.</strong> If the <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a> is
@@ -200,16 +200,30 @@ The supported integration is either:
         with retrying strategies correctly out of the box.</li></ul>
 
 <p>
-<strong>Rollback / ChangeTracker divergence.</strong> If the audit-pass
-<code>SaveChanges</code> throws after the user-pass <code>SaveChanges</code> has
-already accepted the user entries (entries are now <code>Unchanged</code>),
-rolling back the owned transaction puts the database back to the
-pre-save state but the in-memory <code>ChangeTracker</code> still reflects
-the accepted state. The interceptor calls
-<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.changetracking.changetracker.clear">Clear()</a>
-on the rollback path so a stale-state reuse fails loudly the next save —
-but the safer pattern is to dispose the <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.dbcontext">DbContext</a> after a
-save failure and create a new one.
+<strong>A failed audit pass.</strong> EF accepts the user's entries (they become
+<code>Unchanged</code>) before the audit pass runs. If the audit pass, a
+<a class="xref" href="Wolfgang.AuditTrail.IAuditRowsWrittenHook.html">IAuditRowsWrittenHook</a> or the commit then fails, the interceptor rolls back
+the transaction it owns, drops the failed attempt's audit rows and the hooks' work from the
+tracker, and puts the user's entries back in the state they had before the save: Added
+entries are added again with temporary keys, Modified entries get back their original
+values and modified flags, and Deleted entries are deleted again. The tracker then matches
+the database, so a retry, such as an execution strategy re-running
+<code>ExecuteInTransaction</code>, saves the same changes again.
+</p>
+<p>
+<strong>Interceptor ordering.</strong> Register this interceptor after any other
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.diagnostics.isavechangesinterceptor">ISaveChangesInterceptor</a> whose <code>SavingChanges</code> can throw. If one
+registered after it throws, EF raises no failure hook, so the transaction this
+interceptor opened stays open on the context until the next <code>SaveChanges</code>,
+which rolls it back (together with anything else run on the context in between)
+before it starts.
+</p>
+<p>
+Register it after any interceptor that sets columns in <code>SavingChanges</code> (a
+<code>ModifiedAt</code> / <code>ModifiedBy</code> stamp) too: this interceptor records the
+modified columns in its own <code>SavingChanges</code>, so a column set by an interceptor
+that runs after it gets no detail row. <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a> records them
+after every interceptor has run, so it has no ordering requirement.
 </p>
 </div>
 
@@ -222,7 +236,7 @@ save failure and create a new one.
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor(Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions)">
     <span dir="auto">AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L111"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L131"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html">AuditSaveChangesInterceptor</a>.</p>
@@ -256,7 +270,7 @@ save failure and create a new one.
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor(Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter)">
     <span dir="auto">AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions, IAuditBulkWriter?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L135"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L155"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html">AuditSaveChangesInterceptor</a> with a provider-specific
@@ -298,9 +312,62 @@ directly with this overload only outside that flow.</p>
 
   <a id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor*" data-overload></a>
 
+  <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_Collections_Generic_IEnumerable_Wolfgang_AuditTrail_IAuditRowsWrittenHook__" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor(Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})">
+    <span dir="auto">AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions, IAuditBulkWriter?, IEnumerable&lt;IAuditRowsWrittenHook&gt;?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L223"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html">AuditSaveChangesInterceptor</a> with a provider-specific
+bulk insert writer and the <a class="xref" href="Wolfgang.AuditTrail.IAuditRowsWrittenHook.html">IAuditRowsWrittenHook</a>s to call after each
+save's audit rows are written. <a class="xref" href="Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions.html#Wolfgang_AuditTrail_DbContextOptionsBuilderExtensions_UseAuditing_Microsoft_EntityFrameworkCore_DbContextOptionsBuilder_System_IServiceProvider_">UseAuditing(DbContextOptionsBuilder, IServiceProvider)</a>
+resolves both from the DI container.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public AuditSaveChangesInterceptor(IAuditUserProvider userProvider, AuditOptions options, IAuditBulkWriter? bulkWriter, IEnumerable&lt;IAuditRowsWrittenHook&gt;? rowsWrittenHooks)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>userProvider</code> <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html">IAuditUserProvider</a></dt>
+    <dd><p>Supplies the <a class="xref" href="Wolfgang.AuditTrail.AuditUser.html">AuditUser</a> stamped on every header.</p>
+</dd>
+    <dt><code>options</code> <a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html">AuditOptions</a></dt>
+    <dd><p>Audit configuration including the value / entity-key serializers.</p>
+</dd>
+    <dt><code>bulkWriter</code> <a class="xref" href="Wolfgang.AuditTrail.IAuditBulkWriter.html">IAuditBulkWriter</a></dt>
+    <dd><p>Optional provider-specific bulk-insert writer, consulted only when
+<a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html#Wolfgang_AuditTrail_AuditOptions_BulkInsertRowThreshold">BulkInsertRowThreshold</a> is set.</p>
+</dd>
+    <dt><code>rowsWrittenHooks</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Wolfgang.AuditTrail.IAuditRowsWrittenHook.html">IAuditRowsWrittenHook</a>&gt;</dt>
+    <dd><p>Hooks called in order after the audit rows are inserted and before the save commits.
+<code>null</code> or empty means none.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">rowsWrittenHooks</code> contains <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <a id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor*" data-overload></a>
+
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor__ctor_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_TimeProvider_System_Func_System_Guid__" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.#ctor(Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.TimeProvider,System.Func{System.Guid})">
     <span dir="auto">AuditSaveChangesInterceptor(IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func&lt;Guid&gt;?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L170"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L192"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.html">AuditSaveChangesInterceptor</a> with a provider-specific
@@ -335,7 +402,9 @@ constructors, which default both to real system time/randomness.</p>
 </dd>
     <dt><code>guidProvider</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a>&gt;</dt>
     <dd><p>Supplies <code>AuditHeader.HeaderId</code> and the per-save audit transaction id.
-<code>null</code> (the default) uses <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid.newguid">NewGuid()</a>.</p>
+<code>null</code> (the default) uses time-ordered GUID v7 values stamped with
+<code class="paramref">timeProvider</code>'s clock, so new rows append to the key indexes
+(except on SQL Server, which sorts GUIDs by their last bytes first).</p>
 </dd>
   </dl>
 
@@ -358,7 +427,7 @@ constructors, which default both to real system time/randomness.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor_SaveChangesFailed_Microsoft_EntityFrameworkCore_Diagnostics_DbContextErrorEventData_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.SaveChangesFailed(Microsoft.EntityFrameworkCore.Diagnostics.DbContextErrorEventData)">
     <span dir="auto">SaveChangesFailed(DbContextErrorEventData)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L315"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L411"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Called when an exception has been thrown in <see cref="O:DbContext.SaveChanges"></see>.</p>
@@ -391,7 +460,7 @@ constructors, which default both to real system time/randomness.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor_SaveChangesFailedAsync_Microsoft_EntityFrameworkCore_Diagnostics_DbContextErrorEventData_System_Threading_CancellationToken_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.SaveChangesFailedAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextErrorEventData,System.Threading.CancellationToken)">
     <span dir="auto">SaveChangesFailedAsync(DbContextErrorEventData, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L330"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L426"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Called when an exception has been thrown in <see cref="O:DbContext.SaveChangesAsync"></see>.</p>
@@ -439,7 +508,7 @@ constructors, which default both to real system time/randomness.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor_SavedChanges_Microsoft_EntityFrameworkCore_Diagnostics_SaveChangesCompletedEventData_System_Int32_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.SavedChanges(Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesCompletedEventData,System.Int32)">
     <span dir="auto">SavedChanges(SaveChangesCompletedEventData, int)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L278"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L374"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>
@@ -490,7 +559,7 @@ is to return the <code class="paramref">result</code> value passed in.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor_SavedChangesAsync_Microsoft_EntityFrameworkCore_Diagnostics_SaveChangesCompletedEventData_System_Int32_System_Threading_CancellationToken_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.SavedChangesAsync(Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesCompletedEventData,System.Int32,System.Threading.CancellationToken)">
     <span dir="auto">SavedChangesAsync(SaveChangesCompletedEventData, int, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L294"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L390"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>
@@ -550,7 +619,7 @@ is to return the <code class="paramref">result</code> value passed in.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor_SavingChanges_Microsoft_EntityFrameworkCore_Diagnostics_DbContextEventData_Microsoft_EntityFrameworkCore_Diagnostics_InterceptionResult_System_Int32__" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.SavingChanges(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData,Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult{System.Int32})">
     <span dir="auto">SavingChanges(DbContextEventData, InterceptionResult&lt;int&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L191"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L259"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Called at the start of <see cref="O:DbContext.SaveChanges"></see>.</p>
@@ -599,7 +668,7 @@ is to return the <code class="paramref">result</code> value passed in.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditSaveChangesInterceptor_SavingChangesAsync_Microsoft_EntityFrameworkCore_Diagnostics_DbContextEventData_Microsoft_EntityFrameworkCore_Diagnostics_InterceptionResult_System_Int32__System_Threading_CancellationToken_" data-uid="Wolfgang.AuditTrail.AuditSaveChangesInterceptor.SavingChangesAsync(Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData,Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult{System.Int32},System.Threading.CancellationToken)">
     <span dir="auto">SavingChangesAsync(DbContextEventData, InterceptionResult&lt;int&gt;, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L221"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L290"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Called at the start of <see cref="O:DbContext.SaveChangesAsync"></see>.</p>
@@ -657,7 +726,7 @@ is to return the <code class="paramref">result</code> value passed in.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L93" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditSaveChangesInterceptor.cs/#L110" class="edit-link">Edit this page</a>
         </div>
 
 

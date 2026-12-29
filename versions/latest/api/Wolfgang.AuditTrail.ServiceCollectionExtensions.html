@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.5.0/apiSpec/new?filename=Wolfgang_AuditTrail_ServiceCollectionExtensions.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.ServiceCollectionExtensions%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.6.0/apiSpec/new?filename=Wolfgang_AuditTrail_ServiceCollectionExtensions.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.ServiceCollectionExtensions%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 
   <h1 id="Wolfgang_AuditTrail_ServiceCollectionExtensions" data-uid="Wolfgang.AuditTrail.ServiceCollectionExtensions" class="text-break">
     <span dir="auto">Class ServiceCollectionExtensions</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs/#L14"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -150,12 +150,12 @@
 
   <h3 id="Wolfgang_AuditTrail_ServiceCollectionExtensions_AddEfCoreAuditing__1_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Wolfgang_AuditTrail_AuditOptions__" data-uid="Wolfgang.AuditTrail.ServiceCollectionExtensions.AddEfCoreAuditing``1(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Wolfgang.AuditTrail.AuditOptions})">
     <span dir="auto">AddEfCoreAuditing&lt;TUserProvider&gt;(IServiceCollection, Action&lt;AuditOptions&gt;?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs/#L41"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs/#L55"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Registers <a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html">AuditOptions</a> (as a singleton) and
 <code class="typeparamref">TUserProvider</code> as <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html">IAuditUserProvider</a>
-(scoped). Pick one of the two integration models:</p>
+(singleton). Pick one of the two integration models:</p>
 <ul><li>Derive your <code>DbContext</code> from <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a>
 (recommended for greenfield contexts), or</li><li>Call <a class="xref" href="Wolfgang.AuditTrail.DbContextOptionsBuilderExtensions.html#Wolfgang_AuditTrail_DbContextOptionsBuilderExtensions_UseAuditing_Microsoft_EntityFrameworkCore_DbContextOptionsBuilder_System_IServiceProvider_">UseAuditing(DbContextOptionsBuilder, IServiceProvider)</a> on
 the <code>DbContextOptionsBuilder</code> when registering your context (for
@@ -203,6 +203,18 @@ transaction.</p>
 });</code></pre>
 
 
+  <h4 class="section" id="Wolfgang_AuditTrail_ServiceCollectionExtensions_AddEfCoreAuditing__1_Microsoft_Extensions_DependencyInjection_IServiceCollection_System_Action_Wolfgang_AuditTrail_AuditOptions___remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The provider is a singleton and <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html#Wolfgang_AuditTrail_IAuditUserProvider_GetCurrentUser">GetCurrentUser()</a> is
+called on every save, so it works with <code>AddDbContext</code>, <code>AddDbContextPool</code>
+and <code>AddDbContextFactory</code> alike. Read the user when that method is called, from
+something that knows the current request or job (an accessor), not in the provider's
+constructor. Prebuilt providers: <a class="xref" href="Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html">EnvironmentAuditUserProvider</a>,
+<a class="xref" href="Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html">CurrentPrincipalAuditUserProvider</a> and <a class="xref" href="Wolfgang.AuditTrail.FixedAuditUserProvider.html">FixedAuditUserProvider</a>.
+A provider that needs constructor arguments is registered as an instance first; this
+method then keeps it (it only adds what is not registered yet):</p>
+<pre><code class="lang-csharp">services.AddSingleton&lt;IAuditUserProvider&gt;(new FixedAuditUserProvider(new AuditUser("nightly-import")));
+services.AddEfCoreAuditing&lt;FixedAuditUserProvider&gt;();</code></pre>
+</div>
 
 
 
@@ -211,7 +223,7 @@ transaction.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs/#L14" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs/#L14" class="edit-link">Edit this page</a>
         </div>
 
 

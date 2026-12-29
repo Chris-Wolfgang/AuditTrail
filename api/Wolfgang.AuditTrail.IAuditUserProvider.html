@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.5.0/apiSpec/new?filename=Wolfgang_AuditTrail_IAuditUserProvider.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.IAuditUserProvider%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.6.0/apiSpec/new?filename=Wolfgang_AuditTrail_IAuditUserProvider.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.IAuditUserProvider%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 
   <h1 id="Wolfgang_AuditTrail_IAuditUserProvider" data-uid="Wolfgang.AuditTrail.IAuditUserProvider" class="text-break">
     <span dir="auto">Interface IAuditUserProvider</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs/#L19"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs/#L27"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -115,9 +115,17 @@
 
 
   <h2 id="Wolfgang_AuditTrail_IAuditUserProvider_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>Consumers implement this and register it with their DI container. The interceptor
-resolves it once per <code>SaveChanges</code> call and writes the result to every header
-row produced by that call.</p>
+  <div class="markdown level0 remarks"><p>
+The app decides where the user comes from: implement this, or use a prebuilt provider
+(<a class="xref" href="Wolfgang.AuditTrail.EnvironmentAuditUserProvider.html">EnvironmentAuditUserProvider</a>, <a class="xref" href="Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html">CurrentPrincipalAuditUserProvider</a>,
+<a class="xref" href="Wolfgang.AuditTrail.FixedAuditUserProvider.html">FixedAuditUserProvider</a>). <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html#Wolfgang_AuditTrail_IAuditUserProvider_GetCurrentUser">GetCurrentUser()</a> is called once per
+<code>SaveChanges</code> call, and the result goes on every header row that call writes.
+</p>
+<p>
+One instance serves every save (the EF Core package registers it as a singleton, so pooled
+and factory-built contexts work too). Read the user inside <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html#Wolfgang_AuditTrail_IAuditUserProvider_GetCurrentUser">GetCurrentUser()</a>, from
+something that knows the current request or job, rather than keeping one in a field.
+</p>
 </div>
 
 
@@ -129,7 +137,7 @@ row produced by that call.</p>
 
   <h3 id="Wolfgang_AuditTrail_IAuditUserProvider_GetCurrentUser" data-uid="Wolfgang.AuditTrail.IAuditUserProvider.GetCurrentUser">
     <span dir="auto">GetCurrentUser()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs/#L24"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs/#L38"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the user identity to associate with the currently-in-flight save.</p>
@@ -144,7 +152,11 @@ row produced by that call.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="Wolfgang.AuditTrail.AuditUser.html">AuditUser</a></dt>
-    <dd></dd>
+    <dd><p>The current user. <a class="xref" href="Wolfgang.AuditTrail.AuditUser.html#Wolfgang_AuditTrail_AuditUser_UserId">UserId</a> must not be null, empty or
+whitespace: an audited save that gets such a user fails with an
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a> naming this provider, and nothing
+from that save is committed.</p>
+</dd>
   </dl>
 
 
@@ -161,7 +173,7 @@ row produced by that call.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.5.0/src/Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs/#L19" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs/#L27" class="edit-link">Edit this page</a>
         </div>
 
 
