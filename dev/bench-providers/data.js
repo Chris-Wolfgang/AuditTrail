@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798557238817,
+  "lastUpdate": 1798563945008,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10572,6 +10572,78 @@ window.BENCHMARK_DATA = {
             "value": 664376226,
             "unit": "ns",
             "range": "± 405679677.03511095"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "0d4af1f574c451732f0f9a8e0e91395d3085374f",
+          "message": "Bump the dotnet-dependencies group with 1 update\n\nBumps Meziantou.Analyzer from 3.0.357 to 3.0.359\n\n---\nupdated-dependencies:\n- dependency-name: Meziantou.Analyzer\n  dependency-version: 3.0.359\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: dotnet-dependencies\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-29T11:52:23-05:00",
+          "tree_id": "73aa629741f5b7ac2f6b8c99692991da353e97bb",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/0d4af1f574c451732f0f9a8e0e91395d3085374f"
+        },
+        "date": 1798563940808,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3646848.6666666665,
+            "unit": "ns",
+            "range": "± 101887.97939076686"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 25191419.166666668,
+            "unit": "ns",
+            "range": "± 2426336.0959274243"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 26872246.833333332,
+            "unit": "ns",
+            "range": "± 34778602.57776188"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 49824360,
+            "unit": "ns",
+            "range": "± 653343.6028216699"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7979865.166666667,
+            "unit": "ns",
+            "range": "± 5437026.077019894"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 36991551.333333336,
+            "unit": "ns",
+            "range": "± 2021841.442982197"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 175004655.33333334,
+            "unit": "ns",
+            "range": "± 247595874.74584666"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 155241221.83333334,
+            "unit": "ns",
+            "range": "± 16176209.23538223"
           }
         ]
       }
