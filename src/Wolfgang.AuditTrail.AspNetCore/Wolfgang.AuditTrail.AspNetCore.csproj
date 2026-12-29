@@ -7,7 +7,7 @@
     <IsPackable>true</IsPackable>
 
     <PackageId>Wolfgang.AuditTrail.AspNetCore</PackageId>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
 
     <!-- Binary/ABI-compatibility gate (#51). This package has no published version yet, so
          package validation compares only its own frameworks with each other. Add
