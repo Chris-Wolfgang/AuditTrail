@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798504385066,
+  "lastUpdate": 1798510667829,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10428,6 +10428,78 @@ window.BENCHMARK_DATA = {
             "value": 240878078.66666666,
             "unit": "ns",
             "range": "± 132913868.66308025"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "f371f4dafa005e473e107270af6d5dc4faeba88d",
+          "message": "release: v0.6.0\n\nMinor bump: the cycle has breaking changes, and pre-1.0 the minor version is\nthe compatibility line.\n\n- All packages 0.5.0 -> 0.6.0. Npgsql joins the family version (published as\n  0.2.0 before); AspNetCore is released for the first time.\n- PublicAPI.Unshipped folded into PublicAPI.Shipped.\n- CHANGELOG assembled from 62 fragments.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T21:09:39-05:00",
+          "tree_id": "3a3aca3a92d84351985e0cebf39e1222100c7fb0",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/f371f4dafa005e473e107270af6d5dc4faeba88d"
+        },
+        "date": 1798510664611,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2932186.5,
+            "unit": "ns",
+            "range": "± 40784.30236009928"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 17173031.833333332,
+            "unit": "ns",
+            "range": "± 862213.8316034678"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4600897.833333333,
+            "unit": "ns",
+            "range": "± 214478.69671446003"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 51182533.333333336,
+            "unit": "ns",
+            "range": "± 6856301.021260832"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7741614.833333333,
+            "unit": "ns",
+            "range": "± 5581176.256752185"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 27666326.166666668,
+            "unit": "ns",
+            "range": "± 385376.03400358633"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 13549124,
+            "unit": "ns",
+            "range": "± 122579.26378062482"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 114202731.5,
+            "unit": "ns",
+            "range": "± 13964010.282420699"
           }
         ]
       }
