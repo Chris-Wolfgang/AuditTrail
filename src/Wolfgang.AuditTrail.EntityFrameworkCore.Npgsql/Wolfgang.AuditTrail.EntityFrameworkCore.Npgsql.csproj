@@ -7,7 +7,7 @@
     <IsPackable>true</IsPackable>
 
     <PackageId>Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql</PackageId>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
 
     <!-- Binary/ABI-compatibility gate (#51). PackageValidation compares the packed
          assemblies against the last published version on NuGet and fails the pack if
@@ -16,7 +16,7 @@
          (see reference: keep the baseline at the last PUBLISHED version). Intentional
          breaks in a MAJOR release are recorded in CompatibilitySuppressions.xml. -->
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>0.2.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>0.6.0</PackageValidationBaselineVersion>
     <Title>Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql</Title>
     <Authors>Chris Wolfgang</Authors>
     <Description>PostgreSQL COPY-protocol bulk writer for Wolfgang.AuditTrail.EntityFrameworkCore. Implements IAuditBulkWriter via NpgsqlBinaryImporter so large audit batches bypass EF Core's per-entity insert while staying inside the caller's SaveChanges transaction.</Description>
@@ -27,6 +27,16 @@
     <PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>audit;ef;ef-core;postgresql;npgsql;bulk-insert;copy</PackageTags>
+  </PropertyGroup>
+
+  <!--
+    This package's own code is safe to trim and to publish as Native AOT (#303); also turns on the
+    IL2xxx/IL3xxx analyzers. The EF Core packages it depends on are not, and still warn in an
+    application that publishes trimmed or AOT.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
 
   <ItemGroup>

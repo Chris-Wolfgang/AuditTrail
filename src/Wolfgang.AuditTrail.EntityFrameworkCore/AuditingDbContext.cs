@@ -206,7 +206,11 @@ public abstract class AuditingDbContext : DbContext
         Func<Guid>? guidProvider,
         IEnumerable<IAuditRowsWrittenHook>? rowsWrittenHooks
     )
+        // EF Core's own requirement (#303). The pragma quiets this build only: an application that
+        // publishes trimmed or AOT still gets EF Core's warnings.
+#pragma warning disable IL2026, IL3050
         : base(options)
+#pragma warning restore IL2026, IL3050
     {
         _userProvider = userProvider ?? throw new ArgumentNullException(nameof(userProvider));
         _auditOptions = auditOptions ?? throw new ArgumentNullException(nameof(auditOptions));

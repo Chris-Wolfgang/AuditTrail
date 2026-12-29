@@ -1,6 +1,10 @@
+using System.Data.Common;
 using Microsoft.Coyote;
+using Microsoft.Coyote.Rewriting;
+using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.SystematicTesting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Wolfgang.AuditTrail;
 using Wolfgang.AuditTrail.Schema;
 using Xunit;
@@ -38,9 +42,14 @@ public class ConcurrentSchemaInstallTests
         // deadlock-detection heuristic mistakes normal I/O latency for a
         // hang. Real bugs still fail the test via the try/catch below or an
         // unhandled exception; this only disables the unreliable heuristic.
+        //
+        // WithSystematicFuzzingEnabled when not rewritten (every PR run): Coyote then
+        // can't control Task.Run and would report a deadlock on the first iteration.
+        // Fuzzing mode only adds random delays, so the installs still really race.
         var config = Configuration.Create()
             .WithTestingIterations(Iterations)
-            .WithPotentialDeadlocksReportedAsBugs(false);
+            .WithPotentialDeadlocksReportedAsBugs(false)
+            .WithSystematicFuzzingEnabled(!RewritingEngine.IsAssemblyRewritten(typeof(ConcurrentSchemaInstallTests).Assembly));
         var engine = TestingEngine.Create(config, RunConcurrentInstallsAsync);
         engine.Run();
 
@@ -60,8 +69,11 @@ public class ConcurrentSchemaInstallTests
 
         try
         {
-            var first = InstallAsync(connectionString);
-            var second = InstallAsync(connectionString);
+            // Task.Run: Microsoft.Data.Sqlite completes its async calls synchronously, so
+            // calling InstallAsync directly would finish the first install before the
+            // second one starts.
+            var first = Task.Run(() => InstallAsync(connectionString));
+            var second = Task.Run(() => InstallAsync(connectionString));
             await Task.WhenAll(first, second).ConfigureAwait(false);
         }
         finally
@@ -77,9 +89,32 @@ public class ConcurrentSchemaInstallTests
         var auditOptions = new AuditOptions();
         var dbOptions = new DbContextOptionsBuilder<AuditMigrationsDbContext>()
             .UseSqlite(connectionString)
+            .AddInterceptors(new InterleaveBeforeTransactionInterceptor())
             .Options;
 
         await using var context = new AuditMigrationsDbContext(dbOptions, auditOptions);
         await AuditSchemaMigrator.RunAsync(context, dryRun: false).ConfigureAwait(false);
+    }
+
+
+
+    /// <summary>
+    /// Lets Coyote switch to the other install after this one has read the schema version and
+    /// before it opens its transaction. SQLite's calls never yield, so without this there is no
+    /// scheduling point inside an install and the race between two installs is never explored.
+    /// </summary>
+    private sealed class InterleaveBeforeTransactionInterceptor : DbTransactionInterceptor
+    {
+        public override ValueTask<InterceptionResult<DbTransaction>> TransactionStartingAsync
+        (
+            DbConnection connection,
+            TransactionStartingEventData eventData,
+            InterceptionResult<DbTransaction> result,
+            CancellationToken cancellationToken = default
+        )
+        {
+            SchedulingPoint.Interleave();
+            return base.TransactionStartingAsync(connection, eventData, result, cancellationToken);
+        }
     }
 }

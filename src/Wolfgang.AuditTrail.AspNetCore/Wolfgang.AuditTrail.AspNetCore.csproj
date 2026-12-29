@@ -7,12 +7,16 @@
     <IsPackable>true</IsPackable>
 
     <PackageId>Wolfgang.AuditTrail.AspNetCore</PackageId>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
 
-    <!-- Binary/ABI-compatibility gate (#51). This package has no published version yet, so
-         package validation compares only its own frameworks with each other. Add
-         PackageValidationBaselineVersion after the first release, as in the other packages. -->
+    <!-- Binary/ABI-compatibility gate (#51). PackageValidation compares the packed
+         assemblies against the last published version on NuGet and fails the pack if
+         a break is introduced; per SemVer a PATCH/MINOR bump must not break ABI.
+         Bump PackageValidationBaselineVersion to the new value AFTER each release
+         (see reference: keep the baseline at the last PUBLISHED version). Intentional
+         breaks in a MAJOR release are recorded in CompatibilitySuppressions.xml. -->
     <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>0.6.0</PackageValidationBaselineVersion>
     <Title>Wolfgang.AuditTrail.AspNetCore</Title>
     <Authors>Chris Wolfgang</Authors>
     <Description>ASP.NET Core user provider for Wolfgang.AuditTrail. Records the user signed in to the current request on every audit row, with a configurable user id claim, on-behalf-of claim and fallback user.</Description>
@@ -23,6 +27,12 @@
     <PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>audit;audit-trail;aspnetcore;httpcontext;claims;ef-core</PackageTags>
+  </PropertyGroup>
+
+  <!-- Safe to trim and to publish as Native AOT (#303); also turns on the IL2xxx/IL3xxx analyzers. -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
 
   <ItemGroup>

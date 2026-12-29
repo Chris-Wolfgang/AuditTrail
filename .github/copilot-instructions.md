@@ -4,7 +4,7 @@
 
 **Wolfgang.AuditTrail** is a real, released .NET library that adds atomic audit-row capture to EF Core `SaveChanges`/`SaveChangesAsync`. It intercepts the change tracker, writes a header row plus per-changed-column detail rows into the **same transaction** as the user's save, and ships as a family of NuGet packages plus a companion CLI tool.
 
-**Repository Type**: Library (released, versioned — the current version is each src csproj's `<Version>`: `v0.5.0` on NuGet.org at the time of writing; the Npgsql add-on is at `v0.2.0`)
+**Repository Type**: Library (released, versioned — the current version is each src csproj's `<Version>`: every package shares one version, `v0.6.0` at the time of writing)
 **Target Platforms**: `netstandard2.0`, `net6.0`, `net8.0`, `net10.0`, `net11.0` depending on project (see per-project TFMs below); test projects additionally span `net462`–`net481`
 **Primary Language**: C#
 **Size**: 5 src projects (4 NuGet packages + the CLI), 11 test projects, 1 benchmarks project, 3 example projects, 1 sample, ~35 documentation files

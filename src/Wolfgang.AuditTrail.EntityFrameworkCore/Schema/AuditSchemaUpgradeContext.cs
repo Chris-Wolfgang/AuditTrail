@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Wolfgang.AuditTrail.Entities;
+using Wolfgang.AuditTrail.Internal;
 
 namespace Wolfgang.AuditTrail.Schema;
 
@@ -102,23 +103,12 @@ internal sealed class AuditSchemaUpgradeContext
 
 
 
-    private const DynamicallyAccessedMemberTypes EntityTypeMembers =
-        DynamicallyAccessedMemberTypes.PublicConstructors
-        | DynamicallyAccessedMemberTypes.NonPublicConstructors
-        | DynamicallyAccessedMemberTypes.PublicFields
-        | DynamicallyAccessedMemberTypes.NonPublicFields
-        | DynamicallyAccessedMemberTypes.PublicProperties
-        | DynamicallyAccessedMemberTypes.NonPublicProperties
-        | DynamicallyAccessedMemberTypes.Interfaces;
-
-
-
     // IModel.FindEntityType(Type) carries EF's entity-type DynamicallyAccessedMembers
     // requirement; both callers pass a typeof literal, which satisfies it (IL2067).
     private static (string Table, string? Schema) FindTable
     (
         IModel model,
-        [DynamicallyAccessedMembers(EntityTypeMembers)] Type clrType
+        [DynamicallyAccessedMembers(EntityTypeMembers.Required)] Type clrType
     )
     {
         var entityType = model.FindEntityType(clrType)
