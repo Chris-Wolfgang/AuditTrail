@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798501397735,
+  "lastUpdate": 1798504380851,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10356,6 +10356,78 @@ window.BENCHMARK_DATA = {
             "value": 122218777.83333333,
             "unit": "ns",
             "range": "± 24116482.08997509"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2198ab98c06be9d68e22ea03656c90245d858dc7",
+          "message": "feat: mark three packages trim/AOT-compatible and fix our trim warnings (#303) (#801)\n\nAbstractions, AspNetCore and Npgsql are marked. The core package only runs the analyzers, because EF Core itself is not compatible. TestKit.Xunit stays unmarked: xUnit finds its contract tests by reflection and trimming removes them.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T19:22:54-05:00",
+          "tree_id": "64f63cf7bdb1981f54e68370064b2cc6e77261fd",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/2198ab98c06be9d68e22ea03656c90245d858dc7"
+        },
+        "date": 1798504376879,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4655619,
+            "unit": "ns",
+            "range": "± 209187.2484187313"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 31287394.166666668,
+            "unit": "ns",
+            "range": "± 3319672.3899286105"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6418364.333333333,
+            "unit": "ns",
+            "range": "± 465018.23317191907"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 66669965,
+            "unit": "ns",
+            "range": "± 26062723.837381598"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 10406786.666666666,
+            "unit": "ns",
+            "range": "± 7311912.708201619"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 48682354,
+            "unit": "ns",
+            "range": "± 13161162.039971508"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 20420695.5,
+            "unit": "ns",
+            "range": "± 531345.5808068794"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 240878078.66666666,
+            "unit": "ns",
+            "range": "± 132913868.66308025"
           }
         ]
       }
