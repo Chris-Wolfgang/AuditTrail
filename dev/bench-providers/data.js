@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798510671181,
+  "lastUpdate": 1798557235325,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10500,6 +10500,78 @@ window.BENCHMARK_DATA = {
             "value": 114202731.5,
             "unit": "ns",
             "range": "± 13964010.282420699"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "779b0d8bf31737953987f1c1d4fd48054c97f5b0",
+          "message": "chore(pack): advance PackageValidation baseline to 0.6.0\n\nv0.6.0 is on nuget.org, so the next release validates its API surface against\nwhat actually shipped. AspNetCore gets a baseline for the first time.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T10:04:03-05:00",
+          "tree_id": "4467a1a886d6a7bc93128fe7ddd798b1a7c17dab",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/779b0d8bf31737953987f1c1d4fd48054c97f5b0"
+        },
+        "date": 1798557231569,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3585318,
+            "unit": "ns",
+            "range": "± 104293.93868773007"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 25360896.333333332,
+            "unit": "ns",
+            "range": "± 2260373.260132568"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5231805,
+            "unit": "ns",
+            "range": "± 309347.8090370126"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 57588569.5,
+            "unit": "ns",
+            "range": "± 9777065.621358333"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8354063.5,
+            "unit": "ns",
+            "range": "± 5673460.442766037"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 34010037.833333336,
+            "unit": "ns",
+            "range": "± 733513.6740711337"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 76768188.66666667,
+            "unit": "ns",
+            "range": "± 63671300.71252181"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 664376226,
+            "unit": "ns",
+            "range": "± 405679677.03511095"
           }
         ]
       }
