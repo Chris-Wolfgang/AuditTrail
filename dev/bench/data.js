@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798510677195,
+  "lastUpdate": 1798557243084,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -23892,6 +23892,138 @@ window.BENCHMARK_DATA = {
             "value": 43304028.294117644,
             "unit": "ns",
             "range": "± 832041.2709523314"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "779b0d8bf31737953987f1c1d4fd48054c97f5b0",
+          "message": "chore(pack): advance PackageValidation baseline to 0.6.0\n\nv0.6.0 is on nuget.org, so the next release validates its API surface against\nwhat actually shipped. AspNetCore gets a baseline for the first time.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T10:04:03-05:00",
+          "tree_id": "4467a1a886d6a7bc93128fe7ddd798b1a7c17dab",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/779b0d8bf31737953987f1c1d4fd48054c97f5b0"
+        },
+        "date": 1798557241634,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 517120.3608247423,
+            "unit": "ns",
+            "range": "± 113275.05624715239"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1093370.388888889,
+            "unit": "ns",
+            "range": "± 21913.453501656946"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 704842.2471264368,
+            "unit": "ns",
+            "range": "± 58036.42238489239"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 3229075.5625,
+            "unit": "ns",
+            "range": "± 478791.7967790398"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 534685.1666666666,
+            "unit": "ns",
+            "range": "± 9743.309240313629"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1638050.4893617022,
+            "unit": "ns",
+            "range": "± 200520.97041320015"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1027628.2916666666,
+            "unit": "ns",
+            "range": "± 26452.06218307599"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 5679761,
+            "unit": "ns",
+            "range": "± 19934.310082406624"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1833239,
+            "unit": "ns",
+            "range": "± 7837.5370542615665"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 15252061.181818182,
+            "unit": "ns",
+            "range": "± 4567281.346303396"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 1459578.4666666666,
+            "unit": "ns",
+            "range": "± 26438.672048634326"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 12145632.046875,
+            "unit": "ns",
+            "range": "± 555299.1690113364"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 3707823.7666666666,
+            "unit": "ns",
+            "range": "± 36879.816180334165"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 21276598.1,
+            "unit": "ns",
+            "range": "± 10986200.060612943"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 10532473.44,
+            "unit": "ns",
+            "range": "± 719987.7050934364"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 24491983.915789474,
+            "unit": "ns",
+            "range": "± 14042501.32386912"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 7709045.22,
+            "unit": "ns",
+            "range": "± 1194169.6023356887"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 14381661.391566265,
+            "unit": "ns",
+            "range": "± 3537247.459018185"
           }
         ]
       }
