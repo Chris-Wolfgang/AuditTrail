@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798557235325,
+  "lastUpdate": 1798557238817,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -15506,6 +15506,42 @@ window.BENCHMARK_DATA = {
             "value": 39670435.5,
             "unit": "ns",
             "range": "± 4536410.687749953"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "779b0d8bf31737953987f1c1d4fd48054c97f5b0",
+          "message": "chore(pack): advance PackageValidation baseline to 0.6.0\n\nv0.6.0 is on nuget.org, so the next release validates its API surface against\nwhat actually shipped. AspNetCore gets a baseline for the first time.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T10:04:03-05:00",
+          "tree_id": "4467a1a886d6a7bc93128fe7ddd798b1a7c17dab",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/779b0d8bf31737953987f1c1d4fd48054c97f5b0"
+        },
+        "date": 1798557237456,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12224083.833333334,
+            "unit": "ns",
+            "range": "± 1597855.3803058441"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 68096764.83333333,
+            "unit": "ns",
+            "range": "± 6179686.895625079"
           }
         ]
       }
