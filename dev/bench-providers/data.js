@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798504380851,
+  "lastUpdate": 1798504385066,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -15290,6 +15290,42 @@ window.BENCHMARK_DATA = {
             "value": 43728672.333333336,
             "unit": "ns",
             "range": "± 5139123.546218395"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2198ab98c06be9d68e22ea03656c90245d858dc7",
+          "message": "feat: mark three packages trim/AOT-compatible and fix our trim warnings (#303) (#801)\n\nAbstractions, AspNetCore and Npgsql are marked. The core package only runs the analyzers, because EF Core itself is not compatible. TestKit.Xunit stays unmarked: xUnit finds its contract tests by reflection and trimming removes them.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T19:22:54-05:00",
+          "tree_id": "64f63cf7bdb1981f54e68370064b2cc6e77261fd",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/2198ab98c06be9d68e22ea03656c90245d858dc7"
+        },
+        "date": 1798504383561,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 15098632,
+            "unit": "ns",
+            "range": "± 1075466.6831120339"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 75720440.83333333,
+            "unit": "ns",
+            "range": "± 4462913.9435559735"
           }
         ]
       }
