@@ -90,6 +90,9 @@ internal sealed class ChangeTrackerSnapshot
     /// that has not committed.
     /// The rows are still Added after a failed audit pass, or Unchanged once accepted for the
     /// <see cref="IAuditRowsWrittenHook"/>s, so both are matched.
+    /// Every detail is detached before any header: detaching a header whose details are still
+    /// tracked runs EF's delete fix-up on them, which throws when the model maps their
+    /// relationship with a restricting delete behaviour (#806).
     /// </summary>
     public static void DetachAuditRows(DbContext context, Guid transactionId)
     {
@@ -110,6 +113,7 @@ internal sealed class ChangeTrackerSnapshot
                     || e.Entity is AuditHeader h && headerIds.Contains(h.HeaderId)
                     || e.Entity is AuditDetail d && headerIds.Contains(d.HeaderId)
             )
+            .OrderBy(static e => e.Entity is AuditHeader)
             .ToList();
         foreach (var entry in rows)
         {
