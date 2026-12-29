@@ -22,6 +22,15 @@ public static class ServiceCollectionExtensions
     /// <param name="configure">Changes which claims are read and the fallback user id.</param>
     /// <returns><paramref name="services"/>, for chaining.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// services.AddHttpContextAuditUser(options =&gt;
+    /// {
+    ///     options.FallbackUserId = "anonymous";
+    /// });
+    /// services.AddEfCoreAuditing&lt;HttpContextAuditUserProvider&gt;();
+    /// </code>
+    /// </example>
     public static IServiceCollection AddHttpContextAuditUser
     (
         this IServiceCollection services,
