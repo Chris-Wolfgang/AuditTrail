@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798510667829,
+  "lastUpdate": 1798510671181,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -15398,6 +15398,42 @@ window.BENCHMARK_DATA = {
             "value": 75720440.83333333,
             "unit": "ns",
             "range": "± 4462913.9435559735"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "f371f4dafa005e473e107270af6d5dc4faeba88d",
+          "message": "release: v0.6.0\n\nMinor bump: the cycle has breaking changes, and pre-1.0 the minor version is\nthe compatibility line.\n\n- All packages 0.5.0 -> 0.6.0. Npgsql joins the family version (published as\n  0.2.0 before); AspNetCore is released for the first time.\n- PublicAPI.Unshipped folded into PublicAPI.Shipped.\n- CHANGELOG assembled from 62 fragments.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T21:09:39-05:00",
+          "tree_id": "3a3aca3a92d84351985e0cebf39e1222100c7fb0",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/f371f4dafa005e473e107270af6d5dc4faeba88d"
+        },
+        "date": 1798510669929,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 7304007.166666667,
+            "unit": "ns",
+            "range": "± 680902.2415129306"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 39670435.5,
+            "unit": "ns",
+            "range": "± 4536410.687749953"
           }
         ]
       }
