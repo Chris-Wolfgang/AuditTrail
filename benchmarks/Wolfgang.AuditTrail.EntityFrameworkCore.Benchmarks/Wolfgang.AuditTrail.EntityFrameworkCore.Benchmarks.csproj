@@ -67,9 +67,9 @@
 
   <!--
     EF Core 9-capped provider: MySQL (Pomelo). See #272. SaveChangesBenchmarks
-    and TimestampBenchmarks (the SQLite-only, non-provider-parametrized classes)
-    have nothing to do with MySQL; excluded here rather than duplicating the
-    Sqlite package reference onto a TFM that doesn't need it.
+    (SQLite) and TimestampBenchmarks (SQLite and SQL Server) have nothing to do
+    with MySQL; excluded here rather than duplicating their package references
+    onto a TFM that doesn't need them.
   -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />

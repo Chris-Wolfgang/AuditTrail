@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Testcontainers.MsSql;
 using Wolfgang.AuditTrail.Serializers;
 
 namespace Wolfgang.AuditTrail.Benchmarks;
@@ -20,7 +20,7 @@ namespace Wolfgang.AuditTrail.Benchmarks;
 /// <remarks>
 /// Each invocation does <see cref="SavesPerInvoke"/> saves, each on its own context, because one small
 /// save is too short to time reliably. Results are per save. Run it with
-/// <c>dotnet run -c Release -f net10.0 -- --filter *TimestampBenchmarks*</c>.
+/// <c>dotnet run -c Release -f net10.0 -- --filter *TimestampBenchmarks*</c>. The SQL Server cases need Docker.
 /// </remarks>
 [MemoryDiagnoser]
 [CategoriesColumn]
@@ -29,11 +29,18 @@ public class TimestampBenchmarks
 {
     private const int SavesPerInvoke = 16;
 
-    private DbConnection _connection = null!;
+    private SqliteConnection? _sqliteConnection;
+    private MsSqlContainer? _sqlServerContainer;
+    private string _connectionString = string.Empty;
     private AuditOptions _options = null!;
     private StaticAuditUserProvider _userProvider = null!;
     private List<int> _seededIds = null!;
     private int _revision;
+
+
+
+    [Params(BenchmarkProvider.Sqlite, BenchmarkProvider.SqlServer)]
+    public BenchmarkProvider Provider { get; set; }
 
 
 
@@ -43,11 +50,8 @@ public class TimestampBenchmarks
 
 
     [GlobalSetup]
-    public void GlobalSetup()
+    public async Task GlobalSetup()
     {
-        _connection = new SqliteConnection("Filename=:memory:");
-        _connection.Open();
-
         _options = new AuditOptions
         {
             ValueSerializer = new StringAuditValueSerializer(),
@@ -55,16 +59,38 @@ public class TimestampBenchmarks
         };
         _userProvider = new StaticAuditUserProvider();
 
+        if (Provider == BenchmarkProvider.SqlServer)
+        {
+            // Same pinned image as ProviderSaveChangesBenchmarks and the integration tests.
+            _sqlServerContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04")
+                .Build();
+            await _sqlServerContainer.StartAsync().ConfigureAwait(false);
+            _connectionString = _sqlServerContainer.GetConnectionString();
+        }
+        else
+        {
+            _sqliteConnection = new SqliteConnection("Filename=:memory:");
+            await _sqliteConnection.OpenAsync().ConfigureAwait(false);
+        }
+
         using var context = CreateAuditedContext();
-        context.Database.EnsureCreated();
+        await context.Database.EnsureCreatedAsync().ConfigureAwait(false);
     }
 
 
 
     [GlobalCleanup]
-    public void GlobalCleanup()
+    public async Task GlobalCleanup()
     {
-        _connection.Dispose();
+        if (_sqliteConnection is not null)
+        {
+            await _sqliteConnection.DisposeAsync().ConfigureAwait(false);
+        }
+
+        if (_sqlServerContainer is not null)
+        {
+            await _sqlServerContainer.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
 
@@ -181,34 +207,35 @@ public class TimestampBenchmarks
 
 
 
-    private AppSetTimesDbContext CreateAppSetContext() => new
-    (
-        new DbContextOptionsBuilder<AppSetTimesDbContext>()
-            .UseSqlite(_connection)
-            .Options
-    );
+    private AppSetTimesDbContext CreateAppSetContext() => new(CreateOptions<AppSetTimesDbContext>());
 
 
 
-    private TimestampOnlyDbContext CreateTimestampOnlyContext() => new
-    (
-        new DbContextOptionsBuilder<TimestampOnlyDbContext>()
-            .UseSqlite(_connection)
-            .Options,
-        _userProvider,
-        _options
-    );
+    private TimestampOnlyDbContext CreateTimestampOnlyContext() =>
+        new(CreateOptions<TimestampOnlyDbContext>(), _userProvider, _options);
 
 
 
-    private TimestampAndAuditDbContext CreateAuditedContext() => new
-    (
-        new DbContextOptionsBuilder<TimestampAndAuditDbContext>()
-            .UseSqlite(_connection)
-            .Options,
-        _userProvider,
-        _options
-    );
+    private TimestampAndAuditDbContext CreateAuditedContext() =>
+        new(CreateOptions<TimestampAndAuditDbContext>(), _userProvider, _options);
+
+
+
+    private DbContextOptions<TContext> CreateOptions<TContext>()
+        where TContext : DbContext
+    {
+        var builder = new DbContextOptionsBuilder<TContext>();
+        if (Provider == BenchmarkProvider.SqlServer)
+        {
+            builder.UseSqlServer(_connectionString);
+        }
+        else
+        {
+            builder.UseSqlite(_sqliteConnection!);
+        }
+
+        return builder.Options;
+    }
 }
 
 
