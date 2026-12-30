@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798567130977,
+  "lastUpdate": 1798639960463,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10716,6 +10716,78 @@ window.BENCHMARK_DATA = {
             "value": 594817611,
             "unit": "ns",
             "range": "± 695539187.5151625"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0c3d9b896d1f025a0bca6f019e182c5d62a6c120",
+          "message": "fix(efcore): detach a failed audit pass's details before their headers (#807)\n\nDetachAuditRows detached the audit rows in tracker order. Detaching a header whose details\nwere still tracked ran EF's delete fix-up on them; when the model maps AuditDetail's\nrelationship with a restricting delete behaviour, that nulls the required HeaderId and throws,\nhiding the audit-pass error and leaving the user's entries unrestored, so a retry could not\nsave the change. Details are now detached first.\n\nCloses #806\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T08:59:20-05:00",
+          "tree_id": "b77872d0895b56ebb10db628a1732fdbd6f86f3a",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/0c3d9b896d1f025a0bca6f019e182c5d62a6c120"
+        },
+        "date": 1798639956644,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 1773271.5,
+            "unit": "ns",
+            "range": "± 15812.36845004568"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 11394655.666666666,
+            "unit": "ns",
+            "range": "± 897129.1894818344"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3504796.8333333335,
+            "unit": "ns",
+            "range": "± 87984.7583865145"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 35279631,
+            "unit": "ns",
+            "range": "± 10920819.734776368"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5997069.666666667,
+            "unit": "ns",
+            "range": "± 4667647.611879707"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 23208618.333333332,
+            "unit": "ns",
+            "range": "± 613505.5218474674"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 10834975.5,
+            "unit": "ns",
+            "range": "± 287729.26734519034"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 361925358.6666667,
+            "unit": "ns",
+            "range": "± 314151817.64181"
           }
         ]
       }
