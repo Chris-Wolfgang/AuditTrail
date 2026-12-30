@@ -131,8 +131,9 @@ public sealed class AuditOptions
     /// <para>
     /// In one-save mode the rows are captured before <c>SavingChanges</c> interceptors run on
     /// <c>AuditingDbContext</c>, as they always are on the interceptor: set columns such as
-    /// <c>ModifiedAt</c> before calling <c>SaveChanges</c>, or in an interceptor registered
-    /// before the audit interceptor.
+    /// <c>ModifiedBy</c> before calling <c>SaveChanges</c>, or in an interceptor registered
+    /// before the audit interceptor. <see cref="CreatedAtAttribute"/> and
+    /// <see cref="ModifiedAtAttribute"/> properties are set before the capture in every mode.
     /// </para>
     /// </remarks>
     public AuditSaveMode SaveMode { get; set; } = AuditSaveMode.TwoPass;

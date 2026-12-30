@@ -60,6 +60,7 @@ public abstract class AuditingDbContext : DbContext
     private readonly IAuditRowsWrittenHook[] _rowsWrittenHooks;
 
     private bool _isAuditingSave;   // recursion guard for the audit-rows pass
+    private TimestampStamper? _timestamps;   // the current save's [CreatedAt] / [ModifiedAt] values (#808)
     private bool _hooksRan;   // the current attempt reached the hooks, so what is pending is theirs
 
 
@@ -196,7 +197,34 @@ public abstract class AuditingDbContext : DbContext
 
 
 
-    private AuditingDbContext
+    /// <summary>
+    /// Initializes a new <see cref="AuditingDbContext"/> with every optional service. Use it to
+    /// supply the clock (for example the <see cref="TimeProvider"/> from DI) together with
+    /// <see cref="IAuditRowsWrittenHook"/>s.
+    /// </summary>
+    /// <param name="options">EF Core <see cref="DbContextOptions"/>.</param>
+    /// <param name="userProvider">Supplies the <see cref="AuditUser"/> stamped on every header.</param>
+    /// <param name="auditOptions">Audit configuration including the value / entity-key serializers.</param>
+    /// <param name="bulkWriter">
+    /// Optional provider-specific bulk-insert writer, consulted only when
+    /// <see cref="Wolfgang.AuditTrail.AuditOptions.BulkInsertRowThreshold"/> is set.
+    /// </param>
+    /// <param name="timeProvider">
+    /// Supplies <c>AuditHeader.AuditedAtUtc</c> and the values of <see cref="CreatedAtAttribute"/>
+    /// and <see cref="ModifiedAtAttribute"/> properties. <c>null</c> uses
+    /// <see cref="TimeProvider.System"/>.
+    /// </param>
+    /// <param name="guidProvider">
+    /// Supplies <c>AuditHeader.HeaderId</c> and the per-save audit transaction id. <c>null</c>
+    /// uses time-ordered GUID v7 values stamped with <paramref name="timeProvider"/>'s clock.
+    /// </param>
+    /// <param name="rowsWrittenHooks">
+    /// Hooks called in order after the audit rows are inserted and before the save commits.
+    /// <c>null</c> or empty means none.
+    /// </param>
+    /// <exception cref="ArgumentNullException">If <paramref name="userProvider"/> or <paramref name="auditOptions"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="rowsWrittenHooks"/> contains <see langword="null"/>.</exception>
+    protected AuditingDbContext
     (
         DbContextOptions options,
         IAuditUserProvider userProvider,
@@ -245,13 +273,35 @@ public abstract class AuditingDbContext : DbContext
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
+        SinglePassAudit.ThrowIfHookIsSaving(this);
+        _timestamps = TimestampStamper.Create(this, _timeProvider);
+        try
+        {
+            // Before anything looks at the change tracker: a stamp is a change to record.
+            _timestamps?.StampPending(this);
+            return SaveStamped(acceptAllChangesOnSuccess);
+        }
+        catch
+        {
+            _timestamps?.Undo();
+            throw;
+        }
+        finally
+        {
+            _timestamps = null;
+        }
+    }
+
+
+
+    private int SaveStamped(bool acceptAllChangesOnSuccess)
+    {
         // If nothing in the change tracker produces an audit row, skip the
         // execution-strategy + transaction wrap entirely. Wrapping a no-op save in
         // ExecuteInTransaction's commit-lost detection would be unsafe because
         // verifySucceeded looks for AuditHeader rows tagged with our TransactionId —
         // and none would exist, so a transient commit-lost failure could cause the
         // strategy to retry the user save.
-        SinglePassAudit.ThrowIfHookIsSaving(this);
         if (!AuditCapture.HasPending(this))
         {
             return base.SaveChanges(acceptAllChangesOnSuccess);
@@ -306,6 +356,7 @@ public abstract class AuditingDbContext : DbContext
         try
         {
             audit.Add(this, AuditCapture.CapturePending(this, _auditOptions), _userProvider, _auditOptions, _timeProvider, _guidProvider, _rowsWrittenHooks);
+            StampHookWork();
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
         catch
@@ -326,6 +377,7 @@ public abstract class AuditingDbContext : DbContext
             await audit
                 .AddAsync(this, AuditCapture.CapturePending(this, _auditOptions), _userProvider, _auditOptions, _timeProvider, _guidProvider, _rowsWrittenHooks, cancellationToken)
                 .ConfigureAwait(false);
+            StampHookWork();
             return await base
                 .SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken)
                 .ConfigureAwait(false);
@@ -388,8 +440,30 @@ public abstract class AuditingDbContext : DbContext
                 .ConfigureAwait(false);
         }
 
-        // See SaveChanges for the no-op short-circuit rationale.
+        // See SaveChanges.
         SinglePassAudit.ThrowIfHookIsSaving(this);
+        _timestamps = TimestampStamper.Create(this, _timeProvider);
+        try
+        {
+            _timestamps?.StampPending(this);
+            return await SaveStampedAsync(acceptAllChangesOnSuccess, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            _timestamps?.Undo();
+            throw;
+        }
+        finally
+        {
+            _timestamps = null;
+        }
+    }
+
+
+
+    private async Task<int> SaveStampedAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+    {
+        // See SaveStamped for the no-op short-circuit rationale.
         if (!AuditCapture.HasPending(this))
         {
             return await base
@@ -522,6 +596,7 @@ public abstract class AuditingDbContext : DbContext
                 AcceptAuditRows();
                 _hooksRan = true;
                 AuditRowsWrittenHooks.Run(_rowsWrittenHooks, this, transactionId, headers);
+                StampHookWork();
                 if (ChangeTracker.HasChanges())
                 {
                     base.SaveChanges(acceptAllChangesOnSuccess: false);
@@ -569,6 +644,7 @@ public abstract class AuditingDbContext : DbContext
                 await AuditRowsWrittenHooks
                     .RunAsync(_rowsWrittenHooks, this, transactionId, headers, cancellationToken)
                     .ConfigureAwait(false);
+                StampHookWork();
                 if (ChangeTracker.HasChanges())
                 {
                     await base
@@ -588,6 +664,17 @@ public abstract class AuditingDbContext : DbContext
         }
 
         return result;
+    }
+
+
+
+    // What the hooks added is saved without passing through SaveChanges' own stamping.
+    private void StampHookWork()
+    {
+        if (_rowsWrittenHooks.Length > 0)
+        {
+            _timestamps?.StampPending(this);
+        }
     }
 
 
