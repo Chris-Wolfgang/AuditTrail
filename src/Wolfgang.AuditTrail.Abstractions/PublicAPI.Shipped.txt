@@ -128,3 +128,7 @@ Wolfgang.AuditTrail.FixedAuditUserProvider
 Wolfgang.AuditTrail.FixedAuditUserProvider.FixedAuditUserProvider(Wolfgang.AuditTrail.AuditUser user) -> void
 Wolfgang.AuditTrail.FixedAuditUserProvider.GetCurrentUser() -> Wolfgang.AuditTrail.AuditUser
 Wolfgang.AuditTrail.FixedAuditUserProvider.User.get -> Wolfgang.AuditTrail.AuditUser
+Wolfgang.AuditTrail.CreatedAtAttribute
+Wolfgang.AuditTrail.CreatedAtAttribute.CreatedAtAttribute() -> void
+Wolfgang.AuditTrail.ModifiedAtAttribute
+Wolfgang.AuditTrail.ModifiedAtAttribute.ModifiedAtAttribute() -> void

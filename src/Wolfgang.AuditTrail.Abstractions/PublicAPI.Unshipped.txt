@@ -1,5 +1,1 @@
 #nullable enable
-Wolfgang.AuditTrail.CreatedAtAttribute
-Wolfgang.AuditTrail.CreatedAtAttribute.CreatedAtAttribute() -> void
-Wolfgang.AuditTrail.ModifiedAtAttribute
-Wolfgang.AuditTrail.ModifiedAtAttribute.ModifiedAtAttribute() -> void
