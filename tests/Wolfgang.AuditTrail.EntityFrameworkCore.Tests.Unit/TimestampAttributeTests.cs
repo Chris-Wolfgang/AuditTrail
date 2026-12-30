@@ -537,7 +537,7 @@ public sealed class TimestampAttributeTests : IDisposable
 
 
 
-    private AuditSaveChangesInterceptor CreateInterceptor(IEnumerable<IAuditRowsWrittenHook>? hooks = null)
+    private AuditSaveChangesInterceptor CreateInterceptor(IReadOnlyCollection<IAuditRowsWrittenHook>? hooks = null)
         => new(new StaticAuditUserProvider("time-user"), _options, bulkWriter: null, _clock, guidProvider: null, hooks);
 
 
@@ -547,7 +547,7 @@ public sealed class TimestampAttributeTests : IDisposable
 
 
 
-    private DbContext CreateContext(bool auditingContext, IInterceptor? extra = null, bool retrying = false, IEnumerable<IAuditRowsWrittenHook>? hooks = null)
+    private DbContext CreateContext(bool auditingContext, IInterceptor? extra = null, bool retrying = false, IReadOnlyCollection<IAuditRowsWrittenHook>? hooks = null)
     {
         var builder = new DbContextOptionsBuilder().UseSqlite(_connection);
         if (!auditingContext)
@@ -586,6 +586,9 @@ public sealed class TimestampAttributeTests : IDisposable
 
 
 
+    // EF Core reads and writes these properties by reflection, so some have no caller in code.
+    // ReSharper disable UnusedMember.Local
+    // ReSharper disable UnusedAutoPropertyAccessor.Local
     private sealed class Article
     {
         public Guid ArticleId { get; set; }
@@ -668,6 +671,8 @@ public sealed class TimestampAttributeTests : IDisposable
         [CreatedAt]
         public DateTime At { get; set; }
     }
+    // ReSharper restore UnusedAutoPropertyAccessor.Local
+    // ReSharper restore UnusedMember.Local
 
 
 
