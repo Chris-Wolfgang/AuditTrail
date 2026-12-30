@@ -605,6 +605,7 @@ public sealed class TimestampAttributeTests : IDisposable
 
 
     [NotAudited]
+    [ExcludeFromCodeCoverage]
     private sealed class Visit
     {
         public Guid VisitId { get; set; }
