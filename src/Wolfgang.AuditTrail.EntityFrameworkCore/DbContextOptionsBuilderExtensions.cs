@@ -67,7 +67,10 @@ public static class DbContextOptionsBuilderExtensions
     /// <c>services.AddEfCoreAuditing&lt;TUserProvider&gt;()</c>). An <see cref="IAuditBulkWriter"/>
     /// is picked up automatically if one is registered (e.g. by a provider integration
     /// package) — optional, absent by default. Every registered <see cref="IAuditRowsWrittenHook"/>
-    /// is picked up too, in registration order.
+    /// is picked up too, in registration order. So is a registered <see cref="TimeProvider"/>,
+    /// the clock for <see cref="Entities.AuditHeader.AuditedAtUtc"/>, the audit ids and
+    /// <see cref="CreatedAtAttribute"/> / <see cref="ModifiedAtAttribute"/> properties;
+    /// without one the system clock is used.
     /// </param>
     /// <returns><paramref name="optionsBuilder"/> for chaining.</returns>
     public static DbContextOptionsBuilder UseAuditing
@@ -84,7 +87,12 @@ public static class DbContextOptionsBuilderExtensions
         var bulkWriter = serviceProvider.GetService<IAuditBulkWriter>();
         var rowsWrittenHooks = serviceProvider.GetServices<IAuditRowsWrittenHook>();
 
-        return optionsBuilder.AddInterceptors(new AuditSaveChangesInterceptor(userProvider, options, bulkWriter, rowsWrittenHooks));
+        var timeProvider = serviceProvider.GetService<TimeProvider>();
+
+        return optionsBuilder.AddInterceptors
+        (
+            new AuditSaveChangesInterceptor(userProvider, options, bulkWriter, timeProvider, guidProvider: null, rowsWrittenHooks)
+        );
     }
 
 

@@ -101,10 +101,14 @@ namespace Wolfgang.AuditTrail;
 /// </para>
 /// <para>
 /// Register it after any interceptor that sets columns in <c>SavingChanges</c> (a
-/// <c>ModifiedAt</c> / <c>ModifiedBy</c> stamp) too: this interceptor records the
+/// <c>ModifiedBy</c> stamp) too: this interceptor records the
 /// modified columns in its own <c>SavingChanges</c>, so a column set by an interceptor
 /// that runs after it gets no detail row. <see cref="AuditingDbContext"/> records them
-/// after every interceptor has run, so it has no ordering requirement.
+/// after every interceptor has run, so it has no ordering requirement. For times, mark the
+/// properties <see cref="CreatedAtAttribute"/> / <see cref="ModifiedAtAttribute"/> instead:
+/// AuditTrail sets those itself before it records the changes. It does so before the
+/// interceptors registered after it run, so an entity only such an interceptor changes is not
+/// stamped.
 /// </para>
 /// </remarks>
 public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
@@ -115,6 +119,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     private const string SuppressItemsKey = "Wolfgang.AuditTrail.Suppress";
     private const string SinglePassItemsKey = "Wolfgang.AuditTrail.SinglePass";
     private const string SnapshotItemsKey = "Wolfgang.AuditTrail.Snapshot";
+    private const string TimestampsItemsKey = "Wolfgang.AuditTrail.Timestamps";
 
     private readonly IAuditUserProvider _userProvider;
     private readonly AuditOptions _options;
@@ -233,7 +238,8 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 
 
 
-    private AuditSaveChangesInterceptor
+    // UseAuditing calls this with the container's clock (#808).
+    internal AuditSaveChangesInterceptor
     (
         IAuditUserProvider userProvider,
         AuditOptions options,
@@ -332,6 +338,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             await AbortAuditAsync(context, CancellationToken.None).ConfigureAwait(false);
         }
 
+        StampTimestamps(context);
         var pending = AuditCapture.CapturePending(context, _options);
         context.SetItem(PendingItemsKey, pending);
         context.SetItem(TxIdItemsKey, _guidProvider());
@@ -351,6 +358,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
             await audit
                 .AddAsync(context, pending, _userProvider, _options, _timeProvider, _guidProvider, _rowsWrittenHooks, cancellationToken)
                 .ConfigureAwait(false);
+            StampHookWork(context);
             return;
         }
 
@@ -460,6 +468,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 
         // Snapshot ChangeTracker BEFORE the user save runs so we can read pre-save
         // PK values for Deletes and IsModified flags for Updates.
+        StampTimestamps(context);
         var pending = AuditCapture.CapturePending(context, _options);
         context.SetItem(PendingItemsKey, pending);
         context.SetItem(TxIdItemsKey, _guidProvider());
@@ -478,6 +487,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         if (pending.Count > 0 && AuditSavePlanner.UseSinglePass(context, _options, _bulkWriter, pending))
         {
             StartSinglePass(context).Add(context, pending, _userProvider, _options, _timeProvider, _guidProvider, _rowsWrittenHooks);
+            StampHookWork(context);
             return;
         }
 
@@ -498,12 +508,13 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 
 
 
-    // An owned transaction, or a one-save's Added audit rows, from a save that ended through a
-    // path no hook of ours saw (see BeginAudit).
+    // An owned transaction, a one-save's Added audit rows, or timestamps, from a save that ended
+    // through a path no hook of ours saw (see BeginAudit).
     private static bool HasLeftoverSave(DbContext context)
     {
         return context.GetItem<IDbContextTransaction>(OwnedTxItemsKey) is not null
-            || context.GetItem<SinglePassAudit>(SinglePassItemsKey) is not null;
+            || context.GetItem<SinglePassAudit>(SinglePassItemsKey) is not null
+            || context.GetItem<TimestampStamper>(TimestampsItemsKey) is not null;
     }
 
 
@@ -639,6 +650,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         }
 
         AuditRowsWrittenHooks.Run(_rowsWrittenHooks, context, txId, headers);
+        StampHookWork(context);
         if (context.ChangeTracker.HasChanges())
         {
             context.SaveChanges(acceptAllChangesOnSuccess: false);
@@ -655,6 +667,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         }
 
         await AuditRowsWrittenHooks.RunAsync(_rowsWrittenHooks, context, txId, headers, cancellationToken).ConfigureAwait(false);
+        StampHookWork(context);
         if (context.ChangeTracker.HasChanges())
         {
             await context.SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken).ConfigureAwait(false);
@@ -720,6 +733,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         {
             ownedTx?.Dispose();
             UndoSinglePass(context);
+            UndoTimestamps(context);
             ClearItems(context);
         }
     }
@@ -747,6 +761,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
                 await ownedTx.DisposeAsync().ConfigureAwait(false);
             }
             UndoSinglePass(context);
+            UndoTimestamps(context);
             ClearItems(context);
         }
     }
@@ -830,6 +845,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         context.RemoveItem(TxIdItemsKey);
         context.RemoveItem(SinglePassItemsKey);
         context.RemoveItem(SnapshotItemsKey);
+        context.RemoveItem(TimestampsItemsKey);
     }
 
 
@@ -881,6 +897,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     {
         if (stage == AuditStage.NotStarted)
         {
+            UndoTimestamps(context);
             return;
         }
 
@@ -891,6 +908,38 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
         }
 
         context.GetItem<ChangeTrackerSnapshot>(SnapshotItemsKey)?.Restore(context);
+        UndoTimestamps(context);
+    }
+
+
+
+    // Before capture, so the audit rows record the new values (#808). The stamper is kept even
+    // when nothing is audited: a failed save has to put the old values back.
+    private void StampTimestamps(DbContext context)
+    {
+        if (TimestampStamper.Create(context, _timeProvider) is { } stamper)
+        {
+            context.SetItem(TimestampsItemsKey, stamper);
+            stamper.StampPending(context);
+        }
+    }
+
+
+
+    // What the hooks added is saved without passing through SavingChanges' own stamping.
+    private void StampHookWork(DbContext context)
+    {
+        if (_rowsWrittenHooks.Length > 0)
+        {
+            context.GetItem<TimestampStamper>(TimestampsItemsKey)?.StampPending(context);
+        }
+    }
+
+
+
+    private static void UndoTimestamps(DbContext context)
+    {
+        context.GetItem<TimestampStamper>(TimestampsItemsKey)?.Undo();
     }
 }
 
