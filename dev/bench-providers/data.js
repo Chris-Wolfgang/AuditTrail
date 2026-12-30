@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798660121036,
+  "lastUpdate": 1798660125234,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -15938,6 +15938,42 @@ window.BENCHMARK_DATA = {
             "value": 40548461.833333336,
             "unit": "ns",
             "range": "± 1689701.2885407684"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fb15b077f62967bee70afe60808bea673f0515ca",
+          "message": "feat: [CreatedAt] and [ModifiedAt] set the save time on an entity's properties (#809)\n\n* feat: [CreatedAt] and [ModifiedAt] set the save time on an entity's properties (#808)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test(docs): expect the three new timestamp doc examples\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test: leave the timestamp test entity out of coverage\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test: clear the InspectCode findings in the timestamp tests\n\nEF Core uses the entity properties by reflection. Same pattern as AuditNameTests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T14:39:41-05:00",
+          "tree_id": "ef245078bbfe4ce77048974b5539eae8ccf3ee87",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/fb15b077f62967bee70afe60808bea673f0515ca"
+        },
+        "date": 1798660123896,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 11776849.666666666,
+            "unit": "ns",
+            "range": "± 277960.1564637158"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 63216619.166666664,
+            "unit": "ns",
+            "range": "± 1808836.369558157"
           }
         ]
       }
