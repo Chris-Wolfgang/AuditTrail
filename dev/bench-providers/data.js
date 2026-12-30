@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798664444544,
+  "lastUpdate": 1798664448215,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -16046,6 +16046,42 @@ window.BENCHMARK_DATA = {
             "value": 63216619.166666664,
             "unit": "ns",
             "range": "± 1808836.369558157"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1b77ab1848b4322d0a5dafaf60f8d8aa89cb5393",
+          "message": "release: v0.7.0 (#810)\n\nMinor: [CreatedAt] and [ModifiedAt], the container's TimeProvider, and the restricted-delete retry fix.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T15:51:46-05:00",
+          "tree_id": "f2554fd5b0d191dd3cf5d948bb01c8ce434427ba",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/1b77ab1848b4322d0a5dafaf60f8d8aa89cb5393"
+        },
+        "date": 1798664446656,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12538988.833333334,
+            "unit": "ns",
+            "range": "± 1733709.4377173856"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 77229391.33333333,
+            "unit": "ns",
+            "range": "± 2665447.2191828024"
           }
         ]
       }
