@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
+Minor release with new API and no breaking changes. The audit schema version stays at 5, so upgrading from
+0.6.0 needs no database migration. If your service container has a `TimeProvider` registered, audit times and
+ids now come from it.
+
+### Added
+
+- Add `[CreatedAt]` and `[ModifiedAt]` (fluent: `.IsCreatedAt()`, `.IsModifiedAt()`): AuditTrail sets the marked `DateTimeOffset` or `DateTime` properties to the current UTC time on insert and update, before it records the change. An `AuditingDbContext` constructor now takes a `TimeProvider` together with `IAuditRowsWrittenHook`s. (#809)
+- `UseAuditing` now takes its clock from a `TimeProvider` registered in the service container, when there is one, for `AuditHeader.AuditedAtUtc`, the audit ids and `[CreatedAt]` / `[ModifiedAt]` properties. It always used the system clock before. (#809)
+
+### Fixed
+
+- A failed audit pass no longer throws `InvalidOperationException` ("The association between entity types 'AuditHeader' and 'AuditDetail' has been severed") while putting the tracker back when the model maps `AuditDetail`'s relationship to `AuditHeader` with a restricting delete behaviour, so the retry saves the change. (#807)
+
+### Documentation
+
+- Add a usage example to `AddHttpContextAuditUser` in `Wolfgang.AuditTrail.AspNetCore`. (#805)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 0.6.0 for every package, now including `Wolfgang.AuditTrail.AspNetCore`, so the next release validates its API surface against what actually shipped. (#803)
+
 ## [0.6.0] - 2026-12-28
 
 Minor release with breaking changes. Every package now shares one version, so
@@ -423,7 +446,8 @@ source projects; tests cover net462 → net10.0 inclusive.
 
 ---
 
-[Unreleased]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Chris-Wolfgang/AuditTrail/compare/v0.4.0...v0.4.1
