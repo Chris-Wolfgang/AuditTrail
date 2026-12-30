@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798639960463,
+  "lastUpdate": 1798639964925,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -15830,6 +15830,42 @@ window.BENCHMARK_DATA = {
             "value": 76497076.33333333,
             "unit": "ns",
             "range": "± 7653328.819814574"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0c3d9b896d1f025a0bca6f019e182c5d62a6c120",
+          "message": "fix(efcore): detach a failed audit pass's details before their headers (#807)\n\nDetachAuditRows detached the audit rows in tracker order. Detaching a header whose details\nwere still tracked ran EF's delete fix-up on them; when the model maps AuditDetail's\nrelationship with a restricting delete behaviour, that nulls the required HeaderId and throws,\nhiding the audit-pass error and leaving the user's entries unrestored, so a retry could not\nsave the change. Details are now detached first.\n\nCloses #806\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T08:59:20-05:00",
+          "tree_id": "b77872d0895b56ebb10db628a1732fdbd6f86f3a",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/0c3d9b896d1f025a0bca6f019e182c5d62a6c120"
+        },
+        "date": 1798639963478,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6692538.5,
+            "unit": "ns",
+            "range": "± 417729.2376994936"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 40548461.833333336,
+            "unit": "ns",
+            "range": "± 1689701.2885407684"
           }
         ]
       }
