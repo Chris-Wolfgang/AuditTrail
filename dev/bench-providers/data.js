@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798639964925,
+  "lastUpdate": 1798660121036,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10788,6 +10788,78 @@ window.BENCHMARK_DATA = {
             "value": 361925358.6666667,
             "unit": "ns",
             "range": "± 314151817.64181"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fb15b077f62967bee70afe60808bea673f0515ca",
+          "message": "feat: [CreatedAt] and [ModifiedAt] set the save time on an entity's properties (#809)\n\n* feat: [CreatedAt] and [ModifiedAt] set the save time on an entity's properties (#808)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test(docs): expect the three new timestamp doc examples\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test: leave the timestamp test entity out of coverage\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test: clear the InspectCode findings in the timestamp tests\n\nEF Core uses the entity properties by reflection. Same pattern as AuditNameTests.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T14:39:41-05:00",
+          "tree_id": "ef245078bbfe4ce77048974b5539eae8ccf3ee87",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/fb15b077f62967bee70afe60808bea673f0515ca"
+        },
+        "date": 1798660117476,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 3629404.1666666665,
+            "unit": "ns",
+            "range": "± 10518.222013883018"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 25260467.5,
+            "unit": "ns",
+            "range": "± 2234484.966041839"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4776752.666666667,
+            "unit": "ns",
+            "range": "± 60298.444791995535"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 51958905.666666664,
+            "unit": "ns",
+            "range": "± 5013978.524782923"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 8004790.5,
+            "unit": "ns",
+            "range": "± 5706749.270812237"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 36263158.666666664,
+            "unit": "ns",
+            "range": "± 6047711.649878847"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 15726197.333333334,
+            "unit": "ns",
+            "range": "± 542992.7737652991"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 242004210.66666666,
+            "unit": "ns",
+            "range": "± 93837590.67237467"
           }
         ]
       }
