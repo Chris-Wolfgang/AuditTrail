@@ -1,24 +1,24 @@
 Summary
-  Generated on: 12/31/2026 - 03:12:04
-  Coverage date: 12/31/2026 - 03:11:59
+  Generated on: 12/31/2026 - 21:28:50
+  Coverage date: 12/31/2026 - 21:28:45
   Parser: Cobertura
   Assemblies: 3
-  Classes: 64
-  Files: 64
-  Line coverage: 97.9%
-  Covered lines: 2628
+  Classes: 65
+  Files: 65
+  Line coverage: 98%
+  Covered lines: 2721
   Uncovered lines: 55
-  Coverable lines: 2683
-  Total lines: 9611
-  Branch coverage: 92.4% (978 of 1058)
-  Covered branches: 978
-  Total branches: 1058
-  Method coverage: 98.9% (458 of 463)
-  Full method coverage: 96.7% (448 of 463)
-  Covered methods: 458
-  Fully covered methods: 448
-  Total methods: 463
-  Tag: 1142_52891873595
+  Coverable lines: 2776
+  Total lines: 9876
+  Branch coverage: 92.8% (1003 of 1080)
+  Covered branches: 1003
+  Total branches: 1080
+  Method coverage: 98.9% (478 of 483)
+  Full method coverage: 96.8% (468 of 483)
+  Covered methods: 478
+  Fully covered methods: 468
+  Total methods: 483
+  Tag: 1147_53041082331
 
 Wolfgang.AuditTrail.Abstractions                                            100%
   Wolfgang.AuditTrail.AuditNameAttribute                                    100%
@@ -50,14 +50,14 @@ Wolfgang.AuditTrail.EntityFrameworkCore                                    97.8%
   Wolfgang.AuditTrail.Internal.ChangeTrackerSnapshot                        100%
   Wolfgang.AuditTrail.Internal.ColumnValueWriter                            100%
   Wolfgang.AuditTrail.Internal.DbContextItemBag                             100%
+  Wolfgang.AuditTrail.Internal.EntityStamper                                100%
   Wolfgang.AuditTrail.Internal.EntryProperties                              100%
   Wolfgang.AuditTrail.Internal.NotAuditedAnnotation                         100%
   Wolfgang.AuditTrail.Internal.PendingAuditEntry                            100%
   Wolfgang.AuditTrail.Internal.PendingAuditValue                            100%
   Wolfgang.AuditTrail.Internal.SinglePassAudit                              100%
-  Wolfgang.AuditTrail.Internal.TimestampAnnotation                          100%
-  Wolfgang.AuditTrail.Internal.TimestampPlan                                100%
-  Wolfgang.AuditTrail.Internal.TimestampStamper                             100%
+  Wolfgang.AuditTrail.Internal.StampAnnotation                              100%
+  Wolfgang.AuditTrail.Internal.StampPlan                                    100%
   Wolfgang.AuditTrail.ModelBuilderExtensions                                100%
   Wolfgang.AuditTrail.NotAuditedBuilderExtensions                           100%
   Wolfgang.AuditTrail.Schema.AuditHeaderReclusterer                        94.5%
@@ -84,6 +84,7 @@ Wolfgang.AuditTrail.EntityFrameworkCore                                    97.8%
   Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer                100%
   Wolfgang.AuditTrail.ServiceCollectionExtensions                           100%
   Wolfgang.AuditTrail.TimestampBuilderExtensions                            100%
+  Wolfgang.AuditTrail.UserStampBuilderExtensions                            100%
 
 Wolfgang.AuditTrail.TestKit.Xunit                                          99.2%
   Wolfgang.AuditTrail.TestKit.Xunit.AuditValueSerializerContractTests<T>   99.2%
