@@ -3,8 +3,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace Wolfgang.AuditTrail.Internal;
 
-/// <summary>The model annotations <see cref="TimestampBuilderExtensions"/> sets.</summary>
-internal static class TimestampAnnotation
+/// <summary>
+/// The model annotations <see cref="TimestampBuilderExtensions"/> and
+/// <see cref="UserStampBuilderExtensions"/> set.
+/// </summary>
+internal static class StampAnnotation
 {
     /// <summary>The created-at annotation's name; its value is <see langword="true"/>.</summary>
     public const string CreatedAt = "Wolfgang.AuditTrail:CreatedAt";
@@ -13,6 +16,16 @@ internal static class TimestampAnnotation
 
     /// <summary>The modified-at annotation's name; its value is <see langword="true"/>.</summary>
     public const string ModifiedAt = "Wolfgang.AuditTrail:ModifiedAt";
+
+
+
+    /// <summary>The created-by annotation's name; its value is <see langword="true"/>.</summary>
+    public const string CreatedBy = "Wolfgang.AuditTrail:CreatedBy";
+
+
+
+    /// <summary>The modified-by annotation's name; its value is <see langword="true"/>.</summary>
+    public const string ModifiedBy = "Wolfgang.AuditTrail:ModifiedBy";
 
 
 
@@ -28,4 +41,9 @@ internal static class TimestampAnnotation
         var type = Nullable.GetUnderlyingType(clrType) ?? clrType;
         return type == typeof(DateTimeOffset) || type == typeof(DateTime);
     }
+
+
+
+    /// <summary>Whether a user can be stored in a property of type <paramref name="clrType"/>.</summary>
+    public static bool SupportsUser(Type clrType) => clrType == typeof(string);
 }

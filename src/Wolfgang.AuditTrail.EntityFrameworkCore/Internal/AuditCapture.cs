@@ -239,7 +239,7 @@ internal static class AuditCapture
     /// The provider returned a user whose <see cref="AuditUser.UserId"/> is null, empty or
     /// whitespace.
     /// </exception>
-    private static AuditUser GetRequiredUser(IAuditUserProvider userProvider)
+    internal static AuditUser GetRequiredUser(IAuditUserProvider userProvider)
     {
         var user = userProvider.GetCurrentUser();
 

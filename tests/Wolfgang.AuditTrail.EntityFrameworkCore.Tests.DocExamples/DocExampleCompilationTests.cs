@@ -42,11 +42,13 @@ public sealed class DocExampleCompilationTests
                 "Wolfgang.AuditTrail.Abstractions/AuditNameAttribute.cs",
                 "Wolfgang.AuditTrail.Abstractions/AuditRedactAttribute.cs",
                 "Wolfgang.AuditTrail.Abstractions/CreatedAtAttribute.cs",
+                "Wolfgang.AuditTrail.Abstractions/CreatedByAttribute.cs",
                 "Wolfgang.AuditTrail.Abstractions/CurrentPrincipalAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.Abstractions/EnvironmentAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.Abstractions/FixedAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.Abstractions/IAuditUserProvider.cs",
                 "Wolfgang.AuditTrail.Abstractions/ModifiedAtAttribute.cs",
+                "Wolfgang.AuditTrail.Abstractions/ModifiedByAttribute.cs",
                 "Wolfgang.AuditTrail.AspNetCore/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore.Npgsql/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/AuditNameBuilderExtensions.cs",
@@ -59,6 +61,7 @@ public sealed class DocExampleCompilationTests
                 "Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/ServiceCollectionExtensions.cs",
                 "Wolfgang.AuditTrail.EntityFrameworkCore/TimestampBuilderExtensions.cs",
+                "Wolfgang.AuditTrail.EntityFrameworkCore/UserStampBuilderExtensions.cs",
             },
             examples.Select(e => e.File).OrderBy(f => f, StringComparer.Ordinal)
         );
