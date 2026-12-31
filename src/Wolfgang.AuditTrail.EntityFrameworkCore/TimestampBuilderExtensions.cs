@@ -50,7 +50,7 @@ public static class TimestampBuilderExtensions
     /// <exception cref="ArgumentException">The property is not a date and time.</exception>
     public static PropertyBuilder<TProperty> IsCreatedAt<TProperty>(this PropertyBuilder<TProperty> builder)
     {
-        Mark(builder, TimestampAnnotation.CreatedAt);
+        Mark(builder, StampAnnotation.CreatedAt);
         return builder;
     }
 
@@ -63,7 +63,7 @@ public static class TimestampBuilderExtensions
     /// <exception cref="ArgumentException">The property is not a date and time.</exception>
     public static PropertyBuilder IsCreatedAt(this PropertyBuilder builder)
     {
-        Mark(builder, TimestampAnnotation.CreatedAt);
+        Mark(builder, StampAnnotation.CreatedAt);
         return builder;
     }
 
@@ -77,7 +77,7 @@ public static class TimestampBuilderExtensions
     /// <exception cref="ArgumentException">The property is not a date and time.</exception>
     public static PropertyBuilder<TProperty> IsModifiedAt<TProperty>(this PropertyBuilder<TProperty> builder)
     {
-        Mark(builder, TimestampAnnotation.ModifiedAt);
+        Mark(builder, StampAnnotation.ModifiedAt);
         return builder;
     }
 
@@ -90,7 +90,7 @@ public static class TimestampBuilderExtensions
     /// <exception cref="ArgumentException">The property is not a date and time.</exception>
     public static PropertyBuilder IsModifiedAt(this PropertyBuilder builder)
     {
-        Mark(builder, TimestampAnnotation.ModifiedAt);
+        Mark(builder, StampAnnotation.ModifiedAt);
         return builder;
     }
 
@@ -100,7 +100,7 @@ public static class TimestampBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        if (!TimestampAnnotation.Supports(builder.Metadata.ClrType))
+        if (!StampAnnotation.Supports(builder.Metadata.ClrType))
         {
             throw new ArgumentException
             (

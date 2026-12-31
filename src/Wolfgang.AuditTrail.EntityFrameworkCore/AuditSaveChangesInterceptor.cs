@@ -514,7 +514,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     {
         return context.GetItem<IDbContextTransaction>(OwnedTxItemsKey) is not null
             || context.GetItem<SinglePassAudit>(SinglePassItemsKey) is not null
-            || context.GetItem<TimestampStamper>(TimestampsItemsKey) is not null;
+            || context.GetItem<EntityStamper>(TimestampsItemsKey) is not null;
     }
 
 
@@ -917,7 +917,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     // when nothing is audited: a failed save has to put the old values back.
     private void StampTimestamps(DbContext context)
     {
-        if (TimestampStamper.Create(context, _timeProvider) is { } stamper)
+        if (EntityStamper.Create(context, _timeProvider, _userProvider) is { } stamper)
         {
             context.SetItem(TimestampsItemsKey, stamper);
             stamper.StampPending(context);
@@ -931,7 +931,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
     {
         if (_rowsWrittenHooks.Length > 0)
         {
-            context.GetItem<TimestampStamper>(TimestampsItemsKey)?.StampPending(context);
+            context.GetItem<EntityStamper>(TimestampsItemsKey)?.StampPending(context);
         }
     }
 
@@ -939,7 +939,7 @@ public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 
     private static void UndoTimestamps(DbContext context)
     {
-        context.GetItem<TimestampStamper>(TimestampsItemsKey)?.Undo();
+        context.GetItem<EntityStamper>(TimestampsItemsKey)?.Undo();
     }
 }
 

@@ -132,3 +132,7 @@ Wolfgang.AuditTrail.CreatedAtAttribute
 Wolfgang.AuditTrail.CreatedAtAttribute.CreatedAtAttribute() -> void
 Wolfgang.AuditTrail.ModifiedAtAttribute
 Wolfgang.AuditTrail.ModifiedAtAttribute.ModifiedAtAttribute() -> void
+Wolfgang.AuditTrail.CreatedByAttribute
+Wolfgang.AuditTrail.CreatedByAttribute.CreatedByAttribute() -> void
+Wolfgang.AuditTrail.ModifiedByAttribute
+Wolfgang.AuditTrail.ModifiedByAttribute.ModifiedByAttribute() -> void

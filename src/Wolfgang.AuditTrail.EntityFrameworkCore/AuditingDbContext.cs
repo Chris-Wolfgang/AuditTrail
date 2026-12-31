@@ -60,7 +60,7 @@ public abstract class AuditingDbContext : DbContext
     private readonly IAuditRowsWrittenHook[] _rowsWrittenHooks;
 
     private bool _isAuditingSave;   // recursion guard for the audit-rows pass
-    private TimestampStamper? _timestamps;   // the current save's [CreatedAt] / [ModifiedAt] values (#808)
+    private EntityStamper? _timestamps;   // the current save's stamped times (#808) and users (#814)
     private bool _hooksRan;   // the current attempt reached the hooks, so what is pending is theirs
 
 
@@ -274,7 +274,7 @@ public abstract class AuditingDbContext : DbContext
         }
 
         SinglePassAudit.ThrowIfHookIsSaving(this);
-        _timestamps = TimestampStamper.Create(this, _timeProvider);
+        _timestamps = EntityStamper.Create(this, _timeProvider, _userProvider);
         try
         {
             // Before anything looks at the change tracker: a stamp is a change to record.
@@ -442,7 +442,7 @@ public abstract class AuditingDbContext : DbContext
 
         // See SaveChanges.
         SinglePassAudit.ThrowIfHookIsSaving(this);
-        _timestamps = TimestampStamper.Create(this, _timeProvider);
+        _timestamps = EntityStamper.Create(this, _timeProvider, _userProvider);
         try
         {
             _timestamps?.StampPending(this);

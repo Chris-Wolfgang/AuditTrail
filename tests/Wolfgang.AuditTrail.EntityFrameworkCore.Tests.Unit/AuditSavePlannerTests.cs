@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ValueGeneration;
+using Microsoft.Extensions.Caching.Memory;
 using Wolfgang.AuditTrail.Internal;
 using Xunit;
 
@@ -54,8 +55,15 @@ public sealed class AuditSavePlannerTests : IDisposable
     [Fact]
     public void The_single_pass_check_runs_once_per_model()
     {
-        using var first = new PlannerContext(new DbContextOptionsBuilder().UseSqlite(_connection).Options, nameof(Generated.SequenceStyleLong));
-        using var second = new PlannerContext(new DbContextOptionsBuilder().UseSqlite(_connection).Options, nameof(Generated.SequenceStyleLong));
+        // A model cache of its own: EF Core's shared one has a size limit, and once the other
+        // tests' models fill it, it may not keep this model, so the two contexts would each build one.
+        using var modelCache = new MemoryCache(new MemoryCacheOptions());
+        var options = new DbContextOptionsBuilder()
+            .UseSqlite(_connection)
+            .UseMemoryCache(modelCache)
+            .Options;
+        using var first = new PlannerContext(options, nameof(Generated.SequenceStyleLong));
+        using var second = new PlannerContext(options, nameof(Generated.SequenceStyleLong));
 
         Assert.Throws<InvalidOperationException>(() => AuditSavePlanner.EnsureSinglePassModel(first.Model));
         Assert.Throws<InvalidOperationException>(() => AuditSavePlanner.EnsureSinglePassModel(second.Model));

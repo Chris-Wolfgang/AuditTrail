@@ -10,47 +10,58 @@ namespace Wolfgang.AuditTrail.Internal;
 
 
 /// <summary>
-/// Sets the created-at and modified-at properties of one save's entities (#808), shared by both
-/// save paths. It runs before the audit rows are captured, so they record the new values, and
+/// Sets the created-at and modified-at properties (#808) and the created-by and modified-by
+/// properties (#814) of one save's entities, shared by both save paths. It runs before the audit rows are captured, so they record the new values, and
 /// remembers what it replaced, so a failed save can be undone: otherwise the next attempt would
-/// take the failed one's creation time for a value the application set.
+/// take the failed one's creation time, or its user, for a value the application set.
 /// </summary>
-internal sealed class TimestampStamper
+internal sealed class EntityStamper
 {
-    private readonly IReadOnlyDictionary<IEntityType, TimestampPlan> _plans;
+    private readonly IReadOnlyDictionary<IEntityType, StampPlan> _plans;
     private readonly TimeProvider _timeProvider;
+    private readonly IAuditUserProvider _userProvider;
     private readonly List<Stamp> _stamps = new();
 
     private DateTimeOffset? _instant;
+    private string? _userId;
 
 
 
-    private TimestampStamper(IReadOnlyDictionary<IEntityType, TimestampPlan> plans, TimeProvider timeProvider)
+    private EntityStamper
+    (
+        IReadOnlyDictionary<IEntityType, StampPlan> plans,
+        TimeProvider timeProvider,
+        IAuditUserProvider userProvider
+    )
     {
         _plans = plans;
         _timeProvider = timeProvider;
+        _userProvider = userProvider;
     }
 
 
 
     /// <summary>
-    /// Starts one save's stamping, or returns <c>null</c> when the model has no timestamp
+    /// Starts one save's stamping, or returns <c>null</c> when the model has no stamped
     /// property, so such a model pays one annotation lookup per save.
     /// </summary>
     /// <exception cref="InvalidOperationException">Some marked property cannot be stamped.</exception>
-    public static TimestampStamper? Create(DbContext context, TimeProvider timeProvider)
+    public static EntityStamper? Create(DbContext context, TimeProvider timeProvider, IAuditUserProvider userProvider)
     {
-        var plans = TimestampPlan.ForModel(context.Model);
-        return plans.Count == 0 ? null : new TimestampStamper(plans, timeProvider);
+        var plans = StampPlan.ForModel(context.Model);
+        return plans.Count == 0 ? null : new EntityStamper(plans, timeProvider, userProvider);
     }
 
 
 
     /// <summary>
     /// Stamps every pending entity. Called again after the <see cref="IAuditRowsWrittenHook"/>s,
-    /// for what they added; the whole save shares one instant, so a second call changes nothing
-    /// on the entities the first one stamped.
+    /// for what they added; the whole save shares one instant and one user, so a second call
+    /// changes nothing on the entities the first one stamped.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A user is needed and the provider returned one with no <see cref="AuditUser.UserId"/>.
+    /// </exception>
     public void StampPending(DbContext context)
     {
         // Entries() detects changes, and setting a value can change an entry's state, so the
@@ -83,7 +94,7 @@ internal sealed class TimestampStamper
 
     /// <summary>
     /// Puts back the values the save replaced, on entities that are still pending. An entity
-    /// whose changes were accepted, or whose timestamp has been changed since, is left alone.
+    /// whose changes were accepted, or whose stamped value has been changed since, is left alone.
     /// Safe to call more than once.
     /// </summary>
     public void Undo()
@@ -109,36 +120,55 @@ internal sealed class TimestampStamper
 
 
 
-    private void StampAdded(EntityEntry entry, TimestampPlan plan)
+    private void StampAdded(EntityEntry entry, StampPlan plan)
     {
         foreach (var metadata in plan.CreatedAt)
         {
             var property = PropertyOf(entry, metadata);
-            if (IsUnset(property.CurrentValue))
+            if (IsUnsetTime(property.CurrentValue))
             {
-                Set(entry, property);
+                SetTime(entry, property);
             }
         }
 
         foreach (var metadata in plan.ModifiedAt)
         {
-            Set(entry, PropertyOf(entry, metadata));
+            SetTime(entry, PropertyOf(entry, metadata));
+        }
+
+        foreach (var metadata in plan.CreatedBy)
+        {
+            var property = PropertyOf(entry, metadata);
+            if (string.IsNullOrWhiteSpace((string?)property.CurrentValue))
+            {
+                SetUser(entry, property);
+            }
+        }
+
+        foreach (var metadata in plan.ModifiedBy)
+        {
+            SetUser(entry, PropertyOf(entry, metadata));
         }
     }
 
 
 
-    private void StampModified(EntityEntry entry, TimestampPlan plan)
+    private void StampModified(EntityEntry entry, StampPlan plan)
     {
         // Update(entity) flags every property, so a detached entity that never carried its
-        // creation time would otherwise overwrite it.
-        foreach (var property in plan.CreatedAt.Select(p => PropertyOf(entry, p)).Where(static p => p.IsModified))
+        // creation time or its creator would otherwise overwrite them.
+        var created = plan
+            .CreatedAt
+            .Concat(plan.CreatedBy)
+            .Select(p => PropertyOf(entry, p))
+            .Where(static p => p.IsModified);
+        foreach (var property in created)
         {
             property.CurrentValue = property.OriginalValue;
             property.IsModified = false;
         }
 
-        // Nothing left to write once the change to the creation time is gone.
+        // Nothing left to write once the changes to those are gone.
         if (!EntryProperties.All(entry).Any(static p => p.IsModified))
         {
             return;
@@ -146,26 +176,42 @@ internal sealed class TimestampStamper
 
         foreach (var metadata in plan.ModifiedAt)
         {
-            Set(entry, PropertyOf(entry, metadata));
+            SetTime(entry, PropertyOf(entry, metadata));
+        }
+
+        foreach (var metadata in plan.ModifiedBy)
+        {
+            SetUser(entry, PropertyOf(entry, metadata));
         }
     }
 
 
 
-    private void Set(EntityEntry entry, PropertyEntry property)
+    private void SetTime(EntityEntry entry, PropertyEntry property)
     {
         var instant = _instant ??= _timeProvider.GetUtcNow().ToUniversalTime();
         var clrType = Nullable.GetUnderlyingType(property.Metadata.ClrType) ?? property.Metadata.ClrType;
         // Boxed one by one: a plain conditional would convert the DateTime to a DateTimeOffset.
-        var value = clrType == typeof(DateTime) ? (object)instant.UtcDateTime : instant;
+        Set(entry, property, clrType == typeof(DateTime) ? (object)instant.UtcDateTime : instant);
+    }
 
+
+
+    // The provider is asked once per save, and only by a save that has something to stamp.
+    private void SetUser(EntityEntry entry, PropertyEntry property)
+        => Set(entry, property, _userId ??= AuditCapture.GetRequiredUser(_userProvider).UserId);
+
+
+
+    private void Set(EntityEntry entry, PropertyEntry property, object value)
+    {
         _stamps.Add(new Stamp(entry, property, entry.State, property.CurrentValue, property.IsModified, value));
         property.CurrentValue = value;
     }
 
 
 
-    private static bool IsUnset(object? value)
+    private static bool IsUnsetTime(object? value)
         => value is null || value.Equals(default(DateTimeOffset)) || value.Equals(default(DateTime));
 
 
