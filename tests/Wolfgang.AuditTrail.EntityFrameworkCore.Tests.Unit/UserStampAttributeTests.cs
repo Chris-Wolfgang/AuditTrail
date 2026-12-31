@@ -26,6 +26,7 @@ public sealed class UserStampAttributeTests : IDisposable
 {
     private const string Alice = "alice";
     private const string Bob = @"corp\bob";
+    private const string Carol = "carol";
 
     private readonly SqliteConnection _connection = new("Filename=:memory:");
     private readonly CountingUserProvider _users = new() { UserId = Alice };
@@ -429,6 +430,69 @@ public sealed class UserStampAttributeTests : IDisposable
 
 
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task A_save_on_behalf_of_another_user_stamps_the_actor_and_keeps_the_other_user_in_the_header_only(bool auditingContext, bool useAsync)
+    {
+        _users.OnBehalfOfUserId = Carol;
+        await using (var context = CreateContext(auditingContext))
+        {
+            var article = context.Add(new Article { Title = "a" }).Entity;
+            await SaveAsync(context, useAsync);
+
+            _users.UserId = Bob;
+            article.Title = "b";
+            await SaveAsync(context, useAsync);
+        }
+
+        await using var read = ReadContext();
+        var saved = await read.Set<Article>().SingleAsync();
+        Assert.Equal((Alice, Bob), (saved.CreatedBy, saved.ModifiedBy));
+        Assert.Equal(new[] { "CreatedBy", "ModifiedBy" }, (await AuditedUsersAsync(read, AuditOperation.Insert, Alice)).ToArray());
+        Assert.Equal(new[] { "ModifiedBy" }, (await AuditedUsersAsync(read, AuditOperation.Update, Bob)).ToArray());
+        Assert.All(await read.Set<AuditHeader>().ToListAsync(), h => Assert.Equal(Carol, h.OnBehalfOfUserId));
+    }
+
+
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task A_stamped_property_marked_not_audited_is_stamped_but_left_out_of_the_audit_rows(bool auditingContext, bool useAsync)
+    {
+        await using (var context = CreateContext(auditingContext))
+        {
+            var draft = context.Add(new Draft { Text = "a" }).Entity;
+            await SaveAsync(context, useAsync);
+
+            _users.UserId = Bob;
+            draft.Text = "b";
+            await SaveAsync(context, useAsync);
+        }
+
+        await using var read = ReadContext();
+        var saved = await read.Set<Draft>().SingleAsync();
+        Assert.Equal((Alice, Bob, "b", true), (saved.CreatedBy, saved.ModifiedBy, saved.Text, saved.DraftId != Guid.Empty));
+        Assert.Equal
+        (
+            new[] { (AuditOperation.Insert, "Text"), (AuditOperation.Update, "Text") },
+            (await read
+                .Set<AuditHeader>()
+                .SelectMany(h => h.Details, (h, d) => new { h.Operation, d.ColumnName })
+                .ToListAsync())
+                .Select(r => (r.Operation, r.ColumnName))
+                .OrderBy(r => r.Operation)
+                .ToArray()
+        );
+    }
+
+
+
     private static async Task<List<string>> AuditedUsersAsync(DbContext read, AuditOperation operation, string expected)
     {
         var details = await read
@@ -503,6 +567,7 @@ public sealed class UserStampAttributeTests : IDisposable
     private static void ConfigureUsers(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Article>();
+        modelBuilder.Entity<Draft>();
         modelBuilder.Entity<Visit>(b =>
         {
             b.Property(v => v.CreatedBy).IsCreatedBy();
@@ -527,6 +592,24 @@ public sealed class UserStampAttributeTests : IDisposable
         public string CreatedBy { get; set; } = string.Empty;
 
         [ModifiedBy]
+        public string ModifiedBy { get; set; } = string.Empty;
+    }
+
+
+
+    /// <summary>An audited entity whose user stamps are left out of its audit rows.</summary>
+    private sealed class Draft
+    {
+        public Guid DraftId { get; set; }
+
+        public string Text { get; set; } = string.Empty;
+
+        [CreatedBy]
+        [NotAudited]
+        public string CreatedBy { get; set; } = string.Empty;
+
+        [ModifiedBy]
+        [NotAudited]
         public string ModifiedBy { get; set; } = string.Empty;
     }
 
@@ -687,6 +770,10 @@ public sealed class UserStampAttributeTests : IDisposable
 
 
 
+        public string? OnBehalfOfUserId { get; set; }
+
+
+
         public int Calls { get; set; }
 
 
@@ -694,7 +781,7 @@ public sealed class UserStampAttributeTests : IDisposable
         public AuditUser GetCurrentUser()
         {
             Calls++;
-            return new AuditUser(UserId);
+            return new AuditUser(UserId, OnBehalfOfUserId);
         }
     }
 
