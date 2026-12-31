@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-12-30
+## [0.7.0] - 2026-12-31
 
 Minor release with new API and no breaking changes. The audit schema version stays at 5, so upgrading from
 0.6.0 needs no database migration. If your service container has a `TimeProvider` registered, audit times and
@@ -17,6 +17,7 @@ ids now come from it.
 
 - Add `[CreatedAt]` and `[ModifiedAt]` (fluent: `.IsCreatedAt()`, `.IsModifiedAt()`): AuditTrail sets the marked `DateTimeOffset` or `DateTime` properties to the current UTC time on insert and update, before it records the change. An `AuditingDbContext` constructor now takes a `TimeProvider` together with `IAuditRowsWrittenHook`s. (#809)
 - `UseAuditing` now takes its clock from a `TimeProvider` registered in the service container, when there is one, for `AuditHeader.AuditedAtUtc`, the audit ids and `[CreatedAt]` / `[ModifiedAt]` properties. It always used the system clock before. (#809)
+- Add `[CreatedBy]` and `[ModifiedBy]` (fluent: `.IsCreatedBy()`, `.IsModifiedBy()`): AuditTrail sets the marked `string` properties to the current user, the `UserId` from `IAuditUserProvider`, on insert and update, before it records the change. (#816)
 
 ### Fixed
 

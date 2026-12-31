@@ -1,6 +1,1 @@
 #nullable enable
-Wolfgang.AuditTrail.UserStampBuilderExtensions
-static Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder!
-static Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder!
-static Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy<TProperty>(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>!
-static Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy<TProperty>(this Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>! builder) -> Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>!
