@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.6.0/apiSpec/new?filename=Wolfgang_AuditTrail_AuditingDbContext.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.AuditingDbContext%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.7.0/apiSpec/new?filename=Wolfgang_AuditTrail_AuditingDbContext.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.AuditingDbContext%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 
   <h1 id="Wolfgang_AuditTrail_AuditingDbContext" data-uid="Wolfgang.AuditTrail.AuditingDbContext" class="text-break">
     <span dir="auto">Class AuditingDbContext</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L53"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L53"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -325,7 +325,7 @@ register it via <code>services.AddEfCoreAuditing&lt;TUserProvider&gt;()</code> a
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_" data-uid="Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions)">
     <span dir="auto">AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L83"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L84"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a>.</p>
@@ -370,7 +370,7 @@ register it via <code>services.AddEfCoreAuditing&lt;TUserProvider&gt;()</code> a
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_" data-uid="Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter)">
     <span dir="auto">AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L111"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L112"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a> with a provider-specific bulk
@@ -424,7 +424,7 @@ application-registered service into a derived context's constructor.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_Collections_Generic_IEnumerable_Wolfgang_AuditTrail_IAuditRowsWrittenHook__" data-uid="Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})">
     <span dir="auto">AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, IEnumerable&lt;IAuditRowsWrittenHook&gt;?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L185"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L186"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a> with the
@@ -483,7 +483,7 @@ Take them through the derived context's constructor (for example as
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_TimeProvider_System_Func_System_Guid__" data-uid="Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.TimeProvider,System.Func{System.Guid})">
     <span dir="auto">AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func&lt;Guid&gt;?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L151"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L152"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a> with a provider-specific bulk
@@ -544,6 +544,73 @@ constructors, which default both to real system time/randomness.</p>
 
 
 
+  <a id="Wolfgang_AuditTrail_AuditingDbContext__ctor_" data-uid="Wolfgang.AuditTrail.AuditingDbContext.#ctor*" data-overload></a>
+
+  <h3 id="Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_TimeProvider_System_Func_System_Guid__System_Collections_Generic_IEnumerable_Wolfgang_AuditTrail_IAuditRowsWrittenHook__" data-uid="Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.TimeProvider,System.Func{System.Guid},System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})">
+    <span dir="auto">AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func&lt;Guid&gt;?, IEnumerable&lt;IAuditRowsWrittenHook&gt;?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L227"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Initializes a new <a class="xref" href="Wolfgang.AuditTrail.AuditingDbContext.html">AuditingDbContext</a> with every optional service. Use it to
+supply the clock (for example the <span class="xref">System.TimeProvider</span> from DI) together with
+<a class="xref" href="Wolfgang.AuditTrail.IAuditRowsWrittenHook.html">IAuditRowsWrittenHook</a>s.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected AuditingDbContext(DbContextOptions options, IAuditUserProvider userProvider, AuditOptions auditOptions, IAuditBulkWriter? bulkWriter, TimeProvider? timeProvider, Func&lt;Guid&gt;? guidProvider, IEnumerable&lt;IAuditRowsWrittenHook&gt;? rowsWrittenHooks)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>options</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.dbcontextoptions">DbContextOptions</a></dt>
+    <dd><p>EF Core <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.entityframeworkcore.dbcontextoptions">DbContextOptions</a>.</p>
+</dd>
+    <dt><code>userProvider</code> <a class="xref" href="Wolfgang.AuditTrail.IAuditUserProvider.html">IAuditUserProvider</a></dt>
+    <dd><p>Supplies the <a class="xref" href="Wolfgang.AuditTrail.AuditUser.html">AuditUser</a> stamped on every header.</p>
+</dd>
+    <dt><code>auditOptions</code> <a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html">AuditOptions</a></dt>
+    <dd><p>Audit configuration including the value / entity-key serializers.</p>
+</dd>
+    <dt><code>bulkWriter</code> <a class="xref" href="Wolfgang.AuditTrail.IAuditBulkWriter.html">IAuditBulkWriter</a></dt>
+    <dd><p>Optional provider-specific bulk-insert writer, consulted only when
+<a class="xref" href="Wolfgang.AuditTrail.AuditOptions.html#Wolfgang_AuditTrail_AuditOptions_BulkInsertRowThreshold">BulkInsertRowThreshold</a> is set.</p>
+</dd>
+    <dt><code>timeProvider</code> <span class="xref">TimeProvider</span></dt>
+    <dd><p>Supplies <code>AuditHeader.AuditedAtUtc</code> and the values of <a class="xref" href="Wolfgang.AuditTrail.CreatedAtAttribute.html">CreatedAtAttribute</a>
+and <a class="xref" href="Wolfgang.AuditTrail.ModifiedAtAttribute.html">ModifiedAtAttribute</a> properties. <code>null</code> uses
+<span class="xref">System.TimeProvider.System</span>.</p>
+</dd>
+    <dt><code>guidProvider</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a>&gt;</dt>
+    <dd><p>Supplies <code>AuditHeader.HeaderId</code> and the per-save audit transaction id. <code>null</code>
+uses time-ordered GUID v7 values stamped with <code class="paramref">timeProvider</code>'s clock.</p>
+</dd>
+    <dt><code>rowsWrittenHooks</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Wolfgang.AuditTrail.IAuditRowsWrittenHook.html">IAuditRowsWrittenHook</a>&gt;</dt>
+    <dd><p>Hooks called in order after the audit rows are inserted and before the save commits.
+<code>null</code> or empty means none.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p>If <code class="paramref">userProvider</code> or <code class="paramref">auditOptions</code> is <code>null</code>.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
+    <dd><p><code class="paramref">rowsWrittenHooks</code> contains <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
   <h2 class="section" id="properties">Properties
 </h2>
 
@@ -552,7 +619,7 @@ constructors, which default both to real system time/randomness.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext_AuditOptions" data-uid="Wolfgang.AuditTrail.AuditingDbContext.AuditOptions">
     <span dir="auto">AuditOptions</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L72"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L73"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Audit configuration applied to this context. Exposed so the schema
@@ -590,7 +657,7 @@ the model.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext_OnModelCreating_Microsoft_EntityFrameworkCore_ModelBuilder_" data-uid="Wolfgang.AuditTrail.AuditingDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder)">
     <span dir="auto">OnModelCreating(ModelBuilder)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L232"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L260"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Applies the audit entity mappings. Derived classes that override
@@ -624,7 +691,7 @@ the audit tables are configured.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext_SaveChanges_System_Boolean_" data-uid="Wolfgang.AuditTrail.AuditingDbContext.SaveChanges(System.Boolean)">
     <span dir="auto">SaveChanges(bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L241"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L269"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>
@@ -691,7 +758,7 @@ This is usually because the data in the database has been modified since it was 
 
   <h3 id="Wolfgang_AuditTrail_AuditingDbContext_SaveChangesAsync_System_Boolean_System_Threading_CancellationToken_" data-uid="Wolfgang.AuditTrail.AuditingDbContext.SaveChangesAsync(System.Boolean,System.Threading.CancellationToken)">
     <span dir="auto">SaveChangesAsync(bool, CancellationToken)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L378"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L430"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>
@@ -765,7 +832,7 @@ This is usually because the data in the database has been modified since it was 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L53" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.EntityFrameworkCore/AuditingDbContext.cs/#L53" class="edit-link">Edit this page</a>
         </div>
 
 

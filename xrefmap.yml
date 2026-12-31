@@ -753,6 +753,15 @@ references:
   fullName.vb: Wolfgang.AuditTrail.AuditingDbContext.New(Microsoft.EntityFrameworkCore.DbContextOptions, Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter, System.TimeProvider, System.Func(Of System.Guid))
   nameWithType: AuditingDbContext.AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func<Guid>?)
   nameWithType.vb: AuditingDbContext.New(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter, TimeProvider, Func(Of Guid))
+- uid: Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.TimeProvider,System.Func{System.Guid},System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})
+  name: AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func<Guid>?, IEnumerable<IAuditRowsWrittenHook>?)
+  href: api/Wolfgang.AuditTrail.AuditingDbContext.html#Wolfgang_AuditTrail_AuditingDbContext__ctor_Microsoft_EntityFrameworkCore_DbContextOptions_Wolfgang_AuditTrail_IAuditUserProvider_Wolfgang_AuditTrail_AuditOptions_Wolfgang_AuditTrail_IAuditBulkWriter_System_TimeProvider_System_Func_System_Guid__System_Collections_Generic_IEnumerable_Wolfgang_AuditTrail_IAuditRowsWrittenHook__
+  commentId: M:Wolfgang.AuditTrail.AuditingDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions,Wolfgang.AuditTrail.IAuditUserProvider,Wolfgang.AuditTrail.AuditOptions,Wolfgang.AuditTrail.IAuditBulkWriter,System.TimeProvider,System.Func{System.Guid},System.Collections.Generic.IEnumerable{Wolfgang.AuditTrail.IAuditRowsWrittenHook})
+  name.vb: New(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter, TimeProvider, Func(Of Guid), IEnumerable(Of IAuditRowsWrittenHook))
+  fullName: Wolfgang.AuditTrail.AuditingDbContext.AuditingDbContext(Microsoft.EntityFrameworkCore.DbContextOptions, Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter?, System.TimeProvider?, System.Func<System.Guid>?, System.Collections.Generic.IEnumerable<Wolfgang.AuditTrail.IAuditRowsWrittenHook>?)
+  fullName.vb: Wolfgang.AuditTrail.AuditingDbContext.New(Microsoft.EntityFrameworkCore.DbContextOptions, Wolfgang.AuditTrail.IAuditUserProvider, Wolfgang.AuditTrail.AuditOptions, Wolfgang.AuditTrail.IAuditBulkWriter, System.TimeProvider, System.Func(Of System.Guid), System.Collections.Generic.IEnumerable(Of Wolfgang.AuditTrail.IAuditRowsWrittenHook))
+  nameWithType: AuditingDbContext.AuditingDbContext(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter?, TimeProvider?, Func<Guid>?, IEnumerable<IAuditRowsWrittenHook>?)
+  nameWithType.vb: AuditingDbContext.New(DbContextOptions, IAuditUserProvider, AuditOptions, IAuditBulkWriter, TimeProvider, Func(Of Guid), IEnumerable(Of IAuditRowsWrittenHook))
 - uid: Wolfgang.AuditTrail.AuditingDbContext.#ctor*
   name: AuditingDbContext
   href: api/Wolfgang.AuditTrail.AuditingDbContext.html#Wolfgang_AuditTrail_AuditingDbContext__ctor_
@@ -821,6 +830,18 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.AuditingDbContext.SaveChangesAsync
   nameWithType: AuditingDbContext.SaveChangesAsync
+- uid: Wolfgang.AuditTrail.CreatedAtAttribute
+  name: CreatedAtAttribute
+  href: api/Wolfgang.AuditTrail.CreatedAtAttribute.html
+  commentId: T:Wolfgang.AuditTrail.CreatedAtAttribute
+  fullName: Wolfgang.AuditTrail.CreatedAtAttribute
+  nameWithType: CreatedAtAttribute
+- uid: Wolfgang.AuditTrail.CreatedByAttribute
+  name: CreatedByAttribute
+  href: api/Wolfgang.AuditTrail.CreatedByAttribute.html
+  commentId: T:Wolfgang.AuditTrail.CreatedByAttribute
+  fullName: Wolfgang.AuditTrail.CreatedByAttribute
+  nameWithType: CreatedByAttribute
 - uid: Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider
   name: CurrentPrincipalAuditUserProvider
   href: api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.html
@@ -1494,6 +1515,18 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.ModelBuilderExtensions.ApplyAuditing
   nameWithType: ModelBuilderExtensions.ApplyAuditing
+- uid: Wolfgang.AuditTrail.ModifiedAtAttribute
+  name: ModifiedAtAttribute
+  href: api/Wolfgang.AuditTrail.ModifiedAtAttribute.html
+  commentId: T:Wolfgang.AuditTrail.ModifiedAtAttribute
+  fullName: Wolfgang.AuditTrail.ModifiedAtAttribute
+  nameWithType: ModifiedAtAttribute
+- uid: Wolfgang.AuditTrail.ModifiedByAttribute
+  name: ModifiedByAttribute
+  href: api/Wolfgang.AuditTrail.ModifiedByAttribute.html
+  commentId: T:Wolfgang.AuditTrail.ModifiedByAttribute
+  fullName: Wolfgang.AuditTrail.ModifiedByAttribute
+  nameWithType: ModifiedByAttribute
 - uid: Wolfgang.AuditTrail.NotAuditedAttribute
   name: NotAuditedAttribute
   href: api/Wolfgang.AuditTrail.NotAuditedAttribute.html
@@ -2913,3 +2946,103 @@ references:
   isSpec: "True"
   fullName: Wolfgang.AuditTrail.TestKit.Xunit.InMemoryAuditValueBuffer.WriteText
   nameWithType: InMemoryAuditValueBuffer.WriteText
+- uid: Wolfgang.AuditTrail.TimestampBuilderExtensions
+  name: TimestampBuilderExtensions
+  href: api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html
+  commentId: T:Wolfgang.AuditTrail.TimestampBuilderExtensions
+  fullName: Wolfgang.AuditTrail.TimestampBuilderExtensions
+  nameWithType: TimestampBuilderExtensions
+- uid: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  name: IsCreatedAt(PropertyBuilder)
+  href: api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html#Wolfgang_AuditTrail_TimestampBuilderExtensions_IsCreatedAt_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder_
+  commentId: M:Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  fullName: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  nameWithType: TimestampBuilderExtensions.IsCreatedAt(PropertyBuilder)
+- uid: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt*
+  name: IsCreatedAt
+  href: api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html#Wolfgang_AuditTrail_TimestampBuilderExtensions_IsCreatedAt_
+  commentId: Overload:Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt
+  nameWithType: TimestampBuilderExtensions.IsCreatedAt
+- uid: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name: IsCreatedAt<TProperty>(PropertyBuilder<TProperty>)
+  href: api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html#Wolfgang_AuditTrail_TimestampBuilderExtensions_IsCreatedAt__1_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder___0__
+  commentId: M:Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name.vb: IsCreatedAt(Of TProperty)(PropertyBuilder(Of TProperty))
+  fullName: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt<TProperty>(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>)
+  fullName.vb: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsCreatedAt(Of TProperty)(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder(Of TProperty))
+  nameWithType: TimestampBuilderExtensions.IsCreatedAt<TProperty>(PropertyBuilder<TProperty>)
+  nameWithType.vb: TimestampBuilderExtensions.IsCreatedAt(Of TProperty)(PropertyBuilder(Of TProperty))
+- uid: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  name: IsModifiedAt(PropertyBuilder)
+  href: api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html#Wolfgang_AuditTrail_TimestampBuilderExtensions_IsModifiedAt_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder_
+  commentId: M:Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  fullName: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  nameWithType: TimestampBuilderExtensions.IsModifiedAt(PropertyBuilder)
+- uid: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt*
+  name: IsModifiedAt
+  href: api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html#Wolfgang_AuditTrail_TimestampBuilderExtensions_IsModifiedAt_
+  commentId: Overload:Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt
+  nameWithType: TimestampBuilderExtensions.IsModifiedAt
+- uid: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name: IsModifiedAt<TProperty>(PropertyBuilder<TProperty>)
+  href: api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html#Wolfgang_AuditTrail_TimestampBuilderExtensions_IsModifiedAt__1_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder___0__
+  commentId: M:Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name.vb: IsModifiedAt(Of TProperty)(PropertyBuilder(Of TProperty))
+  fullName: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt<TProperty>(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>)
+  fullName.vb: Wolfgang.AuditTrail.TimestampBuilderExtensions.IsModifiedAt(Of TProperty)(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder(Of TProperty))
+  nameWithType: TimestampBuilderExtensions.IsModifiedAt<TProperty>(PropertyBuilder<TProperty>)
+  nameWithType.vb: TimestampBuilderExtensions.IsModifiedAt(Of TProperty)(PropertyBuilder(Of TProperty))
+- uid: Wolfgang.AuditTrail.UserStampBuilderExtensions
+  name: UserStampBuilderExtensions
+  href: api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html
+  commentId: T:Wolfgang.AuditTrail.UserStampBuilderExtensions
+  fullName: Wolfgang.AuditTrail.UserStampBuilderExtensions
+  nameWithType: UserStampBuilderExtensions
+- uid: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  name: IsCreatedBy(PropertyBuilder)
+  href: api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html#Wolfgang_AuditTrail_UserStampBuilderExtensions_IsCreatedBy_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder_
+  commentId: M:Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  fullName: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  nameWithType: UserStampBuilderExtensions.IsCreatedBy(PropertyBuilder)
+- uid: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy*
+  name: IsCreatedBy
+  href: api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html#Wolfgang_AuditTrail_UserStampBuilderExtensions_IsCreatedBy_
+  commentId: Overload:Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy
+  nameWithType: UserStampBuilderExtensions.IsCreatedBy
+- uid: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name: IsCreatedBy<TProperty>(PropertyBuilder<TProperty>)
+  href: api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html#Wolfgang_AuditTrail_UserStampBuilderExtensions_IsCreatedBy__1_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder___0__
+  commentId: M:Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name.vb: IsCreatedBy(Of TProperty)(PropertyBuilder(Of TProperty))
+  fullName: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy<TProperty>(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>)
+  fullName.vb: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsCreatedBy(Of TProperty)(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder(Of TProperty))
+  nameWithType: UserStampBuilderExtensions.IsCreatedBy<TProperty>(PropertyBuilder<TProperty>)
+  nameWithType.vb: UserStampBuilderExtensions.IsCreatedBy(Of TProperty)(PropertyBuilder(Of TProperty))
+- uid: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  name: IsModifiedBy(PropertyBuilder)
+  href: api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html#Wolfgang_AuditTrail_UserStampBuilderExtensions_IsModifiedBy_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder_
+  commentId: M:Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  fullName: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder)
+  nameWithType: UserStampBuilderExtensions.IsModifiedBy(PropertyBuilder)
+- uid: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy*
+  name: IsModifiedBy
+  href: api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html#Wolfgang_AuditTrail_UserStampBuilderExtensions_IsModifiedBy_
+  commentId: Overload:Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy
+  isSpec: "True"
+  fullName: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy
+  nameWithType: UserStampBuilderExtensions.IsModifiedBy
+- uid: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name: IsModifiedBy<TProperty>(PropertyBuilder<TProperty>)
+  href: api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html#Wolfgang_AuditTrail_UserStampBuilderExtensions_IsModifiedBy__1_Microsoft_EntityFrameworkCore_Metadata_Builders_PropertyBuilder___0__
+  commentId: M:Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0})
+  name.vb: IsModifiedBy(Of TProperty)(PropertyBuilder(Of TProperty))
+  fullName: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy<TProperty>(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<TProperty>)
+  fullName.vb: Wolfgang.AuditTrail.UserStampBuilderExtensions.IsModifiedBy(Of TProperty)(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder(Of TProperty))
+  nameWithType: UserStampBuilderExtensions.IsModifiedBy<TProperty>(PropertyBuilder<TProperty>)
+  nameWithType.vb: UserStampBuilderExtensions.IsModifiedBy(Of TProperty)(PropertyBuilder(Of TProperty))

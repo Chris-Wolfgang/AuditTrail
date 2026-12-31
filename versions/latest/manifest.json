@@ -247,6 +247,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.CreatedAtAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.CreatedAtAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.CreatedAtAttribute",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.CreatedAtAttribute.yml\" sourcestartlinenumber=\"1\">Marks the property that holds when its entity was created: AuditTrail sets it to the current\nUTC time when the entity is inserted.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.CreatedByAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.CreatedByAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.CreatedByAttribute",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.CreatedByAttribute.yml\" sourcestartlinenumber=\"1\">Marks the property that holds who created its entity: AuditTrail sets it to the current\nuser when the entity is inserted.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Wolfgang.AuditTrail.CurrentPrincipalAuditUserProvider.yml",
       "output": {
         ".html": {
@@ -454,6 +482,34 @@
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.ModelBuilderExtensions",
       "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.ModelBuilderExtensions.yml\" sourcestartlinenumber=\"1\">EF Core model-configuration extensions that register the audit entity types on a\nconsumer's <xref href=\"Microsoft.EntityFrameworkCore.DbContext\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.ModifiedAtAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.ModifiedAtAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.ModifiedAtAttribute",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.ModifiedAtAttribute.yml\" sourcestartlinenumber=\"1\">Marks the property that holds when its entity was last saved: AuditTrail sets it to the\ncurrent UTC time when the entity is inserted and whenever an update changes it.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.ModifiedByAttribute.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.ModifiedByAttribute.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.ModifiedByAttribute",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.ModifiedByAttribute.yml\" sourcestartlinenumber=\"1\">Marks the property that holds who last saved its entity: AuditTrail sets it to the current\nuser when the entity is inserted and whenever an update changes it.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -734,6 +790,34 @@
       "IsMRef": true,
       "Title": "Wolfgang.AuditTrail.TestKit.Xunit",
       "Summary": null
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.TimestampBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.TimestampBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.TimestampBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.TimestampBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Fluent equivalents of <xref href=\"Wolfgang.AuditTrail.CreatedAtAttribute\" data-throw-if-not-resolved=\"false\"></xref> and <xref href=\"Wolfgang.AuditTrail.ModifiedAtAttribute\" data-throw-if-not-resolved=\"false\"></xref>:\nthe property is set to the current UTC time when its entity is saved.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "api/Wolfgang.AuditTrail.UserStampBuilderExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Wolfgang.AuditTrail.UserStampBuilderExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Wolfgang.AuditTrail.UserStampBuilderExtensions",
+      "Summary": "<p sourcefile=\"api/Wolfgang.AuditTrail.UserStampBuilderExtensions.yml\" sourcestartlinenumber=\"1\">Fluent equivalents of <xref href=\"Wolfgang.AuditTrail.CreatedByAttribute\" data-throw-if-not-resolved=\"false\"></xref> and <xref href=\"Wolfgang.AuditTrail.ModifiedByAttribute\" data-throw-if-not-resolved=\"false\"></xref>:\nthe property is set to the current user when its entity is saved.</p>\n"
     },
     {
       "type": "ManagedReference",

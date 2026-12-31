@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.6.0/apiSpec/new?filename=Wolfgang_AuditTrail_AuditOptions.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.AuditOptions%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/AuditTrail/new/v0.7.0/apiSpec/new?filename=Wolfgang_AuditTrail_AuditOptions.md&amp;value=---%0Auid%3A%20Wolfgang.AuditTrail.AuditOptions%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 
   <h1 id="Wolfgang_AuditTrail_AuditOptions" data-uid="Wolfgang.AuditTrail.AuditOptions" class="text-break">
     <span dir="auto">Class AuditOptions</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L18"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -159,7 +159,7 @@ after startup from application code.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_BulkInsertRowThreshold" data-uid="Wolfgang.AuditTrail.AuditOptions.BulkInsertRowThreshold">
     <span dir="auto">BulkInsertRowThreshold</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L111"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L111"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Minimum number of pending audit headers in a single save before the interceptor
@@ -201,7 +201,7 @@ of this threshold.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_CaptureDeletedValues" data-uid="Wolfgang.AuditTrail.AuditOptions.CaptureDeletedValues">
     <span dir="auto">CaptureDeletedValues</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L72"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L72"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>When <code>true</code>, <a class="xref" href="Wolfgang.AuditTrail.AuditOperation.html#Wolfgang_AuditTrail_AuditOperation_Delete">Delete</a> operations write detail
@@ -250,7 +250,7 @@ database read-back.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_DetailTableName" data-uid="Wolfgang.AuditTrail.AuditOptions.DetailTableName">
     <span dir="auto">DetailTableName</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L48"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L48"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Name of the detail table. Defaults to <code>AuditDetail</code>.</p>
@@ -282,7 +282,7 @@ database read-back.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_EntityKeySerializer" data-uid="Wolfgang.AuditTrail.AuditOptions.EntityKeySerializer">
     <span dir="auto">EntityKeySerializer</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L94"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L94"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The entity-key serializer used to render primary-key values into the
@@ -318,7 +318,7 @@ and, for non-DI construction, by the <code>AuditingDbContext</code> /
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_HeaderTableName" data-uid="Wolfgang.AuditTrail.AuditOptions.HeaderTableName">
     <span dir="auto">HeaderTableName</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L41"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L41"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Name of the header table. Defaults to <code>AuditHeader</code>.</p>
@@ -350,7 +350,7 @@ and, for non-DI construction, by the <code>AuditingDbContext</code> /
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_SaveMode" data-uid="Wolfgang.AuditTrail.AuditOptions.SaveMode">
     <span dir="auto">SaveMode</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L138"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L139"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Whether an audited save writes its audit rows in a second save after the data
@@ -390,8 +390,9 @@ saves lose the bulk speed-up.
 <p>
 In one-save mode the rows are captured before <code>SavingChanges</code> interceptors run on
 <code>AuditingDbContext</code>, as they always are on the interceptor: set columns such as
-<code>ModifiedAt</code> before calling <code>SaveChanges</code>, or in an interceptor registered
-before the audit interceptor.
+<code>ModifiedBy</code> before calling <code>SaveChanges</code>, or in an interceptor registered
+before the audit interceptor. <a class="xref" href="Wolfgang.AuditTrail.CreatedAtAttribute.html">CreatedAtAttribute</a> and
+<a class="xref" href="Wolfgang.AuditTrail.ModifiedAtAttribute.html">ModifiedAtAttribute</a> properties are set before the capture in every mode.
 </p>
 </div>
 
@@ -402,7 +403,7 @@ before the audit interceptor.
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_Schema" data-uid="Wolfgang.AuditTrail.AuditOptions.Schema">
     <span dir="auto">Schema</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L34"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L34"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Database schema for the <code>AuditHeader</code> and <code>AuditDetail</code> tables.
@@ -445,7 +446,7 @@ options.</p>
 
   <h3 id="Wolfgang_AuditTrail_AuditOptions_ValueSerializer" data-uid="Wolfgang.AuditTrail.AuditOptions.ValueSerializer">
     <span dir="auto">ValueSerializer</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L83"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L83"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The value serializer used by the interceptor to encode column values into
@@ -481,7 +482,7 @@ applied by <code>AddEfCoreAuditing</code> and, for non-DI construction, by the
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.6.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L18" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/AuditTrail/blob/v0.7.0/src/Wolfgang.AuditTrail.Abstractions/AuditOptions.cs/#L18" class="edit-link">Edit this page</a>
         </div>
 
 
