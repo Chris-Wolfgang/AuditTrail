@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798687193322,
+  "lastUpdate": 1798687197268,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -16154,6 +16154,42 @@ window.BENCHMARK_DATA = {
             "value": 77229391.33333333,
             "unit": "ns",
             "range": "± 2665447.2191828024"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4251b9917994ddd582a5f3d053fc999fdc5b3efb",
+          "message": "test(benchmarks): measure [CreatedAt] and [ModifiedAt] without audit rows (#812)\n\n* test(benchmarks): measure [CreatedAt] and [ModifiedAt] without audit rows (#811)\n\nPer save, in-memory SQLite, net10.0, i7-14700HX pinned to two fast cores. 10th-percentile time of 40\ninterleaved rounds; the range covers two runs.\n\n| Save | Rows | No auditing | Timestamps only | Timestamps + full audit |\n|---|---|---|---|---|\n| Insert | 1 | 248-259 us | 1.04-1.05x | 5.7-5.8x |\n| Insert | 10 | 545-609 us | 1.01-1.11x | 6.7-7.1x |\n| Insert | 50 | 1387-1818 us | 1.10x | 9.7-10.0x |\n| Update | 1 | 232-263 us | 1.10x | 5.0-5.6x |\n| Update | 10 | 455-456 us | 1.08-1.10x | 5.6x |\n| Update | 50 | 1150-1402 us | 1.13-1.16x | 6.5-7.0x |\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test(benchmarks): run the timestamp benchmark on SQL Server too (#811)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T22:10:54-05:00",
+          "tree_id": "f5734f6f3eb825be0b1cdb618561980931f7b398",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4251b9917994ddd582a5f3d053fc999fdc5b3efb"
+        },
+        "date": 1798687195606,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 14209412.333333334,
+            "unit": "ns",
+            "range": "± 397748.2401674875"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 79142245.66666667,
+            "unit": "ns",
+            "range": "± 3398169.962071693"
           }
         ]
       }
