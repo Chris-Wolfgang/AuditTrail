@@ -16,7 +16,7 @@
          (see reference: keep the baseline at the last PUBLISHED version). Intentional
          breaks in a MAJOR release are recorded in CompatibilitySuppressions.xml. -->
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>0.6.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>0.7.0</PackageValidationBaselineVersion>
     <Title>Wolfgang.AuditTrail.AspNetCore</Title>
     <Authors>Chris Wolfgang</Authors>
     <Description>ASP.NET Core user provider for Wolfgang.AuditTrail. Records the user signed in to the current request on every audit row, with a configurable user id claim, on-behalf-of claim and fallback user.</Description>
