@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798687197268,
+  "lastUpdate": 1798752944685,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11004,6 +11004,78 @@ window.BENCHMARK_DATA = {
             "value": 242994028,
             "unit": "ns",
             "range": "± 132635249.24539652"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6f833243cb0bc63623b19cb9e0b8ca8acc72b48b",
+          "message": "feat: [CreatedBy] and [ModifiedBy] set the current user on an entity's string properties (#816)\n\n* feat: [CreatedBy] and [ModifiedBy] set the current user on an entity's string properties (#814)\n\nThe user counterparts of [CreatedAt] and [ModifiedAt], with the fluent forms\nIsCreatedBy() and IsModifiedBy(). The value is AuditUser.UserId from the\nregistered IAuditUserProvider, asked once per save and only by a save that has\nsomething to stamp. A creator the application set on a new entity is kept, and\nan update never writes it. A property that is not a string, is part of a key,\nis on an owned or complex type, is marked as both, or is not written by EF Core\nfails the first save.\n\nThe internal TimestampPlan, TimestampStamper and TimestampAnnotation become\nStampPlan, EntityStamper and StampAnnotation, because they now set users too.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* release: fold [CreatedBy] and [ModifiedBy] into v0.7.0\n\nv0.7.0 has not been tagged or published, so this feature ships in it. Moves the changelog fragment into the 0.7.0 section of CHANGELOG.md (dated 2026-12-31) and the new API lines from PublicAPI.Unshipped.txt to PublicAPI.Shipped.txt.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* test: give the single-pass model test a model cache of its own\n\nThe_single_pass_check_runs_once_per_model asserted that two contexts share one model, which holds only while EF Core's shared, size-limited model cache keeps that model. With the cache full of other tests' models it failed intermittently (Windows ARM64 run 53020025153; locally a probe with 130 filler models failed 2 of 9 runs on the shared cache and 0 of 9 on its own cache).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* test: a user stamp takes the actor, and a [NotAudited] stamped property is still set\n\nTwo requirements of #814 had no test of their own:\n- 4: the stamp is AuditUser.UserId even when the provider also names an on-behalf-of user, which\n  stays in the audit header only.\n- 8: a [CreatedBy] / [ModifiedBy] property that is also [NotAudited], on an audited entity, is\n  stamped and left out of the audit rows.\n\nEach runs on both save paths, sync and async. Each fails when the rule it covers is broken\n(stamping OnBehalfOfUserId; skipping [NotAudited] properties), checked and then restored.\n\nPart of #814\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T16:27:35-05:00",
+          "tree_id": "a33cf16e1a6b342be2deb36ad03c1df56b20a652",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/6f833243cb0bc63623b19cb9e0b8ca8acc72b48b"
+        },
+        "date": 1798752941500,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 2063387.5,
+            "unit": "ns",
+            "range": "± 58905.41507365855"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12484918.333333334,
+            "unit": "ns",
+            "range": "± 894375.4711150867"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 4821190.666666667,
+            "unit": "ns",
+            "range": "± 470315.6053272455"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 39636397.666666664,
+            "unit": "ns",
+            "range": "± 2401763.2213480854"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6963020.166666667,
+            "unit": "ns",
+            "range": "± 5242662.590545221"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 22510513,
+            "unit": "ns",
+            "range": "± 266776.4078643387"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16115753.666666666,
+            "unit": "ns",
+            "range": "± 2097196.9944905825"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 259076798.5,
+            "unit": "ns",
+            "range": "± 186006348.7512665"
           }
         ]
       }
