@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798687203502,
+  "lastUpdate": 1798752954325,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -24816,6 +24816,138 @@ window.BENCHMARK_DATA = {
             "value": 20228991,
             "unit": "ns",
             "range": "± 6651312.44795494"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6f833243cb0bc63623b19cb9e0b8ca8acc72b48b",
+          "message": "feat: [CreatedBy] and [ModifiedBy] set the current user on an entity's string properties (#816)\n\n* feat: [CreatedBy] and [ModifiedBy] set the current user on an entity's string properties (#814)\n\nThe user counterparts of [CreatedAt] and [ModifiedAt], with the fluent forms\nIsCreatedBy() and IsModifiedBy(). The value is AuditUser.UserId from the\nregistered IAuditUserProvider, asked once per save and only by a save that has\nsomething to stamp. A creator the application set on a new entity is kept, and\nan update never writes it. A property that is not a string, is part of a key,\nis on an owned or complex type, is marked as both, or is not written by EF Core\nfails the first save.\n\nThe internal TimestampPlan, TimestampStamper and TimestampAnnotation become\nStampPlan, EntityStamper and StampAnnotation, because they now set users too.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* release: fold [CreatedBy] and [ModifiedBy] into v0.7.0\n\nv0.7.0 has not been tagged or published, so this feature ships in it. Moves the changelog fragment into the 0.7.0 section of CHANGELOG.md (dated 2026-12-31) and the new API lines from PublicAPI.Unshipped.txt to PublicAPI.Shipped.txt.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* test: give the single-pass model test a model cache of its own\n\nThe_single_pass_check_runs_once_per_model asserted that two contexts share one model, which holds only while EF Core's shared, size-limited model cache keeps that model. With the cache full of other tests' models it failed intermittently (Windows ARM64 run 53020025153; locally a probe with 130 filler models failed 2 of 9 runs on the shared cache and 0 of 9 on its own cache).\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\n\n* test: a user stamp takes the actor, and a [NotAudited] stamped property is still set\n\nTwo requirements of #814 had no test of their own:\n- 4: the stamp is AuditUser.UserId even when the provider also names an on-behalf-of user, which\n  stays in the audit header only.\n- 8: a [CreatedBy] / [ModifiedBy] property that is also [NotAudited], on an audited entity, is\n  stamped and left out of the audit rows.\n\nEach runs on both save paths, sync and async. Each fails when the rule it covers is broken\n(stamping OnBehalfOfUserId; skipping [NotAudited] properties), checked and then restored.\n\nPart of #814\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T16:27:35-05:00",
+          "tree_id": "a33cf16e1a6b342be2deb36ad03c1df56b20a652",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/6f833243cb0bc63623b19cb9e0b8ca8acc72b48b"
+        },
+        "date": 1798752952983,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 559736.8645833334,
+            "unit": "ns",
+            "range": "± 125208.70296098005"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1605917.8444444444,
+            "unit": "ns",
+            "range": "± 387706.6404913704"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 622937.7727272727,
+            "unit": "ns",
+            "range": "± 71059.65720689585"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 3000332.594736842,
+            "unit": "ns",
+            "range": "± 698426.6118950155"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 550867.7142857143,
+            "unit": "ns",
+            "range": "± 66918.22791458672"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 1548259.8655913977,
+            "unit": "ns",
+            "range": "± 190339.21234302953"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 939588.8402061856,
+            "unit": "ns",
+            "range": "± 177965.24540751203"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 5831169.984848484,
+            "unit": "ns",
+            "range": "± 987138.7477272885"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 1692826.2096774194,
+            "unit": "ns",
+            "range": "± 362048.8430198209"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 12334048.909090908,
+            "unit": "ns",
+            "range": "± 3617849.159274505"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 900593.1666666666,
+            "unit": "ns",
+            "range": "± 16144.998684540347"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 7661962.257731959,
+            "unit": "ns",
+            "range": "± 1407861.067763519"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 2916629.494949495,
+            "unit": "ns",
+            "range": "± 601984.814123592"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 17981967.36,
+            "unit": "ns",
+            "range": "± 6158051.844399452"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 6182447.554347826,
+            "unit": "ns",
+            "range": "± 781677.4221244099"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 23052216.65,
+            "unit": "ns",
+            "range": "± 16262726.505266814"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 2942982.6923076925,
+            "unit": "ns",
+            "range": "± 36042.96769686753"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 20255972.35,
+            "unit": "ns",
+            "range": "± 11248838.731905637"
           }
         ]
       }
