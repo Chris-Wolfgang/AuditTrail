@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798664448215,
+  "lastUpdate": 1798687193322,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -10932,6 +10932,78 @@ window.BENCHMARK_DATA = {
             "value": 288877161.1666667,
             "unit": "ns",
             "range": "± 147249259.3535885"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4251b9917994ddd582a5f3d053fc999fdc5b3efb",
+          "message": "test(benchmarks): measure [CreatedAt] and [ModifiedAt] without audit rows (#812)\n\n* test(benchmarks): measure [CreatedAt] and [ModifiedAt] without audit rows (#811)\n\nPer save, in-memory SQLite, net10.0, i7-14700HX pinned to two fast cores. 10th-percentile time of 40\ninterleaved rounds; the range covers two runs.\n\n| Save | Rows | No auditing | Timestamps only | Timestamps + full audit |\n|---|---|---|---|---|\n| Insert | 1 | 248-259 us | 1.04-1.05x | 5.7-5.8x |\n| Insert | 10 | 545-609 us | 1.01-1.11x | 6.7-7.1x |\n| Insert | 50 | 1387-1818 us | 1.10x | 9.7-10.0x |\n| Update | 1 | 232-263 us | 1.10x | 5.0-5.6x |\n| Update | 10 | 455-456 us | 1.08-1.10x | 5.6x |\n| Update | 50 | 1150-1402 us | 1.13-1.16x | 6.5-7.0x |\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test(benchmarks): run the timestamp benchmark on SQL Server too (#811)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T22:10:54-05:00",
+          "tree_id": "f5734f6f3eb825be0b1cdb618561980931f7b398",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4251b9917994ddd582a5f3d053fc999fdc5b3efb"
+        },
+        "date": 1798687188645,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 5040175,
+            "unit": "ns",
+            "range": "± 47563.46441334987"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 42097435,
+            "unit": "ns",
+            "range": "± 12590414.135501541"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6156240.5,
+            "unit": "ns",
+            "range": "± 96797.74441070412"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 66686402.666666664,
+            "unit": "ns",
+            "range": "± 6793583.211237596"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 10255756.5,
+            "unit": "ns",
+            "range": "± 6677383.638723403"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 47112313.166666664,
+            "unit": "ns",
+            "range": "± 1395837.750774184"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 20549273.5,
+            "unit": "ns",
+            "range": "± 2353072.8206351795"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 242994028,
+            "unit": "ns",
+            "range": "± 132635249.24539652"
           }
         ]
       }
