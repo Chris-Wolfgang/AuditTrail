@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798664453818,
+  "lastUpdate": 1798687203502,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Benchmarks": [
@@ -24684,6 +24684,138 @@ window.BENCHMARK_DATA = {
             "value": 20758134.790697675,
             "unit": "ns",
             "range": "± 8037657.72417042"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4251b9917994ddd582a5f3d053fc999fdc5b3efb",
+          "message": "test(benchmarks): measure [CreatedAt] and [ModifiedAt] without audit rows (#812)\n\n* test(benchmarks): measure [CreatedAt] and [ModifiedAt] without audit rows (#811)\n\nPer save, in-memory SQLite, net10.0, i7-14700HX pinned to two fast cores. 10th-percentile time of 40\ninterleaved rounds; the range covers two runs.\n\n| Save | Rows | No auditing | Timestamps only | Timestamps + full audit |\n|---|---|---|---|---|\n| Insert | 1 | 248-259 us | 1.04-1.05x | 5.7-5.8x |\n| Insert | 10 | 545-609 us | 1.01-1.11x | 6.7-7.1x |\n| Insert | 50 | 1387-1818 us | 1.10x | 9.7-10.0x |\n| Update | 1 | 232-263 us | 1.10x | 5.0-5.6x |\n| Update | 10 | 455-456 us | 1.08-1.10x | 5.6x |\n| Update | 50 | 1150-1402 us | 1.13-1.16x | 6.5-7.0x |\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* test(benchmarks): run the timestamp benchmark on SQL Server too (#811)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T22:10:54-05:00",
+          "tree_id": "f5734f6f3eb825be0b1cdb618561980931f7b398",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/4251b9917994ddd582a5f3d053fc999fdc5b3efb"
+        },
+        "date": 1798687201852,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 1)",
+            "value": 634762.6304347826,
+            "unit": "ns",
+            "range": "± 54988.06006566331"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 1)",
+            "value": 1816713.1097560977,
+            "unit": "ns",
+            "range": "± 155962.3851493541"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 1)",
+            "value": 823444,
+            "unit": "ns",
+            "range": "± 17848.87889103029"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 1)",
+            "value": 2934051.9285714286,
+            "unit": "ns",
+            "range": "± 28061.51095077846"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 1)",
+            "value": 782718.3444444444,
+            "unit": "ns",
+            "range": "± 59896.65734988066"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 1)",
+            "value": 2216388.265957447,
+            "unit": "ns",
+            "range": "± 199509.6864762137"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 10)",
+            "value": 1365955.142857143,
+            "unit": "ns",
+            "range": "± 10615.675155941966"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 10)",
+            "value": 9292407.373626374,
+            "unit": "ns",
+            "range": "± 660169.8874490927"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 10)",
+            "value": 2654561.2666666666,
+            "unit": "ns",
+            "range": "± 26991.58034188404"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 10)",
+            "value": 18704185.81,
+            "unit": "ns",
+            "range": "± 4966844.491946644"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 10)",
+            "value": 2057673.5,
+            "unit": "ns",
+            "range": "± 17050.665721269113"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 10)",
+            "value": 14244653.63,
+            "unit": "ns",
+            "range": "± 3733720.020398782"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_without_audit(BatchSize: 50)",
+            "value": 6189541.627659574,
+            "unit": "ns",
+            "range": "± 437962.163552824"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Insert_with_audit(BatchSize: 50)",
+            "value": 22743289.27,
+            "unit": "ns",
+            "range": "± 11869387.889924841"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_without_audit(BatchSize: 50)",
+            "value": 13856097.166666666,
+            "unit": "ns",
+            "range": "± 1463980.1556107178"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.Lifecycle_with_audit(BatchSize: 50)",
+            "value": 23488012.386363637,
+            "unit": "ns",
+            "range": "± 6792702.0161604555"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_without_audit(BatchSize: 50)",
+            "value": 9103206.737373738,
+            "unit": "ns",
+            "range": "± 1567842.9285383488"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.SaveChangesBenchmarks.MixedStates_per_save_with_audit(BatchSize: 50)",
+            "value": 20228991,
+            "unit": "ns",
+            "range": "± 6651312.44795494"
           }
         ]
       }
