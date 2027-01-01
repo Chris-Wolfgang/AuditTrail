@@ -28,3 +28,8 @@ You'll see the header with `userId = svc-orders` and `onBehalfOfUserId = steve`.
 The `X-User` header is a demo shortcut — a real app would resolve the acting
 user from `HttpContext.User` after authentication. See
 [`HttpContextAuditUserProvider`](./HttpContextAuditUserProvider.cs).
+
+That file is this example's own small provider, written to show the interface. For a real
+ASP.NET Core app, the `Wolfgang.AuditTrail.AspNetCore` package ships a provider of the same
+name that reads the signed-in user's claims; register it with
+`services.AddHttpContextAuditUser()`.

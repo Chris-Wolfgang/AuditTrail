@@ -12,9 +12,9 @@
       (no PackAsTool) — so `dotnet pack`ing it would produce a broken library-
       style package and fail the release smoke test. The CLI's distribution
       model (dotnet tool vs. GitHub-Release self-contained binaries) is decided
-      separately; until then it's built from source. The 3 library packages
-      (Abstractions / EFCore / TestKit.Xunit) and the Npgsql add-on are the
-      NuGet deliverables.
+      separately; until then it's built from source. The five library packages
+      (Abstractions / EFCore / TestKit.Xunit and the Npgsql and AspNetCore
+      add-ons) are the NuGet deliverables.
     -->
     <IsPackable>false</IsPackable>
     <Authors>Chris Wolfgang</Authors>
