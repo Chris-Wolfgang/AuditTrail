@@ -167,11 +167,39 @@ public sealed class AuditCaptureBulkInsertTests : IDisposable
 
         await using (var ctx = CreateContext(options, writer))
         {
+            for (var i = 0; i < 25; i++)
+            {
+                ctx.Customers.Add(new Customer { Name = $"C{i}", Email = $"c{i}@x.com" });
+            }
+
+            await ctx.SaveChangesAsync();
+        }
+
+        Assert.Equal(0, writer.CanHandleCallCount);
+        Assert.Equal(0, writer.WriteAsyncCallCount);
+    }
+
+
+
+    [Fact]
+    public async Task The_threshold_counts_headers_not_detail_rows()
+    {
+        // One inserted customer is one header with several detail rows. A threshold of 2
+        // must not be reached by the details.
+        var options = NewOptions(threshold: 2);
+        var writer = new RecordingBulkWriter { CanHandleResult = true };
+
+        await using (var ctx = CreateContext(options, writer))
+        {
             ctx.Customers.Add(new Customer { Name = "A", Email = "a@x.com" });
             await ctx.SaveChangesAsync();
         }
 
         Assert.Equal(0, writer.WriteAsyncCallCount);
+
+        await using var verify = CreateContext(options, bulkWriter: null);
+        var header = Assert.Single(await verify.Set<AuditHeader>().Include(h => h.Details).ToListAsync());
+        Assert.True(header.Details.Count >= 2);
     }
 
 
@@ -186,7 +214,13 @@ public sealed class AuditCaptureBulkInsertTests : IDisposable
 
         public IReadOnlyList<AuditHeader>? LastHeaders { get; private set; }
 
-        public bool CanHandle(DbContext context) => CanHandleResult;
+        public int CanHandleCallCount { get; private set; }
+
+        public bool CanHandle(DbContext context)
+        {
+            CanHandleCallCount++;
+            return CanHandleResult;
+        }
 
         public void Write(DbContext context, IReadOnlyList<AuditHeader> headers)
         {
