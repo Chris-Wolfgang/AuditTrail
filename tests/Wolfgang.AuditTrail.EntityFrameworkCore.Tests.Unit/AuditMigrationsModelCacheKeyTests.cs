@@ -1,4 +1,5 @@
 #if NET8_0_OR_GREATER
+using Microsoft.EntityFrameworkCore;
 using Wolfgang.AuditTrail.Schema;
 using Xunit;
 
@@ -45,13 +46,52 @@ public class AuditMigrationsModelCacheKeyTests
     [Fact]
     public void Property_getters_return_constructor_values()
     {
-        var key = new AuditMigrationsModelCacheKey(typeof(AuditMigrationsDbContext), DesignTime: true, Schema: "s", HeaderTableName: "h", DetailTableName: "d");
+        var key = new AuditMigrationsModelCacheKey(typeof(AuditMigrationsDbContext), DesignTime: true, Schema: "s", HeaderTableName: "h", DetailTableName: "d", SparseOccurredAtUtc: true);
 
         Assert.Equal(typeof(AuditMigrationsDbContext), key.ContextType);
         Assert.True(key.DesignTime);
         Assert.Equal("s", key.Schema);
         Assert.Equal("h", key.HeaderTableName);
         Assert.Equal("d", key.DetailTableName);
+        Assert.True(key.SparseOccurredAtUtc);
+    }
+
+
+
+    [Fact]
+    public void Keys_that_differ_only_in_the_sparse_flag_are_not_equal()
+    {
+        var a = new AuditMigrationsModelCacheKey(typeof(AuditMigrationsDbContext), DesignTime: false, Schema: null, HeaderTableName: "H", DetailTableName: "D", SparseOccurredAtUtc: false);
+        var b = new AuditMigrationsModelCacheKey(typeof(AuditMigrationsDbContext), DesignTime: false, Schema: null, HeaderTableName: "H", DetailTableName: "D", SparseOccurredAtUtc: true);
+
+        Assert.NotEqual(a, b);
+    }
+
+
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_factory_puts_the_sparse_option_of_the_context_in_the_key(bool sparse)
+    {
+        var auditOptions = new AuditOptions
+        {
+            ValueSerializer = new Wolfgang.AuditTrail.Serializers.StringAuditValueSerializer(),
+            EntityKeySerializer = new Wolfgang.AuditTrail.Serializers.PipeDelimitedEntityKeySerializer(),
+        };
+        var dbOptions = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<AuditMigrationsDbContext>()
+            .UseSqlite("DataSource=:memory:")
+            .Options;
+        using var context = new AuditMigrationsDbContext
+        (
+            dbOptions,
+            auditOptions,
+            new AuditMigrationsOptions { SparseOccurredAtUtc = sparse }
+        );
+
+        var key = (AuditMigrationsModelCacheKey)new AuditMigrationsModelCacheKeyFactory().Create(context, designTime: false);
+
+        Assert.Equal(sparse, key.SparseOccurredAtUtc);
     }
 
 
