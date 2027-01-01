@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -85,7 +86,7 @@ public static class DbContextOptionsBuilderExtensions
         var userProvider = ResolveUserProvider(serviceProvider);
         var options = serviceProvider.GetRequiredService<AuditOptions>();
         var bulkWriter = serviceProvider.GetService<IAuditBulkWriter>();
-        var rowsWrittenHooks = serviceProvider.GetServices<IAuditRowsWrittenHook>();
+        var rowsWrittenHooks = ResolveRowsWrittenHooks(serviceProvider);
 
         var timeProvider = serviceProvider.GetService<TimeProvider>();
 
@@ -115,6 +116,30 @@ public static class DbContextOptionsBuilderExtensions
                 "AddDbContextPool and AddDbContextFactory build the context options once from the root " +
                 "provider, so a provider registered as scoped cannot be used there; have the provider read " +
                 "the current user when GetCurrentUser() is called (for example through an accessor) instead.",
+                exception
+            );
+        }
+    }
+
+
+
+    // The same root-provider rule as ResolveUserProvider, for hooks registered as scoped.
+    private static IAuditRowsWrittenHook[] ResolveRowsWrittenHooks(IServiceProvider serviceProvider)
+    {
+        try
+        {
+            return serviceProvider
+                .GetServices<IAuditRowsWrittenHook>()
+                .ToArray();
+        }
+        catch (InvalidOperationException exception)
+        {
+            throw new InvalidOperationException
+            (
+                $"Could not resolve the registered {nameof(IAuditRowsWrittenHook)} services: {exception.Message} " +
+                "Register a hook as a singleton. AddDbContextPool and AddDbContextFactory build the context " +
+                "options once from the root provider, so a hook registered as scoped cannot be used there; " +
+                "a hook reaches the saving context through AuditRowsWrittenEventData.DbContext instead.",
                 exception
             );
         }
