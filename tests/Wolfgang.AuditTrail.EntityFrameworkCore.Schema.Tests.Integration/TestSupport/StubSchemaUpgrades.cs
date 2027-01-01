@@ -18,7 +18,7 @@ namespace Wolfgang.AuditTrail.EntityFrameworkCore.Schema.Tests.Integration.TestS
 /// <summary>
 /// Stand-in for the shipping <c>AuditSchemaUpgrades</c>, supplying a synthetic
 /// version sequence so the upgrade path can be driven against a real database
-/// before a second production schema version exists. Everything below this
+/// whatever schema versions the library ships. Everything below this
 /// seam is production code: the real version store, the real transaction, and
 /// the provider's own migrations SQL generator.
 /// </summary>
@@ -271,7 +271,7 @@ internal sealed class StubSchemaUpgrades : IAuditSchemaUpgrades
 
 
     /// <summary>
-    /// A step shaped like the one #344 will ship: one nullable <c>bigint</c>
+    /// A step shaped like a typical shipped one: one nullable <c>bigint</c>
     /// column added to whichever table the model says holds the audit headers.
     /// </summary>
     public static IReadOnlyList<MigrationOperation> AddHeaderColumn(AuditSchemaUpgradeContext context, string name)

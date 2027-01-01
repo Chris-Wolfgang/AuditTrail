@@ -186,29 +186,9 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
 
 
     /// <summary>
-    /// The convergence guarantee: a database that was installed at version 1
-    /// and upgraded step by step must end up with exactly the schema a fresh
-    /// install of the current version produces.
+    /// The script a dry run prints, applied by hand to an empty database, leaves it at the
+    /// current schema version.
     /// </summary>
-    /// <remarks>
-    /// <para>
-    /// This is what keeps the explicit upgrade steps in
-    /// <see cref="AuditSchemaUpgrades"/> honest. Install is a model diff, so the
-    /// model defines the current shape; an upgrade step is hand-written, so
-    /// nothing else checks that its column type, default, or index name agrees
-    /// with what the model would have produced. Here both paths are run against
-    /// a real database on this provider and their schemas are compared after
-    /// scaffolding, so a step that drifts from the model -- on any provider, in
-    /// any facet the DDL carries -- fails this fact.
-    /// </para>
-    /// <para>
-    /// The version-1 database comes from <see cref="FrozenInstallScripts"/>,
-    /// the DDL the version-1 build actually emitted, not from a reconstruction.
-    /// The library installs version 2, so the fact proves the version-1 to 2
-    /// upgrade converges on a fresh install; the replay itself is also
-    /// what validates the frozen script in the first place.
-    /// </para>
-    /// </remarks>
     [Fact]
     public async Task Applying_the_dry_run_install_script_leaves_the_schema_current()
     {
@@ -253,6 +233,30 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
 
 
 
+    /// <summary>
+    /// The convergence guarantee: a database that was installed at version 1
+    /// and upgraded step by step must end up with exactly the schema a fresh
+    /// install of the current version produces.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This is what keeps the explicit upgrade steps in
+    /// <see cref="AuditSchemaUpgrades"/> honest. Install is a model diff, so the
+    /// model defines the current shape; an upgrade step is hand-written, so
+    /// nothing else checks that its column type, default, or index name agrees
+    /// with what the model would have produced. Here both paths are run against
+    /// a real database on this provider and their schemas are compared after
+    /// scaffolding, so a step that drifts from the model -- on any provider, in
+    /// any facet the DDL carries -- fails this fact.
+    /// </para>
+    /// <para>
+    /// The version-1 database comes from <see cref="FrozenInstallScripts"/>,
+    /// the DDL the version-1 build actually emitted, not from a reconstruction.
+    /// The library installs its latest version, so the fact proves the whole
+    /// upgrade chain from version 1 converges on a fresh install; the replay itself is also
+    /// what validates the frozen script in the first place.
+    /// </para>
+    /// </remarks>
     [Fact]
     public async Task RunAsync_on_a_replayed_v1_database_converges_on_a_fresh_install()
     {
@@ -282,8 +286,8 @@ public abstract class AuditSchemaMigratorIntegrationTestsBase
     /// altered and that the data survived, rather than trusting the version row.
     /// </summary>
     /// <remarks>
-    /// The library ships one schema version, so the step comes from
-    /// <see cref="StubSchemaUpgrades"/>. Everything it drives is production
+    /// The step comes from <see cref="StubSchemaUpgrades"/>, so the test does not depend on
+    /// which schema versions the library ships. Everything it drives is production
     /// code, including the provider's own migrations SQL generator.
     /// </remarks>
     [Fact]
