@@ -658,7 +658,8 @@ jobs:
         # 7.0.x above is what the tool needs to launch.
         shell: pwsh
         run: |
-          dotnet tool install --global dotnet-project-licenses --version 2.7.1
+          # Version from .config/dotnet-tools.json, as in license-audit.yaml.
+          dotnet tool install --global dotnet-project-licenses --version ((Get-Content .config/dotnet-tools.json -Raw | ConvertFrom-Json).tools.'dotnet-project-licenses'.version)
           ./scripts/third-party-notices.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'third-party-notices')
 
       - name: Pack NuGet packages

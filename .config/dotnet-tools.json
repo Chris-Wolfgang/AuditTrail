@@ -57,6 +57,13 @@
         "coyote"
       ],
       "rollForward": true
+    },
+    "dotnet-project-licenses": {
+      "version": "2.7.1",
+      "commands": [
+        "dotnet-project-licenses"
+      ],
+      "rollForward": true
     }
   }
 }
