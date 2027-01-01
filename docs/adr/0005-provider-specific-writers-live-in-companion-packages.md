@@ -1,6 +1,8 @@
 # 0005 — Provider-specific bulk writers live in companion packages, never core
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2027-01-01: the packaging decision stands, but since 0.6.0 all
+  packages share one version and are released together (#636), so the statements below about an
+  independent release cadence or independent versioning no longer hold.
 - **Date:** 2026-08-27
 - **Deciders:** Chris Wolfgang
 
