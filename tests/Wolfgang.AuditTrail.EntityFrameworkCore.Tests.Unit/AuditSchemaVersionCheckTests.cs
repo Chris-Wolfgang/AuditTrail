@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Wolfgang.AuditTrail.Entities;
 using Wolfgang.AuditTrail.Schema;
 using Wolfgang.AuditTrail.Serializers;
@@ -179,7 +180,16 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
     {
         await InstallAsync(recordedVersion: AuditSchemaConstants.LatestSchemaVersion);
 
-        await using (var context = CreateContext())
+        // The check is remembered per model. A model cache of its own keeps the two contexts
+        // on one model: EF Core's shared cache has a size limit and may not keep it once the
+        // other tests' models fill it.
+        using var modelCache = new MemoryCache(new MemoryCacheOptions());
+        var options = new DbContextOptionsBuilder<TestDbContext>()
+            .UseSqlite(_connectionString)
+            .UseMemoryCache(modelCache)
+            .Options;
+
+        await using (var context = new TestDbContext(options, new StaticAuditUserProvider("check-user"), _options))
         {
             context.Customers.Add(new Customer { Name = "Alice" });
             await context.SaveChangesAsync();
@@ -188,7 +198,7 @@ public sealed class AuditSchemaVersionCheckTests : IDisposable
         // Not re-read: a later version change is not seen until the process restarts.
         await SetRecordedVersionAsync(1);
 
-        await using (var context = CreateContext())
+        await using (var context = new TestDbContext(options, new StaticAuditUserProvider("check-user"), _options))
         {
             context.Customers.Add(new Customer { Name = "Bob" });
             context.SaveChanges();

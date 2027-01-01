@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Wolfgang.AuditTrail.Entities;
 using Wolfgang.AuditTrail.Internal;
 using Wolfgang.AuditTrail.Serializers;
@@ -47,9 +48,17 @@ public sealed class AuditEntityPlanTests : IDisposable
     [Fact]
     public async Task Contexts_of_the_same_model_share_one_plan_per_entity_type()
     {
-        await using var first = CreateTestContext();
-        await using var second = CreateTestContext();
+        // A model cache of its own: EF Core's shared one has a size limit, and once the other
+        // tests' models fill it, it may not keep this model, so the two contexts would each build one.
+        using var modelCache = new MemoryCache(new MemoryCacheOptions());
+        var options = new DbContextOptionsBuilder<TestDbContext>()
+            .UseSqlite(_connection)
+            .UseMemoryCache(modelCache)
+            .Options;
+        await using var first = new TestDbContext(options, new StaticAuditUserProvider("test-user"), _options);
+        await using var second = new TestDbContext(options, new StaticAuditUserProvider("test-user"), _options);
 
+        Assert.Same(first.Model, second.Model);
         Assert.Same
         (
             AuditEntityPlan.For(first.Model.FindEntityType(typeof(Customer))!),
