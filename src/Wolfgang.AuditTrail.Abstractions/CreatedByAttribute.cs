@@ -8,8 +8,9 @@ namespace Wolfgang.AuditTrail;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The property must be a mapped <see cref="string"/> on the entity itself. Any other use fails
-/// the context's first save. The value is <see cref="AuditUser.UserId"/>, as the registered
+/// The property must be a mapped <see cref="string"/> on the entity itself. Any other mapped
+/// property fails the context's first save. A property EF Core does not map
+/// (<c>[NotMapped]</c>, or ignored in the model) is not checked and is never set. The value is <see cref="AuditUser.UserId"/>, as the registered
 /// <see cref="IAuditUserProvider"/> returns it, so it matches the audit trail's own user column.
 /// A save that has a property to stamp fails when the provider returns no user.
 /// </para>
