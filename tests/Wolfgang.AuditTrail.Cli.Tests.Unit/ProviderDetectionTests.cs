@@ -18,25 +18,11 @@ public class ProviderDetectionTests
     [InlineData("Server=sql01;Database=orders.db;Integrated Security=true",            "SqlServer")]
     [InlineData("Data Source=:memory:",                                                "Sqlite")]
     [InlineData("Data Source=app.sqlite3",                                             "Sqlite")]
+    // Other spellings of a PostgreSQL or SQLite string, which must not be taken for SQL Server (#843).
+    [InlineData("Server=pg01;Port=5432;Database=orders;User Id=app;Password=x",        "PostgreSql")]
+    [InlineData("Host=pg01;Database=orders",                                           "PostgreSql")]
+    [InlineData("Data Source=file:audit?mode=memory&cache=shared",                     "Sqlite")]
     public async Task The_provider_is_detected_from_the_connection_string_keys(string connectionString, string expectedName)
-    {
-        var runner = new CapturingMigrateRunner();
-        using var console = new StringConsole();
-        var migrate = new Migrate { ConnectionString = connectionString };
-
-        var exit = await migrate.OnExecuteAsync(console, NullLogger<Migrate>.Instance, runner, CancellationToken.None);
-
-        Assert.Equal(ExitCode.Success, exit);
-        Assert.Equal(expectedName, runner.CapturedOptions!.Provider.ToString());
-    }
-
-
-
-    [Theory]
-    [InlineData("Server=pg01;Port=5432;Database=orders;User Id=app;Password=x", "PostgreSql")]
-    [InlineData("Host=pg01;Database=orders",                                    "PostgreSql")]
-    [InlineData("Data Source=file:audit?mode=memory&cache=shared",              "Sqlite")]
-    public async Task A_PostgreSQL_or_SQLite_string_in_another_spelling_is_not_taken_for_SQL_Server(string connectionString, string expectedName)
     {
         var runner = new CapturingMigrateRunner();
         using var console = new StringConsole();
