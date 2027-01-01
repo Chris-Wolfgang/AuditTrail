@@ -154,10 +154,16 @@ public sealed class AuditSaveModeTests : IDisposable
         }
 
         // The second pass reads back what the database set, so the audit row holds it.
+        // The rowversion row is the exception: SQLite sets no rowversion, so for it only
+        // the save count, the key and the application-set Label are checked.
         var (key, column, value) = Expected(entity);
         var header = await ReadHeaderAsync();
         Assert.Equal(2, _counter.Saves);
         Assert.Equal((key, value), (header.EntityKey, header.Details.Single(d => string.Equals(d.ColumnName, column, StringComparison.Ordinal)).ValueText));
+        if (entity is Versioned versioned)
+        {
+            Assert.Null(versioned.Version);
+        }
     }
 
 
@@ -633,7 +639,7 @@ public sealed class AuditSaveModeTests : IDisposable
         Tally t => (Invariant(t.TallyId)!, "Label", t.Label),
         Flavoured f => (f.FlavouredId.ToString(), "Flavour", f.Flavour),
         Doubled d => (d.DoubledId.ToString(), "Twice", Invariant(d.Twice)),
-        Versioned v => (v.VersionedId.ToString(), "Label", v.Version is null ? v.Label : "set"),
+        Versioned v => (v.VersionedId.ToString(), "Label", v.Label),
         _ => (((TallyLine)entity).TallyLineId.ToString(), "TallyId", Invariant(((TallyLine)entity).TallyId)),
     };
 
