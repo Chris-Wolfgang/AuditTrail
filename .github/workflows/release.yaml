@@ -156,11 +156,50 @@ jobs:
     needs: verify-release-commit
     runs-on: windows-latest
     if: github.repository != 'Chris-Wolfgang/repo-template'
+    outputs:
+      docs-as-latest: ${{ steps.docs-latest.outputs.deploy-as-latest }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # The docs site's root and versions/latest/ follow the newest STABLE release. A
+      # prerelease tag, or a patch to an older line, still gets its own versions/<tag>/
+      # folder but must not replace them (build-all-versions.yaml picks latest the same way).
+      - name: Decide whether these docs become the site's latest
+        id: docs-latest
+        shell: pwsh
+        env:
+          RELEASE_TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $stable = '^v\.?(\d+)\.(\d+)\.(\d+)$'
+          function ConvertTo-StableVersion([string]$Tag) {
+            if ($Tag -match $stable) { [version]::new([int]$Matches[1], [int]$Matches[2], [int]$Matches[3]) }
+          }
+
+          $latest = 'false'
+          $mine = ConvertTo-StableVersion $env:RELEASE_TAG_NAME
+          if ($null -eq $mine) {
+            Write-Host "$env:RELEASE_TAG_NAME is not a stable vX.Y.Z tag: its docs will not become latest."
+          } else {
+            $refs = git ls-remote --tags --refs origin 'v*'
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Could not list the repository's tags."
+              exit 1
+            }
+            $newer = @($refs |
+              ForEach-Object { ConvertTo-StableVersion (($_ -split 'refs/tags/', 2)[1]) } |
+              Where-Object { $_ -gt $mine })
+            if ($newer.Count -eq 0) {
+              $latest = 'true'
+            } else {
+              Write-Host "A newer stable release exists ($(($newer | Sort-Object -Descending)[0])): these docs will not become latest."
+            }
+          }
+
+          Write-Host "deploy-as-latest=$latest"
+          "deploy-as-latest=$latest" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Validate release tag matches csproj version
         shell: pwsh
@@ -1027,6 +1066,7 @@ jobs:
     uses: ./.github/workflows/docfx.yaml  # zizmor: ignore[self-repository]
     with:
       version: ${{ github.ref_name }}
+      deploy_as_latest: ${{ needs.validate-release.outputs.docs-as-latest == 'true' }}
 
   # Attach NuGet packages, provenance and coverage report to the GitHub Release,
   # then publish it. The release is always a DRAFT while assets are attached - either
