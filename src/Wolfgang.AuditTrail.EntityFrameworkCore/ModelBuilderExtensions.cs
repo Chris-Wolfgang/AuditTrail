@@ -115,6 +115,11 @@ public static class ModelBuilderExtensions
         var property = builder.Property(h => h.AuditSeq).ValueGeneratedOnAdd();
         var index    = builder.HasIndex(h => h.AuditSeq);
 
+        // The database numbers each row. A value already on the object (a header imported
+        // from another store carries that store's number) is never sent, so it cannot
+        // collide with, or get ahead of, this store's own numbering.
+        property.Metadata.SetBeforeSaveBehavior(Microsoft.EntityFrameworkCore.Metadata.PropertySaveBehavior.Ignore);
+
         if (model.FindAnnotation(SqlServerModelMarker) is not null)
         {
             var schema = string.IsNullOrWhiteSpace(options.Schema) ? null : options.Schema;

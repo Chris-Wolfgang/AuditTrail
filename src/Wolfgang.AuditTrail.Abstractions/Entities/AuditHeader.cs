@@ -22,7 +22,8 @@ public class AuditHeader
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Never set it: the database numbers each new row. After a save it holds the stored value,
+    /// Never set it: the database numbers each new row, and a value set before an insert is
+    /// ignored. After a save it holds the stored value,
     /// except on SQLite, where a trigger numbers the row after the insert and the saved object
     /// keeps 0 (query the row for its number). Rows written by a bulk writer keep 0 in memory.
     /// </para>

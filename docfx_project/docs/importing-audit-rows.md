@@ -72,7 +72,8 @@ Before adding a header, skip it if its `HeaderId` is already in the table. A ret
 writes nothing twice.
 
 `AuditDetail.DetailId` is the exception. It is a database-generated identity, so leave it at `0` on imported
-details and let this store assign it. Set `HeaderId` on each detail, or add the details to the header's
+details and let this store assign it. `AuditHeader.AuditSeq` is this store's own insert order: the source's
+value is ignored on insert and this store numbers the row. Set `HeaderId` on each detail, or add the details to the header's
 `Details` collection, to link it to its header.
 
 ## Times
