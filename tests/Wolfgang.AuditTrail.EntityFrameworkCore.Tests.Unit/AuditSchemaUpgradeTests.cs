@@ -440,7 +440,7 @@ public sealed class AuditSchemaUpgradeTests : IDisposable
 
         await using (var context = CreateContext())
         {
-            await Assert.ThrowsAnyAsync<Exception>(
+            await Assert.ThrowsAsync<SqliteException>(
                 async () => await AuditSchemaMigrator.RunAsync(context, upgrades, dryRun: false, CancellationToken.None));
         }
 
