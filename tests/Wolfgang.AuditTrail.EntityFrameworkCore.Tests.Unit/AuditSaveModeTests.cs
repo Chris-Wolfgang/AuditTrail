@@ -289,7 +289,8 @@ public sealed class AuditSaveModeTests : IDisposable
         await using (var context = Create(interceptor, appGeneratedOnly: true))
         {
             context.Add(new Note { Text = "kept pending" });
-            await Assert.ThrowsAnyAsync<Exception>(() => SaveAsync(context, useAsync));
+            var exception = await Assert.ThrowsAsync<DbUpdateException>(() => SaveAsync(context, useAsync));
+            Assert.IsType<InvalidOperationException>(exception.InnerException);
 
             Assert.Equal((0, 0), await CountsAsync());
             AssertNoAuditRowsTracked(context);

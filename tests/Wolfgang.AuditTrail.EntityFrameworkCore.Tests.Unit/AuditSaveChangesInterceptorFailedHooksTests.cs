@@ -34,7 +34,7 @@ public class AuditSaveChangesInterceptorFailedHooksTests
         await using var ctx = fixture.CreateContext();
 
         ctx.Customers.Add(new Customer { Name = "Trigger", Email = "t@example.com" });
-        await Assert.ThrowsAnyAsync<Exception>(() => ctx.SaveChangesAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => ctx.SaveChangesAsync());
 
         // The failed customer is still pending (#586 restores the tracker), so detach
         // it: the retry should write only the new customer.
@@ -63,7 +63,7 @@ public class AuditSaveChangesInterceptorFailedHooksTests
         using var ctx = fixture.CreateContext();
 
         ctx.Customers.Add(new Customer { Name = "Trigger", Email = "t@example.com" });
-        Assert.ThrowsAny<Exception>(() => ctx.SaveChanges());
+        Assert.Throws<InvalidOperationException>(() => ctx.SaveChanges());
 
         // The failed customer is still pending (#586 restores the tracker), so
         // detach it before the retry, as the async version above does.
