@@ -196,7 +196,11 @@ function Set-PrBase
 if (Invoke-Git @('status', '--porcelain')) { throw 'working tree is not clean; commit or stash first' }
 Invoke-Git @('fetch', '--prune', $Remote) | Out-Null
 
-foreach ($b in $Stack) { if (-not (Get-Sha "$Remote/$b")) { throw "branch $b not found on $Remote" } }
+# Get-Sha throws on a ref that does not resolve, so ask git directly to give the clearer message.
+foreach ($b in $Stack)
+{
+    if (-not (Invoke-Git @('rev-parse', '--verify', '--quiet', "$Remote/$b^{commit}") -AllowFailure)) { throw "branch $b not found on $Remote" }
+}
 
 # Snapshot every branch's tip BEFORE anything moves; these are the cut points and the push leases.
 $oldTip = @{}
