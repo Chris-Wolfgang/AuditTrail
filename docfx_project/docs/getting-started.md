@@ -86,6 +86,16 @@ public class AppDbContext : IdentityDbContext<AppUser>
 | Context inherits from `IdentityDbContext<TUser>` or another base | Model 2 (interceptor) |
 | `EnableRetryOnFailure` is enabled on the connection | Model 1 (the interceptor throws at runtime with retrying strategies) |
 
+### Transactions
+
+Both models write the audit rows in the same database transaction as the data. If you began a
+transaction on the context yourself (`Database.BeginTransaction`), the save joins it and the
+audit rows commit or roll back with it.
+
+An ambient `System.Transactions.TransactionScope` is not supported. A save does not look for
+one: it begins its own transaction, which EF Core refuses while an ambient transaction is
+active, so the save fails. Begin the transaction on the context instead.
+
 ### Who made the change (`IAuditUserProvider`)
 
 Every audit header records a user. The app decides where that user comes from: register an
