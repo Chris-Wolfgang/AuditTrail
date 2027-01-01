@@ -23,11 +23,10 @@ public class AuditSaveChangesInterceptorFailedHooksTests
     [Fact]
     public async Task SaveChangesFailedAsync_after_a_throwing_save_lets_the_next_save_succeed()
     {
-        // The interceptor uses a per-context state bag. If the failure path
-        // doesn't clear it, a subsequent SaveChanges on the same context would
-        // surface "audit already in progress" / a stale pending list. Drives
-        // the failure path by using a serializer that throws during Encode,
-        // then runs a clean save and asserts it wrote audit rows normally.
+        // The interceptor keeps its state for a save in a per-context bag, and the
+        // failure path must leave the context usable. Drives the failure path with a
+        // serializer that throws during Encode, then runs a clean save on the same
+        // context and asserts it wrote audit rows normally.
         var failing = new FailingAuditValueSerializer();
         using var fixture = new InterceptorFixture();
         fixture.Options.ValueSerializer = failing;
@@ -37,7 +36,8 @@ public class AuditSaveChangesInterceptorFailedHooksTests
         ctx.Customers.Add(new Customer { Name = "Trigger", Email = "t@example.com" });
         await Assert.ThrowsAnyAsync<Exception>(() => ctx.SaveChangesAsync());
 
-        // Detach any tracked entities so they don't re-throw on the next save.
+        // The failed customer is still pending (#586 restores the tracker), so detach
+        // it: the retry should write only the new customer.
         ctx.ChangeTracker.Clear();
 
         // Switch back to a working serializer and retry on the SAME context.
