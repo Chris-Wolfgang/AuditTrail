@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798764201494,
+  "lastUpdate": 1798764205854,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -16370,6 +16370,42 @@ window.BENCHMARK_DATA = {
             "value": 37532802.666666664,
             "unit": "ns",
             "range": "± 8963849.52219443"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a3480a45fb2fb4b2602b37584d9ddda3e66c6d1d",
+          "message": "chore: bump PackageValidationBaselineVersion to 0.7.0 (#817)\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T19:33:52-05:00",
+          "tree_id": "da395dbfc03d65bbac6669f3e643c8ce5fe26cf4",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/a3480a45fb2fb4b2602b37584d9ddda3e66c6d1d"
+        },
+        "date": 1798764204280,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 16080731.333333334,
+            "unit": "ns",
+            "range": "± 756132.8989220964"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: MySQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 86643556.66666667,
+            "unit": "ns",
+            "range": "± 3092074.064150846"
           }
         ]
       }
