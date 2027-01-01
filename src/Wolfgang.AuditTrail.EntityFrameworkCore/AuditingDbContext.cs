@@ -62,6 +62,7 @@ public abstract class AuditingDbContext : DbContext
     private bool _isAuditingSave;   // recursion guard for the audit-rows pass
     private EntityStamper? _timestamps;   // the current save's stamped times (#808) and users (#814)
     private bool _hooksRan;   // the current attempt reached the hooks, so what is pending is theirs
+    private bool _userEntriesAccepted;   // the current attempt accepted the user entries before its audit pass
 
 
 
@@ -398,7 +399,8 @@ public abstract class AuditingDbContext : DbContext
     private int SaveThroughStrategy(Guid auditTransactionId)
     {
         var strategy = Database.CreateExecutionStrategy();
-        var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
+        var snapshot = ChangeTrackerSnapshot.Capture(this);
+        var attempt  = new SaveAttempt(this, auditTransactionId, snapshot);
 
         int result;
         try
@@ -414,7 +416,10 @@ public abstract class AuditingDbContext : DbContext
         {
             // The audit pass saves without accepting, so a commit that failed for good
             // leaves its audit rows Added. Detach them, or a later save inserts them.
+            // The user's entries were accepted between the passes although the transaction
+            // rolled back: put them back as pending, or a later save writes nothing.
             UndoAuditPass(auditTransactionId);
+            RestoreAcceptedEntries(snapshot);
             throw;
         }
 
@@ -508,7 +513,8 @@ public abstract class AuditingDbContext : DbContext
     private async Task<int> SaveThroughStrategyAsync(Guid auditTransactionId, CancellationToken cancellationToken)
     {
         var strategy = Database.CreateExecutionStrategy();
-        var attempt  = new SaveAttempt(this, auditTransactionId, CaptureSnapshotIfRetrying(strategy));
+        var snapshot = ChangeTrackerSnapshot.Capture(this);
+        var attempt  = new SaveAttempt(this, auditTransactionId, snapshot);
 
         int result;
         try
@@ -527,6 +533,7 @@ public abstract class AuditingDbContext : DbContext
         {
             // See SaveThroughStrategy.
             UndoAuditPass(auditTransactionId);
+            RestoreAcceptedEntries(snapshot);
             throw;
         }
 
@@ -537,15 +544,17 @@ public abstract class AuditingDbContext : DbContext
 
 
     /// <summary>
-    /// A retrying strategy may run the save more than once, so the tracker's pending state
-    /// is recorded first and put back before every retry. A strategy that never retries
-    /// runs the save once and needs no snapshot.
+    /// After a save that failed for good: when the failed attempt got as far as accepting
+    /// the user's entries, puts them back in their pending state. A save whose user pass
+    /// failed left them pending already and is not touched.
     /// </summary>
-    private ChangeTrackerSnapshot? CaptureSnapshotIfRetrying(IExecutionStrategy strategy)
+    private void RestoreAcceptedEntries(ChangeTrackerSnapshot snapshot)
     {
-        return strategy.RetriesOnFailure
-            ? ChangeTrackerSnapshot.Capture(this)
-            : null;
+        if (_userEntriesAccepted)
+        {
+            _userEntriesAccepted = false;
+            snapshot.Restore(this);
+        }
     }
 
 
@@ -580,9 +589,11 @@ public abstract class AuditingDbContext : DbContext
     /// </remarks>
     private int SaveWithAuditInline(Guid transactionId)
     {
+        _userEntriesAccepted = false;
         var result = base.SaveChanges(acceptAllChangesOnSuccess: false);
         var pending = AuditCapture.CapturePending(this, _auditOptions);
         ChangeTracker.AcceptAllChanges();
+        _userEntriesAccepted = true;
 
         try
         {
@@ -620,11 +631,13 @@ public abstract class AuditingDbContext : DbContext
 
     private async Task<int> SaveWithAuditInlineAsync(Guid transactionId, CancellationToken cancellationToken)
     {
+        _userEntriesAccepted = false;
         var result = await base
             .SaveChangesAsync(acceptAllChangesOnSuccess: false, cancellationToken)
             .ConfigureAwait(false);
         var pending = AuditCapture.CapturePending(this, _auditOptions);
         ChangeTracker.AcceptAllChanges();
+        _userEntriesAccepted = true;
 
         try
         {
@@ -782,7 +795,7 @@ public abstract class AuditingDbContext : DbContext
     /// </summary>
     private sealed class SaveAttempt
     {
-        private readonly ChangeTrackerSnapshot? _snapshot;
+        private readonly ChangeTrackerSnapshot _snapshot;
         private bool _started;
 
 
@@ -791,7 +804,7 @@ public abstract class AuditingDbContext : DbContext
         (
             AuditingDbContext context,
             Guid transactionId,
-            ChangeTrackerSnapshot? snapshot
+            ChangeTrackerSnapshot snapshot
         )
         {
             Context = context;
@@ -818,7 +831,7 @@ public abstract class AuditingDbContext : DbContext
             if (_started)
             {
                 Context.UndoAuditPass(TransactionId);
-                _snapshot?.Restore(Context);
+                _snapshot.Restore(Context);
             }
 
             _started = true;
