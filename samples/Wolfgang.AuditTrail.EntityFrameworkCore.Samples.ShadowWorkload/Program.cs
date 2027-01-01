@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Wolfgang.AuditTrail;
 using Wolfgang.AuditTrail.Samples.ShadowWorkload;
@@ -171,14 +172,18 @@ static async Task<string> NewDatabaseAsync()
 
 static void DeleteDatabase(string dbPath)
 {
+    // A pooled connection keeps the file open after its context is disposed, and on
+    // Windows the delete then fails. Every context of this scenario is disposed by now.
+    SqliteConnection.ClearAllPools();
+
     try
     {
         File.Delete(dbPath);
     }
     catch (IOException)
     {
-        // Best-effort cleanup of a per-scenario temp SQLite file; a locked
-        // handle from a slow-to-dispose connection is not worth failing the run over.
+        // Best-effort cleanup of a per-scenario temp SQLite file; a handle something
+        // else still holds is not worth failing the run over.
     }
 }
 

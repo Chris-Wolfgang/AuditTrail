@@ -39,7 +39,8 @@ Ensure the following settings are enabled:
   - **Multi-developer repos:** 1+ approvals (recommended)
 - ✅ **Require status checks to pass before merging**
   - Required checks should include the following status check contexts (the set the
-    `main` ruleset requires; `scripts/Setup-BranchRuleset.ps1` creates it):
+    `main` ruleset requires; `scripts/Setup-BranchRuleset.ps1` creates it, and its
+    `$requiredChecks` list is the source of truth if the two ever differ):
     - "Detect .NET Projects"
     - "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate"
     - "Stage 2: Windows Tests (.NET 5.0-10.0, Framework 4.6.2-4.8.1)"
@@ -52,6 +53,11 @@ Ensure the following settings are enabled:
     - "Protected Files Guard"
     - "AOT smoke (linux-x64)"
     - "AOT smoke (linux-arm64)"
+    - "ReSharper InspectCode"
+    - "Reproducible build"
+    - "actionlint"
+    - "License audit"
+    - "Changelog Fragment Check"
 - ✅ **Require branches to be up to date before merging**
 - ✅ **Require conversation resolution before merging**
 - ✅ **Do not allow bypassing the above settings** (recommended, even for admins)

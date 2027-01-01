@@ -140,6 +140,38 @@ public sealed class AuditSchemaMigratorTests : IDisposable
 
 
     [Fact]
+    public async Task RunAsync_installs_when_the_version_table_exists_but_is_empty()
+    {
+        await using (var context = CreateContext())
+        {
+            await AuditSchemaMigrator.RunAsync(context);
+            await context.Database.ExecuteSqlRawAsync
+            (
+                $"""
+                DROP TABLE "AuditDetail";
+                DROP TABLE "AuditHeader";
+                DELETE FROM "{AuditSchemaConstants.VersionTableName}";
+                """
+            );
+        }
+
+        await using (var context = CreateContext())
+        {
+            await AuditSchemaMigrator.RunAsync(context);
+        }
+
+        var tables = await GetSqliteTableNamesAsync();
+        Assert.Contains("AuditHeader", tables, StringComparer.Ordinal);
+        Assert.Contains("AuditDetail", tables, StringComparer.Ordinal);
+
+        await using var verify = CreateContext();
+        var version = await verify.Set<AuditSchemaVersion>().SingleAsync();
+        Assert.Equal(AuditSchemaConstants.LatestSchemaVersion, version.Version);
+    }
+
+
+
+    [Fact]
     public async Task RunAsync_is_idempotent_when_called_twice()
     {
         await using (var first = CreateContext())
