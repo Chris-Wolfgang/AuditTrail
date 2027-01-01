@@ -315,7 +315,9 @@ public static class AuditSchemaMigrator
 
         if (!adopt)
         {
-            return GenerateInstallCommands(context)
+            // A version table with no row (recordedVersion is 0, not null) is already there:
+            // creating it again would fail this run and every later one.
+            return GenerateInstallCommands(context, includeVersionTable: recordedVersion is null)
                 .Concat(GenerateVersionStampCommands(context, installedVersion: 0, targetVersion))
                 .ToList();
         }
@@ -360,9 +362,14 @@ public static class AuditSchemaMigrator
 
 
     /// <summary>
-    /// Fresh install: diff the current model against nothing.
+    /// Fresh install: diff the current model against nothing. The version table is left
+    /// out when <paramref name="includeVersionTable"/> is false, because it already exists.
     /// </summary>
-    private static IReadOnlyList<MigrationCommand> GenerateInstallCommands(AuditMigrationsDbContext context)
+    private static IReadOnlyList<MigrationCommand> GenerateInstallCommands
+    (
+        AuditMigrationsDbContext context,
+        bool includeVersionTable
+    )
     {
         var differ       = context.GetService<IMigrationsModelDiffer>();
         var sqlGenerator = context.GetService<IMigrationsSqlGenerator>();
@@ -371,6 +378,19 @@ public static class AuditSchemaMigrator
         var operations = differ.GetDifferences(
             source: null,
             target: targetModel.GetRelationalModel());
+
+        if (!includeVersionTable)
+        {
+            var entityType = targetModel.FindEntityType(typeof(AuditSchemaVersion))!;
+            var table      = entityType.GetTableName()!;
+            var schema     = entityType.GetSchema();
+
+            operations = operations
+                .Where(o => o is not CreateTableOperation create
+                         || !string.Equals(create.Name, table, StringComparison.Ordinal)
+                         || !string.Equals(create.Schema, schema, StringComparison.Ordinal))
+                .ToList();
+        }
 
         return sqlGenerator.Generate(operations, targetModel);
     }
