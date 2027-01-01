@@ -334,7 +334,7 @@ public sealed class NpgsqlCopyAuditBulkWriterTests
 
 
 
-    /// <summary>A connection that is not an <see cref="Npgsql.NpgsqlConnection"/>, as a wrapper would be.</summary>
+    /// <summary>A connection that is not an <c>NpgsqlConnection</c>, as a wrapper would be.</summary>
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage(Justification = "Test double: CanHandle only looks at its type, so its members never run.")]
     private sealed class WrappingConnection : System.Data.Common.DbConnection
     {
