@@ -38,7 +38,7 @@ public class AuditSchemaInstallerDropTests
         }
 
         // After drop, the table is gone — selecting from it should throw SQLite's
-        // "no such table" (same pattern TableNotFoundIndicators matches on).
+        // "no such table".
         await using var verify = fixture.CreateContext();
         var ex = await Record.ExceptionAsync(async () =>
             await verify.Set<AuditHeader>().ToListAsync());
