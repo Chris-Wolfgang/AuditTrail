@@ -89,7 +89,7 @@ internal static class AuditTableCompressor
                     {
 #pragma warning disable EF1002 // Built from delimited model identifiers and fixed keywords; not user input.
                         return await state.Context.Database
-                            .ExecuteSqlRawAsync(state.Statement, ct)
+                            .ExecuteSqlRawAsync(RawSqlText.EscapeBraces(state.Statement), ct)
                             .ConfigureAwait(false);
 #pragma warning restore EF1002
                     },
