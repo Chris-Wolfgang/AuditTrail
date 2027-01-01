@@ -18,9 +18,16 @@ internal static class ExistingLocalTimeArbitrary
     /// <summary>Default <see cref="DateTime"/> arbitrary with nonexistent local times filtered out.</summary>
     /// <returns>The constrained arbitrary.</returns>
     public static Arbitrary<DateTime> DateTime() =>
-        ArbMap.Default
-            .ArbFor<DateTime>()
-            .Filter(value => Exists(value, TimeZoneInfo.Local));
+        Filtered(ArbMap.Default.ArbFor<DateTime>(), TimeZoneInfo.Local);
+
+
+
+    /// <summary>
+    /// The filter over a given source and zone, so a test can feed it a value known to
+    /// fall in a gap instead of waiting for a random one.
+    /// </summary>
+    internal static Arbitrary<DateTime> Filtered(Arbitrary<DateTime> source, TimeZoneInfo zone) =>
+        source.Filter(value => Exists(value, zone));
 
 
 
