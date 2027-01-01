@@ -8,9 +8,12 @@ A file belongs to the first area whose pattern it matches.
 
 | # | Area | Paths | Files | Lines (approx.) |
 |---|---|---|---|---|
-| 1 | src-examples-docs | `src/`, `examples/`, `samples/`, `benchmarks/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 155 | 11.8k |
-| 2 | tests | `tests/` | 144 | 13.5k |
-| 3 | ci-build | `.github/`, `scripts/`, `.githooks/`, `.config/`, and the root build and config files (`Directory.Build.*`, `.editorconfig`, `.globalconfig`, `BannedSymbols.txt`, `global.json`, `*.slnx*`, `coverlet.runsettings`, `.gitleaks*`, `.gitattributes`, `.gitignore`, `.template-version`, `zizmor.yml`) | 74 | 15.0k |
+| 1 | src-core | `src/Wolfgang.AuditTrail.EntityFrameworkCore/`, `src/Wolfgang.AuditTrail.Abstractions/` | 92 | 10.5k |
+| 2 | src-other-docs | the other `src/` projects (AspNetCore, Cli, Npgsql, TestKit.Xunit), `examples/`, `samples/`, `benchmarks/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 109 | 9.1k |
+| 3 | tests-unit-a | `tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit/` files sorted by name up to `AuditUserIdRequiredTests.cs` | 41 | 9.1k |
+| 4 | tests-unit-b | `tests/Wolfgang.AuditTrail.EntityFrameworkCore.Tests.Unit/` files from `AuditUserProviderTests.cs` on | 54 | 8.9k |
+| 5 | tests-other | every other project under `tests/` | 94 | 8.7k |
+| 6 | ci-build | `.github/`, `scripts/`, `.githooks/`, `.config/`, and the root build and config files (`Directory.Build.*`, `.editorconfig`, `.globalconfig`, `BannedSymbols.txt`, `global.json`, `*.slnx*`, `coverlet.runsettings`, `.gitleaks*`, `.gitattributes`, `.gitignore`, `.template-version`, `zizmor.yml`) | 76 | 15.7k |
 
 ## Invariants
 
@@ -41,3 +44,9 @@ A file belongs to the first area whose pattern it matches.
 | F8 | Serializer contract tests | TestKit.Xunit `AuditValueSerializerContractTests<TSut>` + `InMemoryAuditValueBuffer` + `ExistingLocalTimeArbitrary` → used by this repo's tests and by third-party serializers | I4 I10 |
 | F9 | Packaging and release | `Directory.Build.*` → pack (Abstractions, AspNetCore, EntityFrameworkCore, Npgsql, TestKit.Xunit; the Cli is `IsPackable=false`) → PublicAPI analyzers → package validation baseline → SourceLink / reproducible build / SBOM → `release.yaml` | I8 I9 I10 |
 | F10 | CI gates | `pr.yaml` stages, `build-pr.ps1`, `tfm-parity.ps1`, coverage, stryker, fuzz, AOT smoke, coyote, integration and shadow workloads, cross-platform differential, benchmarks, CodeQL / semgrep / zizmor / security scans | I10 I9 I7 |
+| F11 | Created/modified stamps | `[CreatedAt]` / `[ModifiedAt]` / `[CreatedBy]` / `[ModifiedBy]` and `TimestampBuilderExtensions` / `UserStampBuilderExtensions` → `StampAnnotation` → `StampPlan` (model check, first save) → `EntityStamper` (`TimeProvider`, `IAuditUserProvider` via `AuditCapture.GetRequiredUser`) before capture in `AuditingDbContext` and `AuditSaveChangesInterceptor` → restore on a failed save | I1 I2 I3 I5 |
+| F12 | Save mode and single pass | `AuditSaveMode` → `AuditSavePlanner.EnsureSinglePassModel` / `AuditEntityPlan` (store-generated members, per model) → `SinglePassAudit` vs the two-pass path → `ChangeTrackerSnapshot` restore on failure | I1 I2 I3 |
+| F13 | Audit sequence (`AuditSeq`) | header model (`ModelBuilderExtensions`) → provider-specific default (SQL Server sequence, PostgreSQL identity, SQLite trigger) → `AuditSchemaUpgrades` version 4 → 5 numbering of existing rows → bulk writer column list | I6 I7 |
+| F14 | Names and redaction | `[AuditName]` / `HasAuditName` → `AuditNameAnnotation`; `[AuditRedact]` / `AuditRedactBuilderExtensions` → `AuditRedactAnnotation`; `[NotAudited]` / `NotAuditedBuilderExtensions` → `AuditedProperty` / `EntryProperties` → `AuditCapture` (a redacted value never reaches `AuditDetail`) | I2 I5 |
+| F15 | Current user | `IAuditUserProvider` → `FixedAuditUserProvider` / `EnvironmentAuditUserProvider` / `CurrentPrincipalAuditUserProvider` / AspNetCore `HttpContextAuditUserProvider` (`AddHttpContextAuditUser`, `HttpContextAuditUserOptions`) → `AuditCapture.GetRequiredUser` (blank user fails the save) → `AuditHeader.UserId` / `OnBehalfOfUserId`; provider lifetime in `ServiceCollectionExtensions` | I2 I5 |
+| F16 | Rows-written hooks | `IAuditRowsWrittenHook` / `AuditRowsWrittenEventData` → `AuditRowsWrittenHooks` → called after the audit rows are written, on both save paths and the bulk path | I1 I3 |
