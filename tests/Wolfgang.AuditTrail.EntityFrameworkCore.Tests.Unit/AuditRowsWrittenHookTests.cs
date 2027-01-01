@@ -544,55 +544,6 @@ public sealed class AuditRowsWrittenHookTests : IDisposable
 
 
 
-    public sealed class TransientTestException : Exception
-    {
-        public TransientTestException()
-            : base("Injected transient failure.")
-        {
-        }
-    }
-
-
-
-    private sealed class RetryOnceStrategy : ExecutionStrategy
-    {
-        public RetryOnceStrategy(DbContext context)
-            : base(context, maxRetryCount: 1, maxRetryDelay: TimeSpan.Zero)
-        {
-        }
-
-
-
-        protected override bool ShouldRetryOn(Exception exception) => exception is TransientTestException;
-
-
-
-        protected override TimeSpan? GetNextDelay(Exception lastException)
-        {
-            return base.GetNextDelay(lastException) is null ? null : TimeSpan.Zero;
-        }
-    }
-
-
-
-    private sealed class RetryOnceStrategyFactory : IExecutionStrategyFactory
-    {
-        private readonly ICurrentDbContext _current;
-
-
-
-        public RetryOnceStrategyFactory(ICurrentDbContext current)
-        {
-            _current = current;
-        }
-
-
-
-        public IExecutionStrategy Create() => new RetryOnceStrategy(_current.Context);
-    }
-
-
-
     private sealed class FailingCommit : DbTransactionInterceptor
     {
         public override InterceptionResult TransactionCommitting
