@@ -35,6 +35,13 @@ namespace Wolfgang.AuditTrail;
 /// <see cref="System.InvalidOperationException"/>.
 /// </para>
 /// <para>
+/// <b>Lifetime.</b> Register a hook as a singleton and keep it free of per-request state: it
+/// is handed the saving context in <see cref="AuditRowsWrittenEventData.DbContext"/>. With
+/// <c>AddDbContextPool</c> or <c>AddDbContextFactory</c> the hooks are resolved once, from the
+/// root provider, so a hook registered as scoped fails there (or, without scope validation,
+/// one instance is shared by every context).
+/// </para>
+/// <para>
 /// <b>Read-only audit rows.</b> A hook must not change, add or remove audit rows. If it does,
 /// the save fails with an <see cref="System.InvalidOperationException"/> and rolls back.
 /// </para>
@@ -53,7 +60,7 @@ namespace Wolfgang.AuditTrail;
 /// <code>
 /// public sealed class OutboxHook : IAuditRowsWrittenHook
 /// {
-///     // Register it with services.AddScoped&lt;IAuditRowsWrittenHook, OutboxHook&gt;().
+///     // Register it with services.AddSingleton&lt;IAuditRowsWrittenHook, OutboxHook&gt;().
 ///     public void OnAuditRowsWritten(AuditRowsWrittenEventData eventData)
 ///     {
 ///         eventData.DbContext.Add(new OutboxEntry

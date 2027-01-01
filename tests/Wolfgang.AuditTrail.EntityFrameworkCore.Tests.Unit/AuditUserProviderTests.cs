@@ -90,6 +90,40 @@ public sealed class AuditUserProviderTests
 
 
 
+    [Fact]
+    public void A_scoped_rows_written_hook_with_a_pooled_context_fails_with_a_message_naming_the_fix()
+    {
+        using var connection = OpenConnection();
+        var services = new ServiceCollection();
+        services.AddEfCoreAuditing<DefaultCtorTestUserProvider>();
+        services.AddScoped<IAuditRowsWrittenHook, NoOpHook>();
+        services.AddDbContextPool<PooledAuditDbContext>(AuditedOver(connection));
+        using var root = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        using var scope = root.CreateScope();
+
+        var exception = Assert.Throws<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<PooledAuditDbContext>());
+
+        Assert.Contains(nameof(IAuditRowsWrittenHook), exception.Message, StringComparison.Ordinal);
+        Assert.Contains("AddDbContextPool", exception.Message, StringComparison.Ordinal);
+        Assert.IsType<InvalidOperationException>(exception.InnerException);
+    }
+
+
+
+    private sealed class NoOpHook : IAuditRowsWrittenHook
+    {
+        public void OnAuditRowsWritten(AuditRowsWrittenEventData eventData)
+        {
+        }
+
+
+
+        public Task OnAuditRowsWrittenAsync(AuditRowsWrittenEventData eventData, CancellationToken cancellationToken)
+            => Task.CompletedTask;
+    }
+
+
+
     /// <summary>Audited options over <paramref name="connection"/>, which the caller keeps open and disposes.</summary>
     private static Action<IServiceProvider, DbContextOptionsBuilder> AuditedOver(SqliteConnection connection)
         => (provider, options) => options.UseSqlite(connection).UseAuditing(provider);
