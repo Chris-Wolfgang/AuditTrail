@@ -96,6 +96,26 @@ public sealed class NpgsqlCopyAuditBulkWriterTests
 
 
     [Fact]
+    public void CanHandle_returns_false_for_an_Npgsql_context_over_a_wrapping_connection()
+    {
+        using var connection = new WrappingConnection();
+        var options = new DbContextOptionsBuilder<TestDbContext>()
+            .UseNpgsql(connection)
+            .Options;
+        var auditOptions = new AuditOptions
+        {
+            ValueSerializer = new StringAuditValueSerializer(),
+            EntityKeySerializer = new PipeDelimitedEntityKeySerializer(),
+        };
+        using var context = new TestDbContext(options, new StaticAuditUserProvider("unit-tests@example.com"), auditOptions);
+        var writer = new NpgsqlCopyAuditBulkWriter();
+
+        Assert.False(writer.CanHandle(context));
+    }
+
+
+
+    [Fact]
     public void Write_throws_on_null_context()
     {
         var writer = new NpgsqlCopyAuditBulkWriter();
@@ -310,5 +330,46 @@ public sealed class NpgsqlCopyAuditBulkWriterTests
         Assert.Equal("delegate@example.com", headerRow[5]);
         Assert.True(factory.CreatedImporters[0].Completed);
         Assert.True(factory.CreatedImporters[1].Completed);
+    }
+
+
+
+    /// <summary>A connection that is not an <see cref="Npgsql.NpgsqlConnection"/>, as a wrapper would be.</summary>
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage(Justification = "Test double: CanHandle only looks at its type, so its members never run.")]
+    private sealed class WrappingConnection : System.Data.Common.DbConnection
+    {
+        [System.Diagnostics.CodeAnalysis.AllowNull]
+        public override string ConnectionString { get; set; } = "Host=unused";
+
+        public override string Database => "unused";
+
+        public override string DataSource => "unused";
+
+        public override string ServerVersion => "0";
+
+        public override System.Data.ConnectionState State => System.Data.ConnectionState.Closed;
+
+
+
+        public override void ChangeDatabase(string databaseName) => throw new NotSupportedException();
+
+
+
+        public override void Close()
+        {
+        }
+
+
+
+        public override void Open() => throw new NotSupportedException();
+
+
+
+        protected override System.Data.Common.DbTransaction BeginDbTransaction(System.Data.IsolationLevel isolationLevel)
+            => throw new NotSupportedException();
+
+
+
+        protected override System.Data.Common.DbCommand CreateDbCommand() => throw new NotSupportedException();
     }
 }

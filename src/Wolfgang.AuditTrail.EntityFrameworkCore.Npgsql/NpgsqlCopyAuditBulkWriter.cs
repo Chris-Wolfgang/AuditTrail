@@ -88,7 +88,10 @@ public sealed class NpgsqlCopyAuditBulkWriter : IAuditBulkWriter
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return context.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+        // The COPY runs on the NpgsqlConnection itself, so a connection that only wraps one
+        // (a profiler or a resilience wrapper) is left to the EF insert path.
+        return context.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true
+            && context.Database.GetDbConnection() is NpgsqlConnection;
     }
 
 
