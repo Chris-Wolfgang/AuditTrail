@@ -222,30 +222,4 @@ public sealed class AuditCaptureOrdinalTests : IDisposable
         );
         Assert.Equal(Identities(entries), InOrdinalOrder(headers));
     }
-
-
-
-    private sealed class RecordingBulkWriter : IAuditBulkWriter
-    {
-        public int WriteCallCount { get; private set; }
-
-        public int WriteAsyncCallCount { get; private set; }
-
-        public IReadOnlyList<AuditHeader>? LastHeaders { get; private set; }
-
-        public bool CanHandle(DbContext context) => true;
-
-        public void Write(DbContext context, IReadOnlyList<AuditHeader> headers)
-        {
-            WriteCallCount++;
-            LastHeaders = headers;
-        }
-
-        public Task WriteAsync(DbContext context, IReadOnlyList<AuditHeader> headers, CancellationToken cancellationToken)
-        {
-            WriteAsyncCallCount++;
-            LastHeaders = headers;
-            return Task.CompletedTask;
-        }
-    }
 }

@@ -273,40 +273,4 @@ internal static class SaveModeModel
             }
         }
     }
-
-
-
-    /// <summary>
-    /// EF Core's own <see cref="ExecutionStrategy"/>, retrying once; a zero maximum delay
-    /// caps every wait at zero.
-    /// </summary>
-    public sealed class RetryOnceStrategy : ExecutionStrategy
-    {
-        public RetryOnceStrategy(DbContext context)
-            : base(context, maxRetryCount: 1, maxRetryDelay: TimeSpan.Zero)
-        {
-        }
-
-
-
-        protected override bool ShouldRetryOn(Exception exception) => exception is TransientTestException;
-    }
-
-
-
-    public sealed class RetryOnceStrategyFactory : IExecutionStrategyFactory
-    {
-        private readonly ICurrentDbContext _current;
-
-
-
-        public RetryOnceStrategyFactory(ICurrentDbContext current)
-        {
-            _current = current;
-        }
-
-
-
-        public IExecutionStrategy Create() => new RetryOnceStrategy(_current.Context);
-    }
 }

@@ -201,38 +201,4 @@ public sealed class AuditCaptureBulkInsertTests : IDisposable
         var header = Assert.Single(await verify.Set<AuditHeader>().Include(h => h.Details).ToListAsync());
         Assert.True(header.Details.Count >= 2);
     }
-
-
-
-    private sealed class RecordingBulkWriter : IAuditBulkWriter
-    {
-        public bool CanHandleResult { get; set; } = true;
-
-        public int WriteCallCount { get; private set; }
-
-        public int WriteAsyncCallCount { get; private set; }
-
-        public IReadOnlyList<AuditHeader>? LastHeaders { get; private set; }
-
-        public int CanHandleCallCount { get; private set; }
-
-        public bool CanHandle(DbContext context)
-        {
-            CanHandleCallCount++;
-            return CanHandleResult;
-        }
-
-        public void Write(DbContext context, IReadOnlyList<AuditHeader> headers)
-        {
-            WriteCallCount++;
-            LastHeaders = headers;
-        }
-
-        public Task WriteAsync(DbContext context, IReadOnlyList<AuditHeader> headers, CancellationToken cancellationToken)
-        {
-            WriteAsyncCallCount++;
-            LastHeaders = headers;
-            return Task.CompletedTask;
-        }
-    }
 }
