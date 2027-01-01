@@ -112,6 +112,13 @@ namespace Wolfgang.AuditTrail;
 /// interceptors registered after it run, so an entity only such an interceptor changes is not
 /// stamped.
 /// </para>
+/// <para>
+/// An ambient <c>System.Transactions.TransactionScope</c> is not supported. A save joins a
+/// transaction the caller began on the context (<c>Database.BeginTransaction</c>), but it does
+/// not look for an ambient one: it begins its own database transaction, which EF Core refuses
+/// while an ambient transaction is active, so the save fails. Begin the transaction on the
+/// context instead.
+/// </para>
 /// </remarks>
 public sealed class AuditSaveChangesInterceptor : ISaveChangesInterceptor
 {

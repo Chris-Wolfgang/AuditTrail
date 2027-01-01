@@ -36,6 +36,13 @@ namespace Wolfgang.AuditTrail;
 /// register it via <c>services.AddEfCoreAuditing&lt;TUserProvider&gt;()</c> and
 /// <c>options.UseAuditing(serviceProvider)</c>.
 /// </para>
+/// <para>
+/// An ambient <c>System.Transactions.TransactionScope</c> is not supported. A save joins a
+/// transaction the caller began on the context (<c>Database.BeginTransaction</c>), but it does
+/// not look for an ambient one: it begins its own database transaction, which EF Core refuses
+/// while an ambient transaction is active, so the save fails. Begin the transaction on the
+/// context instead.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
