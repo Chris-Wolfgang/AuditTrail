@@ -122,7 +122,8 @@ name when the user has no such claim. Set `UserIdClaimType` to read another clai
 JWTs with `MapInboundClaims = false`) and `OnBehalfOfClaimType` to record an impersonated user.
 `FallbackUserId` covers anonymous requests and saves outside a request, such as in a background
 service. A signed-in user with neither the claim nor a name fails the save rather than being
-recorded as the fallback.
+recorded as the fallback. `CurrentPrincipalAuditUserProvider` differs: it records its fallback
+for an authenticated identity that has no name.
 
 A provider registered as scoped by hand can't be used by a pooled or factory-built context,
 because those build their options once from the root provider; `UseAuditing` says so when it
