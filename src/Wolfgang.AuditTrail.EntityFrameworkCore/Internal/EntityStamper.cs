@@ -197,7 +197,8 @@ internal sealed class EntityStamper
 
 
 
-    // The provider is asked once per save, and only by a save that has something to stamp.
+    // The stamper asks the provider once per save, and only when it has something to stamp.
+    // The header rows ask it separately (AuditCapture.BuildHeaders).
     private void SetUser(EntityEntry entry, PropertyEntry property)
         => Set(entry, property, _userId ??= AuditCapture.GetRequiredUser(_userProvider).UserId);
 
