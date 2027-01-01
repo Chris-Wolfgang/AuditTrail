@@ -42,6 +42,7 @@ on:
   pull_request:
     branches:
       - main
+      - develop
   # A push to main re-runs the same gates on the merged result. Without it the
   # InspectCode alert set on main is never refreshed: a pull_request run attributes
   # its SARIF to refs/pull/N/merge, so main's alerts freeze at whatever the last
