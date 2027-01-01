@@ -51,9 +51,7 @@ public sealed class AuditingDbContextFailedAuditPassTests : IDisposable
 
             Assert.Equal(0, TrackedAuditEntryCount(context));
 
-            var written = await context.SaveChangesAsync();
-
-            Assert.Equal(0, written);
+            Assert.Equal(EntityState.Added, context.ChangeTracker.Entries<Customer>().Single().State);
         }
 
         await AssertAuditingStillWorksAsync();
@@ -72,12 +70,81 @@ public sealed class AuditingDbContextFailedAuditPassTests : IDisposable
 
             Assert.Equal(0, TrackedAuditEntryCount(context));
 
-            var written = context.SaveChanges();
-
-            Assert.Equal(0, written);
+            Assert.Equal(EntityState.Added, context.ChangeTracker.Entries<Customer>().Single().State);
         }
 
         await AssertAuditingStillWorksAsync();
+    }
+
+
+
+    [Fact]
+    public async Task A_save_retried_after_a_failed_async_audit_pass_writes_the_row_and_its_audit_rows()
+    {
+        await using (var context = CreateContext())
+        {
+            context.Customers.Add(new Customer { Name = "Alice" });
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync());
+
+            var written = await context.SaveChangesAsync();
+
+            Assert.Equal(1, written);
+        }
+
+        await AssertOneAuditedCustomerAsync("Alice");
+    }
+
+
+
+    [Fact]
+    public async Task A_save_retried_after_a_failed_sync_audit_pass_writes_the_row_and_its_audit_rows()
+    {
+        using (var context = CreateContext())
+        {
+            context.Customers.Add(new Customer { Name = "Alice" });
+
+            Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
+
+            var written = context.SaveChanges();
+
+            Assert.Equal(1, written);
+        }
+
+        await AssertOneAuditedCustomerAsync("Alice");
+    }
+
+
+
+    [Fact]
+    public async Task A_failed_audit_pass_puts_a_modified_entity_back_as_modified()
+    {
+        using (var seed = CreateContext())
+        {
+            _interceptor.LetEverythingThrough();
+            seed.Customers.Add(new Customer { Name = "Alice" });
+            seed.SaveChanges();
+            _interceptor.FailNextAuditPass();
+        }
+
+        using (var context = CreateContext())
+        {
+            var customer = context.Customers.Single();
+            customer.Name = "Alicia";
+
+            Assert.Throws<InvalidOperationException>(() => context.SaveChanges());
+
+            Assert.Equal(EntityState.Modified, context.Entry(customer).State);
+            Assert.Equal(1, context.SaveChanges());
+        }
+
+        await using var after = CreateContext();
+        Assert.Equal("Alicia", (await after.Customers.SingleAsync()).Name);
+        Assert.Equal
+        (
+            1,
+            await after.Set<AuditHeader>().CountAsync(static h => h.Operation == AuditOperation.Update)
+        );
     }
 
 
@@ -134,6 +201,20 @@ public sealed class AuditingDbContextFailedAuditPassTests : IDisposable
 
 
 
+    /// <summary>One customer and exactly one insert header for it were committed.</summary>
+    private async Task AssertOneAuditedCustomerAsync(string name)
+    {
+        await using var after = CreateContext();
+
+        Assert.Equal(name, (await after.Customers.SingleAsync()).Name);
+
+        var header = await after.Set<AuditHeader>().Include(h => h.Details).SingleAsync();
+        Assert.Equal(AuditOperation.Insert, header.Operation);
+        Assert.Equal(name, header.Details.Single(static d => string.Equals(d.ColumnName, "Name", StringComparison.Ordinal)).ValueText);
+    }
+
+
+
     /// <summary>
     /// Throws from the first save that has an added <see cref="AuditHeader"/> tracked —
     /// that is, the audit pass of the first audited save — and lets every other save through.
@@ -141,6 +222,20 @@ public sealed class AuditingDbContextFailedAuditPassTests : IDisposable
     private sealed class FailFirstAuditPassInterceptor : SaveChangesInterceptor
     {
         private bool _thrown;
+
+
+
+        public void LetEverythingThrough()
+        {
+            _thrown = true;
+        }
+
+
+
+        public void FailNextAuditPass()
+        {
+            _thrown = false;
+        }
 
 
 
