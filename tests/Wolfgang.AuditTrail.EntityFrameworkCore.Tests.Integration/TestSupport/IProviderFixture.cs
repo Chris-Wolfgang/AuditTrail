@@ -4,7 +4,7 @@ namespace Wolfgang.AuditTrail.Tests.Integration.TestSupport;
 
 /// <summary>
 /// Abstracts the provider-specific bits of an integration test fixture so the same
-/// test body can run against SQL Server, PostgreSQL, or MySQL.
+/// test body can run against SQL Server, PostgreSQL, MySQL, Oracle or Db2.
 /// </summary>
 public interface IProviderFixture
 {
