@@ -63,55 +63,8 @@ public class AuditSchemaInstallerDropTests
 
 
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public async Task DropTablesAsync_throws_when_table_name_is_whitespace(string badName)
-    {
-        using var fixture = new AuditFixture(createOnConstruct: false);
-        fixture.Options.HeaderTableName = badName;
-        var installer = new AuditSchemaInstaller(fixture.Options);
-
-        await using var context = fixture.CreateContext();
-
-        await Assert.ThrowsAsync<ArgumentException>(() =>
-            installer.DropTablesAsync(context));
-    }
-
-
-
-    [Fact]
-    public async Task DropTablesAsync_throws_when_table_name_contains_unsafe_characters()
-    {
-        using var fixture = new AuditFixture(createOnConstruct: false);
-        // Attempts a SQL-injection-style identifier; the EnsureSafeIdentifier
-        // helper must reject it before any SQL is interpolated.
-        fixture.Options.HeaderTableName = "AuditHeader; DROP TABLE Foo;--";
-        var installer = new AuditSchemaInstaller(fixture.Options);
-
-        await using var context = fixture.CreateContext();
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            installer.DropTablesAsync(context));
-    }
-
-
-
-    [Fact]
-    public async Task DropTablesAsync_throws_when_table_name_starts_with_digit()
-    {
-        using var fixture = new AuditFixture(createOnConstruct: false);
-        fixture.Options.DetailTableName = "1Detail";
-        var installer = new AuditSchemaInstaller(fixture.Options);
-
-        await using var context = fixture.CreateContext();
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            installer.DropTablesAsync(context));
-    }
-
-
-
+    // Table-name validation (empty, leading digit, unsafe characters) is covered for both
+    // names, with the messages, in AuditSchemaInstallerValidationTests.
     [Fact]
     public async Task DropTablesAsync_throws_when_schema_contains_unsafe_characters()
     {

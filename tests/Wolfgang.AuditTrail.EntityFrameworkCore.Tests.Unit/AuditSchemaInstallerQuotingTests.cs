@@ -30,6 +30,7 @@ public class AuditSchemaInstallerQuotingTests
     [InlineData("Pomelo.EntityFrameworkCore.MySql",        "audit", "AuditHeader",  "`audit`.`AuditHeader`")]
     [InlineData("MySql.EntityFrameworkCore",               "audit", "AuditDetail",  "`audit`.`AuditDetail`")]
     [InlineData(null,                                       null,    "AuditHeader",  "\"AuditHeader\"")] // unknown provider → ANSI default
+    [InlineData(null,                                       "audit", "AuditHeader",  "\"audit\".\"AuditHeader\"")] // unknown provider, with a schema
     [InlineData("",                                         "audit", "AuditHeader",  "\"audit\".\"AuditHeader\"")] // empty → ANSI default
     public void QuoteIdentifier_uses_provider_specific_syntax(string? providerName, string? schema, string table, string expected)
     {

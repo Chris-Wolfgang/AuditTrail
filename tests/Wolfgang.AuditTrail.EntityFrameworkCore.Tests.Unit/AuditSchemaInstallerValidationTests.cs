@@ -12,8 +12,7 @@ namespace Wolfgang.AuditTrail.Tests.Unit;
 
 /// <summary>
 /// Pins <see cref="AuditSchemaInstaller"/> identifier handling that mutation
-/// testing left under-asserted: the null-provider ANSI quoting fallback and the
-/// exact identifier-validation error messages (triggered through
+/// testing left under-asserted: the exact identifier-validation error messages (triggered through
 /// <c>DropTablesAsync</c>, which validates the configured names before touching
 /// the database).
 /// </summary>
@@ -45,58 +44,52 @@ public sealed class AuditSchemaInstallerValidationTests : IDisposable
 
 
 
-    [Fact]
-    public void QuoteIdentifier_null_provider_falls_back_to_ansi_double_quotes()
-    {
-        Assert.Equal("\"T\"", AuditSchemaInstaller.QuoteIdentifier(null, null, "T"));
-        Assert.Equal("\"s\".\"T\"", AuditSchemaInstaller.QuoteIdentifier(null, "s", "T"));
-    }
+    // DropTablesAsync validates the header and the detail name in separate calls, so each
+    // rule is checked through both.
+    private static AuditOptions OptionsWith(bool header, string name) =>
+        header ? Options(headerTable: name) : Options(detailTable: name);
 
 
 
-    [Fact]
-    public void QuoteIdentifier_sql_server_uses_brackets()
-    {
-        Assert.Equal("[s].[T]", AuditSchemaInstaller.QuoteIdentifier("Microsoft.EntityFrameworkCore.SqlServer", "s", "T"));
-    }
-
-
-
-    [Fact]
-    public void QuoteIdentifier_mysql_uses_backticks()
-    {
-        Assert.Equal("`s`.`T`", AuditSchemaInstaller.QuoteIdentifier("Pomelo.EntityFrameworkCore.MySql", "s", "T"));
-    }
-
-
-
-    [Fact]
-    public async Task DropTables_rejects_whitespace_table_name()
+    [Theory]
+    [InlineData(true, "")]
+    [InlineData(true, "   ")]
+    [InlineData(false, "")]
+    [InlineData(false, "   ")]
+    public async Task DropTables_rejects_an_empty_or_whitespace_table_name(bool header, string name)
     {
         await using var ctx = Context(Options());
-        var installer = new AuditSchemaInstaller(Options(detailTable: "   "));
+        var installer = new AuditSchemaInstaller(OptionsWith(header, name));
         var ex = await Assert.ThrowsAsync<ArgumentException>(() => installer.DropTablesAsync(ctx));
         Assert.Contains("cannot be null or whitespace", ex.Message, StringComparison.Ordinal);
     }
 
 
 
-    [Fact]
-    public async Task DropTables_rejects_identifier_starting_with_a_digit()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DropTables_rejects_identifier_starting_with_a_digit(bool header)
     {
         await using var ctx = Context(Options());
-        var installer = new AuditSchemaInstaller(Options(detailTable: "1bad"));
+        var installer = new AuditSchemaInstaller(OptionsWith(header, "1bad"));
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => installer.DropTablesAsync(ctx));
         Assert.Contains("cannot start with a digit", ex.Message, StringComparison.Ordinal);
     }
 
 
 
-    [Fact]
-    public async Task DropTables_rejects_identifier_with_illegal_characters()
+    // The second name is a SQL-injection-style identifier: it must be rejected before any
+    // SQL is built from it.
+    [Theory]
+    [InlineData(true, "bad-name")]
+    [InlineData(false, "bad-name")]
+    [InlineData(true, "AuditHeader; DROP TABLE Foo;--")]
+    [InlineData(false, "AuditDetail; DROP TABLE Foo;--")]
+    public async Task DropTables_rejects_identifier_with_illegal_characters(bool header, string name)
     {
         await using var ctx = Context(Options());
-        var installer = new AuditSchemaInstaller(Options(detailTable: "bad-name"));
+        var installer = new AuditSchemaInstaller(OptionsWith(header, name));
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => installer.DropTablesAsync(ctx));
         Assert.Contains("only letters, digits, and underscores", ex.Message, StringComparison.Ordinal);
     }
