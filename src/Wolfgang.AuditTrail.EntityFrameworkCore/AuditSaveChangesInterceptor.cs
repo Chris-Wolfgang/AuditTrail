@@ -103,8 +103,10 @@ namespace Wolfgang.AuditTrail;
 /// Register it after any interceptor that sets columns in <c>SavingChanges</c> (a
 /// <c>ModifiedBy</c> stamp) too: this interceptor records the
 /// modified columns in its own <c>SavingChanges</c>, so a column set by an interceptor
-/// that runs after it gets no detail row. <see cref="AuditingDbContext"/> records them
-/// after every interceptor has run, so it has no ordering requirement. For times, mark the
+/// that runs after it gets no detail row. In its default two-pass mode
+/// <see cref="AuditingDbContext"/> records them after every interceptor has run, so it has
+/// no ordering requirement; when <see cref="AuditOptions.SaveMode"/> writes the audit rows
+/// in the same save it records them before the interceptors run. For times, mark the
 /// properties <see cref="CreatedAtAttribute"/> / <see cref="ModifiedAtAttribute"/> instead:
 /// AuditTrail sets those itself before it records the changes. It does so before the
 /// interceptors registered after it run, so an entity only such an interceptor changes is not
