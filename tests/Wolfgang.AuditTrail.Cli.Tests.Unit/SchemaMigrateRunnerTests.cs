@@ -131,6 +131,43 @@ public sealed class SchemaMigrateRunnerTests : IDisposable
 
 
     [Fact]
+    public async Task A_dry_run_against_a_sqlite_file_that_does_not_exist_does_not_create_it()
+    {
+        using var console = new StringConsole();
+
+        await RunAsync(SqliteOptions(dryRun: true), console);
+
+        Assert.False(File.Exists(_dbPath));
+        Assert.Contains("CREATE TABLE", console.StdOut, StringComparison.OrdinalIgnoreCase);
+    }
+
+
+
+    [Fact]
+    public async Task A_dry_run_against_an_in_memory_database_still_prints_the_script()
+    {
+        using var console = new StringConsole();
+        var options = SqliteOptions(dryRun: true) with { ConnectionString = "Data Source=:memory:" };
+
+        await RunAsync(options, console);
+
+        Assert.Contains("CREATE TABLE", console.StdOut, StringComparison.OrdinalIgnoreCase);
+    }
+
+
+
+    [Fact]
+    public async Task A_dry_run_leaves_a_malformed_connection_string_for_the_provider_to_reject()
+    {
+        using var console = new StringConsole();
+        var options = SqliteOptions(dryRun: true) with { ConnectionString = "not a connection string = = ;;" };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => RunAsync(options, console));
+    }
+
+
+
+    [Fact]
     public async Task A_dry_run_against_a_current_schema_reports_nothing_to_apply()
     {
         using (var applyConsole = new StringConsole())
