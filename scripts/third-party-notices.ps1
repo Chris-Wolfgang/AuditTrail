@@ -15,7 +15,8 @@
     .github/license/allowed-licenses.json fails before it can be released.
 
     Requires: `dotnet restore` already run, and the dotnet-project-licenses tool
-    (2.7.1, needs the .NET 7 runtime) on PATH or in ~/.dotnet/tools.
+    (the version in .config/dotnet-tools.json; needs the .NET 7 runtime) on PATH or in
+    ~/.dotnet/tools.
 
 .PARAMETER OutputDirectory
     Folder to write the per-package notices into. Created when missing.
@@ -39,7 +40,7 @@ if (-not (Get-Command 'dotnet-project-licenses' -ErrorAction SilentlyContinue) -
     $env:PATH = "$env:PATH$([System.IO.Path]::PathSeparator)$toolDir"
 }
 if (-not (Get-Command 'dotnet-project-licenses' -ErrorAction SilentlyContinue)) {
-    Write-Error "dotnet-project-licenses is not installed. Run: dotnet tool install --global dotnet-project-licenses --version 2.7.1"
+    Write-Error "dotnet-project-licenses is not installed. Install the version listed in .config/dotnet-tools.json: dotnet tool install --global dotnet-project-licenses --version <version>"
     exit 1
 }
 
