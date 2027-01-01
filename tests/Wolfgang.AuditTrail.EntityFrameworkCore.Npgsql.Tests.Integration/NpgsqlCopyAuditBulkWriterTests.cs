@@ -128,7 +128,7 @@ public sealed class NpgsqlCopyAuditBulkWriterTests : IClassFixture<PostgresFixtu
 
 
     [Fact]
-    public async Task SaveChangesAsync_bulk_write_stays_in_the_same_transaction_as_the_tracked_save()
+    public async Task The_bulk_path_writes_one_header_for_each_saved_entity()
     {
         await using var context = CreateContext(bulkInsertRowThreshold: 2);
 
@@ -140,11 +140,9 @@ public sealed class NpgsqlCopyAuditBulkWriterTests : IClassFixture<PostgresFixtu
 
         await using var verify = CreateVerifyContext();
 
-        // If the bulk COPY ran outside the ambient transaction, either the Customer
-        // rows or the AuditHeader rows could be visible without the other after a
-        // partial failure. Both landing together on a successful save is the
-        // observable proxy for "shared the transaction" without needing to force
-        // an artificial rollback.
+        // This checks the counts after a successful save only. That the COPY shares the
+        // save's transaction is tested with a forced rollback in
+        // NpgsqlCopyAuditBulkWriterTransactionTests.
         var customerCount = await verify.Customers.CountAsync();
         var headerCount = await verify.Set<AuditHeader>().CountAsync();
         Assert.Equal(3, customerCount);
