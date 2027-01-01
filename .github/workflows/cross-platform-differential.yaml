@@ -22,7 +22,7 @@ on:
   # This isn't a required check today, but if it's ever promoted to one, a
   # paths filter would let a non-matching PR sit "Blocked" forever.
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
