@@ -70,7 +70,7 @@ public class SmallCoverageGapsTests
     public void AuditCapture_skips_entities_in_Unchanged_state()
     {
         // The switch in CapturePending maps only Added/Modified/Deleted to an
-        // audit operation. Unchanged entries (line 50 catch-all) produce no
+        // audit operation. Unchanged entries (the switch's catch-all arm) produce no
         // pending audit entry — exercised by attaching an entity in the
         // Unchanged state and saving a different one.
         using var fixture = new AuditFixture();
@@ -111,7 +111,7 @@ public class SmallCoverageGapsTests
     public void AuditMigrationsDbContext_when_schema_is_set_routes_version_table_under_it()
     {
         // Drives the `if (!string.IsNullOrWhiteSpace(Options.Schema))` branch
-        // in OnModelCreating for the version table (line 80).
+        // in AuditMigrationsDbContext.OnModelCreating for the version table.
         using var connection = new SqliteConnection("DataSource=:memory:");
         connection.Open();
 
@@ -139,7 +139,7 @@ public class SmallCoverageGapsTests
     [Fact]
     public void ApplyAuditing_when_schema_is_set_routes_header_and_detail_under_it()
     {
-        // Drives ModelBuilderExtensions lines 35 + 79 (the "schema present"
+        // Drives ModelBuilderExtensions' two ToTable calls (the "schema present"
         // arm in both ConfigureAuditHeader and ConfigureAuditDetail).
         using var connection = new SqliteConnection("DataSource=:memory:");
         connection.Open();
