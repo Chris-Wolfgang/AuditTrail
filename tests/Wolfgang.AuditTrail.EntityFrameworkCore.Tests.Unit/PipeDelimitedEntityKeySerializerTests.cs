@@ -232,4 +232,34 @@ public class PipeDelimitedEntityKeySerializerTests
 
         Assert.Equal(value, sut.Serialize(new object?[] { value }));
     }
+
+
+
+    [Fact]
+    public void A_key_type_without_a_ToString_override_is_refused_rather_than_recorded_as_its_type_name()
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+
+        var error = Assert.Throws<NotSupportedException>(() => sut.Serialize(new object?[] { new OpaqueKey() }));
+
+        Assert.Contains(typeof(OpaqueKey).FullName!, error.Message, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public void A_key_type_that_overrides_ToString_is_recorded_with_that_text()
+    {
+        var sut = new PipeDelimitedEntityKeySerializer();
+
+        Assert.Equal("OrderKey { Value = 7 }", sut.Serialize(new object?[] { new OrderKey(7) }));
+    }
+
+
+
+    private sealed class OpaqueKey;
+
+
+
+    private readonly record struct OrderKey(int Value);
 }

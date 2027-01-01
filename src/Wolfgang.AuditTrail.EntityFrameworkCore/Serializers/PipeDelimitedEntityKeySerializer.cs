@@ -15,6 +15,8 @@ namespace Wolfgang.AuditTrail.Serializers;
 /// <see cref="CultureInfo.InvariantCulture"/> where applicable. <c>null</c> parts are
 /// rendered as the empty string. <see cref="decimal"/> parts drop trailing zeros, so
 /// <c>1.0m</c> and <c>1.00m</c> both render as <c>1</c> and one entity keeps one key.
+/// A part whose type does not override <see cref="object.ToString"/> is refused
+/// (<see cref="NotSupportedException"/>): its text would be the type's name.
 /// </para>
 /// <para>
 /// In a composite key, a <c>'\'</c> inside a part is written as <c>\\</c> and a
@@ -26,6 +28,10 @@ namespace Wolfgang.AuditTrail.Serializers;
 public sealed class PipeDelimitedEntityKeySerializer : IAuditEntityKeySerializer
 {
     /// <inheritdoc />
+    /// <exception cref="NotSupportedException">
+    /// A key part is of a type that does not override <see cref="object.ToString"/>, so its text
+    /// would be the type's name instead of its value.
+    /// </exception>
     public string Serialize(IReadOnlyList<object?> keyValues)
     {
         ArgumentNullException.ThrowIfNull(keyValues);
@@ -75,8 +81,29 @@ public sealed class PipeDelimitedEntityKeySerializer : IAuditEntityKeySerializer
             TimeOnly t => t.ToString("o", CultureInfo.InvariantCulture),
 #endif
             IFormattable f => f.ToString(format: null, CultureInfo.InvariantCulture),
-            _ => value.ToString() ?? string.Empty,
+            _ => FormatWithToString(value),
         };
+    }
+
+
+
+    // A type that does not override ToString prints its own name, so every key of that
+    // type would be recorded as the same text. Fail the save instead, as the value
+    // serializer does for such a type.
+    private static string FormatWithToString(object value)
+    {
+        var text = value.ToString() ?? string.Empty;
+        if (string.Equals(text, value.GetType().ToString(), StringComparison.Ordinal))
+        {
+            throw new NotSupportedException
+            (
+                $"{nameof(PipeDelimitedEntityKeySerializer)} cannot record a key part of type {value.GetType().FullName}: " +
+                "its text is the type's name, not its value, so every key of that type would look the same. " +
+                "Override ToString on the key type, or register an IAuditEntityKeySerializer that handles it."
+            );
+        }
+
+        return text;
     }
 
 
