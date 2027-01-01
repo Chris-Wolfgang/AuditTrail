@@ -17,6 +17,9 @@ namespace Wolfgang.AuditTrail;
 /// <para>
 /// When there is no authenticated identity with a name, the provider returns the fallback user
 /// id if one was given, and otherwise throws, so a save is never recorded under an empty user.
+/// That includes an authenticated identity whose name is empty: it is recorded as the fallback.
+/// (The ASP.NET Core provider is stricter there: it fails the save for a signed-in user it
+/// cannot name.)
 /// ASP.NET Core does not set <see cref="Thread.CurrentPrincipal"/>; read the signed-in user
 /// from the request there instead.
 /// </para>
@@ -33,7 +36,7 @@ public sealed class CurrentPrincipalAuditUserProvider : IAuditUserProvider
 
 
     /// <summary>
-    /// Creates a provider that throws when there is no authenticated principal.
+    /// Creates a provider that throws when there is no authenticated identity with a name.
     /// </summary>
     public CurrentPrincipalAuditUserProvider()
         : this(fallbackUserId: null)
@@ -44,10 +47,10 @@ public sealed class CurrentPrincipalAuditUserProvider : IAuditUserProvider
 
     /// <summary>
     /// Creates a provider that records <paramref name="fallbackUserId"/> when there is no
-    /// authenticated principal.
+    /// authenticated identity with a name.
     /// </summary>
     /// <param name="fallbackUserId">
-    /// The user id to record with no authenticated principal, such as <c>"system"</c>, or
+    /// The user id to record with no authenticated identity that has a name, such as <c>"system"</c>, or
     /// <see langword="null"/> to throw instead.
     /// </param>
     /// <exception cref="ArgumentException">
