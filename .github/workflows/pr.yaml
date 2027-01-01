@@ -2234,6 +2234,9 @@ jobs:
     runs-on: ubuntu-latest
     # pull_request only: the check diffs against the PR's base, which a push does not have.
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -2245,10 +2248,21 @@ jobs:
         shell: pwsh
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           git fetch origin $env:BASE_SHA
-          pwsh ./scripts/changelog.ps1 check -BaseRef $env:BASE_SHA -Labels $env:PR_LABELS
+          # Labels are read live, not from the event payload: a re-run reuses the payload of
+          # the run it repeats, so a `no-changelog` label added after a red run would never
+          # be seen and the check could only go green with a new push.
+          $names = gh api "repos/$env:REPO/issues/$env:PR_NUMBER/labels" --paginate --jq '.[].name'
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "Could not read the labels of PR $env:PR_NUMBER."
+            exit 1
+          }
+          $labels = @($names) -join ','
+          pwsh ./scripts/changelog.ps1 check -BaseRef $env:BASE_SHA -Labels $labels
 
   # ============================================================================
   # RESHARPER INSPECTCODE: JetBrains static analysis, parallel to the test stages.
