@@ -160,6 +160,10 @@ public sealed class AuditSaveModeTests : IDisposable
         var header = await ReadHeaderAsync();
         Assert.Equal(2, _counter.Saves);
         Assert.Equal((key, value), (header.EntityKey, header.Details.Single(d => string.Equals(d.ColumnName, column, StringComparison.Ordinal)).ValueText));
+        if (entity is Versioned versioned)
+        {
+            Assert.Null(versioned.Version);
+        }
     }
 
 
