@@ -45,15 +45,15 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
 
         WriteHeader(options, console);
 
-        // MA0004: `await using var` cannot ConfigureAwait the implicit DisposeAsync.
-        // Use the explicit ConfiguredAsyncDisposable form so dispose doesn't resume
-        // on a captured SynchronizationContext.
         var migrationsOptions = new AuditMigrationsOptions
         {
             SparseOccurredAtUtc = options.SparseOccurredAtUtc && options.Provider == DatabaseProvider.SqlServer,
             Compression         = options.Compression,
             ReclusterHeader     = options.ReclusterHeader,
         };
+        // MA0004: `await using var` cannot ConfigureAwait the implicit DisposeAsync.
+        // Use the explicit ConfiguredAsyncDisposable form so dispose doesn't resume
+        // on a captured SynchronizationContext.
         var context = new AuditMigrationsDbContext(dbContextOptions, auditOptions, migrationsOptions);
         await using var configured = context.ConfigureAwait(false);
         var script = await AuditSchemaMigrator
@@ -72,7 +72,7 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
         {
             console.WriteLine("Migrations applied (or already current).");
         }
-#pragma warning restore CA1849, VSTHRD103, S6966
+#pragma warning restore CA1849, VSTHRD103
     }
 
 
