@@ -60,7 +60,7 @@ public class CoverageLiftTests
     {
         // UseInMemoryDatabase configures a real provider that has no
         // RelationalOptionsExtension — so we get past EF Core's own
-        // "must configure a provider" guard and reach OUR throw at line 69.
+        // "must configure a provider" guard and reach our own non-relational-provider throw.
         var auditOptions = new AuditOptions
         {
             ValueSerializer     = new StringAuditValueSerializer(),
@@ -192,7 +192,7 @@ public class CoverageLiftTests
 
 
     // ── AbortAuditAsync exception-during-rollback ──────────────────────────
-    // The catch block (lines 445-456) is hit when ownedTx.RollbackAsync()
+    // AbortAuditAsync's catch block is hit when ownedTx.RollbackAsync()
     // itself throws. Plant a fake IDbContextTransaction that throws on
     // RollbackAsync, then trigger the abort via SaveChangesFailedAsync.
 

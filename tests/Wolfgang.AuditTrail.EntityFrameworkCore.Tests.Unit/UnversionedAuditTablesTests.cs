@@ -143,7 +143,7 @@ public sealed class UnversionedAuditTablesTests : IDisposable
 
 
 
-    // The current layout less what versions 2 to 4 added: no Ordinal column (nor its
+    // The current layout less what versions 2 to 5 added: no Ordinal column (nor its
     // index), no OccurredAtUtc, and no version table unless asked for an empty one.
     private async Task CreateVersion1TablesAsync(bool keepEmptyVersionTable)
     {
