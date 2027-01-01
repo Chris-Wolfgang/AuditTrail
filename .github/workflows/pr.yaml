@@ -56,7 +56,9 @@ concurrency:
   # cancels a run started by another for the same PR or ref: a cancelled run leaves
   # "cancelled" required checks that block the PR.
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Only a superseded pull_request run is cancelled. A push to main is never cancelled, so
+  # two merges close together do not leave the earlier commit without a result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # ============================================================================
