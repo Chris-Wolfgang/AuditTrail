@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798752948400,
+  "lastUpdate": 1798764201494,
   "repoUrl": "https://github.com/Chris-Wolfgang/AuditTrail",
   "entries": {
     "Audit Interceptor Provider Benchmarks (net10.0)": [
@@ -11076,6 +11076,78 @@ window.BENCHMARK_DATA = {
             "value": 259076798.5,
             "unit": "ns",
             "range": "± 186006348.7512665"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a3480a45fb2fb4b2602b37584d9ddda3e66c6d1d",
+          "message": "chore: bump PackageValidationBaselineVersion to 0.7.0 (#817)\n\nCo-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T19:33:52-05:00",
+          "tree_id": "da395dbfc03d65bbac6669f3e643c8ce5fe26cf4",
+          "url": "https://github.com/Chris-Wolfgang/AuditTrail/commit/a3480a45fb2fb4b2602b37584d9ddda3e66c6d1d"
+        },
+        "date": 1798764197593,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6744213,
+            "unit": "ns",
+            "range": "± 84915.57320656795"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Sqlite, BatchSize: 50, UseBulkInsert: False)",
+            "value": 58221647.333333336,
+            "unit": "ns",
+            "range": "± 2371563.558273388"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 6397093,
+            "unit": "ns",
+            "range": "± 189008.00448393714"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: SqlServer, BatchSize: 50, UseBulkInsert: False)",
+            "value": 71725261.5,
+            "unit": "ns",
+            "range": "± 13028394.867742956"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 12090779,
+            "unit": "ns",
+            "range": "± 7231761.650776593"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: PostgreSQL, BatchSize: 50, UseBulkInsert: False)",
+            "value": 58931955.333333336,
+            "unit": "ns",
+            "range": "± 647521.186357893"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_without_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 26705256,
+            "unit": "ns",
+            "range": "± 672298.8303120867"
+          },
+          {
+            "name": "Wolfgang.AuditTrail.Benchmarks.ProviderSaveChangesBenchmarks.Insert_with_audit(Provider: Oracle, BatchSize: 50, UseBulkInsert: False)",
+            "value": 262771534.66666666,
+            "unit": "ns",
+            "range": "± 153324512.72057799"
           }
         ]
       }
