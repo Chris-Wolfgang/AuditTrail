@@ -11,7 +11,7 @@ namespace Wolfgang.AuditTrail.Tests.Integration;
 
 /// <summary>
 /// Shared integration-test body. One concrete subclass per provider supplies the
-/// fixture (SQL Server / PostgreSQL / MySQL) via <see cref="IClassFixture{TFixture}"/>.
+/// fixture (SQL Server / PostgreSQL / MySQL / Oracle / Db2) via <see cref="IClassFixture{TFixture}"/>.
 /// </summary>
 public abstract class ProviderAuditTestsBase<TFixture> : IClassFixture<TFixture>
     where TFixture : class, IProviderFixture
