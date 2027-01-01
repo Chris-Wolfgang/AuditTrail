@@ -1,4 +1,5 @@
 using McMaster.Extensions.CommandLineUtils;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Wolfgang.AuditTrail;
 using Wolfgang.AuditTrail.Cli.Model;
@@ -122,6 +123,42 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
 
 
 
+    /// <summary>
+    /// Opening a SQLite file that does not exist creates it, and a dry run must change
+    /// nothing. A dry run against a missing file therefore plans against an empty in-memory
+    /// database, which is what the new file would have been.
+    /// </summary>
+    private static string SqliteConnectionString(MigrateOptions options)
+    {
+        if (!options.DryRun)
+        {
+            return options.ConnectionString;
+        }
+
+        SqliteConnectionStringBuilder builder;
+        try
+        {
+            builder = new SqliteConnectionStringBuilder(options.ConnectionString);
+        }
+        catch (ArgumentException)
+        {
+            // Not something this method understands: let the provider report it.
+            return options.ConnectionString;
+        }
+
+        var dataSource = builder.DataSource;
+        var isFile = !string.IsNullOrEmpty(dataSource)
+            && builder.Mode != SqliteOpenMode.Memory
+            && !string.Equals(dataSource, ":memory:", StringComparison.OrdinalIgnoreCase)
+            && !dataSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase);
+
+        return isFile && !File.Exists(dataSource)
+            ? "Data Source=:memory:"
+            : options.ConnectionString;
+    }
+
+
+
     private static DbContextOptions<AuditMigrationsDbContext> BuildDbContextOptions(MigrateOptions options)
     {
         var builder = new DbContextOptionsBuilder<AuditMigrationsDbContext>();
@@ -133,7 +170,7 @@ internal sealed class SchemaMigrateRunner : IMigrateRunner
         {
             DatabaseProvider.SqlServer  => builder.UseSqlServer(options.ConnectionString).Options,
             DatabaseProvider.PostgreSql => builder.UseNpgsql(options.ConnectionString).Options,
-            DatabaseProvider.Sqlite     => builder.UseSqlite(options.ConnectionString).Options,
+            DatabaseProvider.Sqlite     => builder.UseSqlite(SqliteConnectionString(options)).Options,
             DatabaseProvider.MySql      => throw new NotSupportedException(
                 "MySQL is not yet wired into the CLI: Pomelo.EntityFrameworkCore.MySql is " +
                 "capped at EF Core 9.x while the CLI is on EF Core 10. Will re-enable once " +
