@@ -223,6 +223,7 @@ internal class Migrate
             return null;
         }
 
+        WriteError(console, $"Provider auto-detected as {detected}; pass --provider to override.");
         return detected;
     }
 
@@ -267,12 +268,16 @@ internal class Migrate
 
         if (builder.ContainsKey("Filename")
             || string.Equals(dataSource, ":memory:", StringComparison.OrdinalIgnoreCase)
-            || (dataSource is not null && IsSqliteFile(dataSource)))
+            || (dataSource is not null && IsSqliteFile(dataSource))
+            || (dataSource is not null && dataSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase)))
         {
             return DatabaseProvider.Sqlite;
         }
 
-        if (builder.ContainsKey("Host") && (builder.ContainsKey("Username") || builder.ContainsKey("User Id")))
+        // Host= is Npgsql's own key, and 5432 its default port: a PostgreSQL string written
+        // with Server= and User Id= would otherwise fall through to SQL Server below.
+        if (builder.ContainsKey("Host")
+            || string.Equals(Value(builder, "Port"), "5432", StringComparison.Ordinal))
         {
             return DatabaseProvider.PostgreSql;
         }
