@@ -61,9 +61,19 @@ internal static class IHostBuilderExtensions
         {
             configurationBuilder
                 .SetBasePath(AppContext.BaseDirectory)
-                .AddInMemoryCollection(DefaultLogFileSettings())
                 .AddJsonFile("AppSettings.json", optional, reloadOnChange)
                 .AddEnvironmentVariables();
+
+            // The default log path belongs to the File sink AppSettings.json declares at
+            // WriteTo index 1. Add it only when that sink is there and has no path of its
+            // own: on its own (the file is optional) it is a sink with a path and no name,
+            // which Serilog refuses, and the CLI could not even print --help.
+            var loaded = configurationBuilder.Build();
+            if (string.Equals(loaded["Serilog:WriteTo:1:Name"], "File", StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrWhiteSpace(loaded["Serilog:WriteTo:1:Args:path"]))
+            {
+                configurationBuilder.AddInMemoryCollection(DefaultLogFileSettings());
+            }
         });
 
         return builder;
@@ -73,8 +83,8 @@ internal static class IHostBuilderExtensions
 
     // Default path for the File sink (WriteTo index 1 in AppSettings.json): the
     // per-user temp directory, so running `audittrail migrate` from a repository
-    // root no longer drops a logs/ folder there. Added ahead of AppSettings.json,
-    // so a "path" set in that file (or via environment variables) still wins.
+    // root no longer drops a logs/ folder there. Added only when neither that file
+    // nor an environment variable sets a "path", so either still wins.
     private static Dictionary<string, string?> DefaultLogFileSettings()
         => new(StringComparer.Ordinal)
         {
