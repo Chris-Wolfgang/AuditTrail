@@ -23,7 +23,7 @@ namespace Wolfgang.AuditTrail.Serializers;
 ///   <item><description><see cref="bool"/> renders as <c>True</c> / <c>False</c>.</description></item>
 ///   <item><description><c>byte[]</c> is base64-encoded.</description></item>
 ///   <item><description><see cref="Uri"/> is stored as its original string.</description></item>
-///   <item><description>Enums use <see cref="Enum.ToString()"/> (the symbolic name); the discriminator records the enum's assembly-qualified type name (not the bare full type name — <c>Type.GetType</c> can't resolve a bare full name for a consumer-assembly enum). When the enum type cannot be resolved at decode time (for example because trimming removed it), <see cref="Decode"/> returns the stored symbolic name as text.</description></item>
+///   <item><description>Enums use <see cref="Enum.ToString()"/> (the symbolic name); the discriminator records the enum's assembly-qualified type name (not the bare full type name — <c>Type.GetType</c> can't resolve a bare full name for a consumer-assembly enum). When the enum type cannot be resolved at decode time (for example because trimming removed it), or the enum no longer has a member of the stored name, <see cref="Decode"/> returns the stored symbolic name as text.</description></item>
 ///   <item><description><c>null</c> writes SQL <c>NULL</c>; the discriminator still records the declared CLR type.</description></item>
 /// </list>
 /// <para>
@@ -133,8 +133,10 @@ public sealed class StringAuditValueSerializer : IAuditValueSerializer
         {
             var enumTypeName = valueType.Substring("Enum:".Length);
             var enumType = Type.GetType(enumTypeName, throwOnError: false);
-            return enumType is not null
-                ? Enum.Parse(enumType, text)
+            // A stored name the enum no longer has (renamed or removed since the row was
+            // written) reads back as the stored text, like an enum type that is gone.
+            return enumType is not null && Enum.TryParse(enumType, text, out var parsed)
+                ? parsed
                 : text;
         }
 

@@ -163,6 +163,18 @@ public sealed class StringAuditValueSerializerExactFormatTests
 
 
 
+    [Fact]
+    public void Decode_returns_the_stored_text_for_an_enum_member_that_no_longer_exists()
+    {
+        var valueType = new StringAuditValueSerializer().Encode(Color.Green, typeof(Color), new InMemoryAuditValueBuffer());
+
+        var decoded = Decode("Chartreuse", valueType);
+
+        Assert.Equal("Chartreuse", decoded);
+    }
+
+
+
     private static object? Decode(string text, string valueType)
     {
         var sut = new StringAuditValueSerializer();
