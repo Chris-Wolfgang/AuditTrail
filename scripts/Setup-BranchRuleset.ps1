@@ -191,8 +191,8 @@ if ($repoTypeChoice -eq "2") {
 Write-Host "`n📝 Creating ruleset configuration..." -ForegroundColor Cyan
 
 # The required checks, in the order the success message lists them. Keep this equal to the
-# live ruleset's list (gh api repos/<owner>/<repo>/rulesets/<id>): this script replaces the
-# ruleset, so a check missing here stops being required (#639).
+# live ruleset's list (gh api repos/<owner>/<repo>/rulesets/<id>): this script creates the
+# ruleset from this list, so a check missing here is not required in a ruleset it creates (#639).
 $requiredChecks = @(
     "Detect .NET Projects",
     "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate",
