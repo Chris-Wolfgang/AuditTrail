@@ -86,12 +86,21 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if is_draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' 2>/dev/null) && [ "$is_draft" = "false" ]; then
-            echo "::error::Release '${GITHUB_REF_NAME}' is already published, so this run cannot attach its assets. It was most likely published directly in the UI."
-            echo "::error::Delete the release and the tag, then push the tag again (optionally after saving a DRAFT release in the UI). See repo-template issue #340."
+          # Only "release not found" means there is no release. Any other failure (network,
+          # rate limit, token) is unknown, and unknown must not read as "no release".
+          if is_draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' 2> view-error.txt); then
+            if [ "$is_draft" = "false" ]; then
+              echo "::error::Release '${GITHUB_REF_NAME}' is already published, so this run cannot attach its assets. It was most likely published directly in the UI."
+              echo "::error::Delete the release and the tag, then push the tag again (optionally after saving a DRAFT release in the UI). See repo-template issue #340."
+              exit 1
+            fi
+            echo "Release ${GITHUB_REF_NAME} is a draft; continuing."
+          elif grep -qi 'release not found' view-error.txt; then
+            echo "No release for ${GITHUB_REF_NAME}; continuing."
+          else
+            echo "::error::Could not look up release '${GITHUB_REF_NAME}': $(cat view-error.txt)"
             exit 1
           fi
-          echo "No published release for ${GITHUB_REF_NAME}; continuing."
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1151,7 +1160,16 @@ jobs:
           prerelease_flag=()
           case "$TAG_NAME" in *-*) prerelease_flag=(--prerelease) ;; esac
 
-          if gh release view "$TAG_NAME" --json databaseId,isDraft,body > release.json; then
+          # Only "release not found" may lead to creating the release. Any other failure of
+          # the lookup stops here, so a release that exists is never created a second time.
+          view_status=0
+          gh release view "$TAG_NAME" --json databaseId,isDraft,body > release.json 2> view-error.txt || view_status=$?
+          if [ "$view_status" -ne 0 ] && ! grep -qi 'release not found' view-error.txt; then
+            echo "::error::Could not look up release '$TAG_NAME': $(cat view-error.txt)"
+            exit 1
+          fi
+
+          if [ "$view_status" -eq 0 ]; then
             if [ "$(jq -r '.isDraft' release.json)" != "true" ]; then
               echo "::error::Release '$TAG_NAME' is already published, so its assets can no longer be changed."
               echo "::error::Create the release as a DRAFT (or let this workflow create it on tag push) - see repo-template issue #340."
