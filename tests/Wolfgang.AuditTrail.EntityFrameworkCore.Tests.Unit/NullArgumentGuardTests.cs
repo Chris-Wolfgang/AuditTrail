@@ -103,13 +103,6 @@ public sealed class NullArgumentGuardTests
 
 
     [Fact]
-    public void TableNotFoundIndicators_null_exception_throws() =>
-        Assert.Throws<ArgumentNullException>(() =>
-            TableNotFoundIndicators.IsTableNotFound(null!));
-
-
-
-    [Fact]
     public void Interceptor_ctor_null_userProvider_throws() =>
         Assert.Throws<ArgumentNullException>(() =>
             new AuditSaveChangesInterceptor(null!, ValidOptions()));

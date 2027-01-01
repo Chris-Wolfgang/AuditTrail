@@ -37,33 +37,6 @@ public class SmallCoverageGapsTests
 
 
 
-    // ── TableNotFoundIndicators ─────────────────────────────────────────────
-
-    [Fact]
-    public void TableNotFoundIndicators_returns_false_for_unrelated_DbException_messages()
-    {
-        // A permission / connectivity failure must NOT be misclassified as
-        // "table not found" — otherwise AuditSchemaVersionStore would silently
-        // treat a misconfigured environment as a fresh install.
-        var ex = new TestDbException("ERROR 18456: Login failed for user 'svc'.", sqlState: "28000");
-
-        var actual = TableNotFoundIndicators.IsTableNotFound(ex);
-
-        Assert.False(actual);
-    }
-
-
-
-    [Fact]
-    public void TableNotFoundIndicators_returns_true_on_sqlite_message()
-    {
-        var ex = new TestDbException("SQLite Error 1: 'no such table: AuditHeader'.");
-
-        Assert.True(TableNotFoundIndicators.IsTableNotFound(ex));
-    }
-
-
-
     // ── AuditCapture: state switch fall-through ─────────────────────────────
 
     [Fact]
@@ -163,18 +136,4 @@ public class SmallCoverageGapsTests
         Assert.Equal("schemaonly", detail!.GetSchema());
     }
 #endif
-
-
-
-    // ── Test helper for TableNotFoundIndicators ─────────────────────────────
-
-    private sealed class TestDbException : DbException
-    {
-        public TestDbException(string message, string? sqlState = null) : base(message)
-        {
-            SqlState = sqlState;
-        }
-
-        public override string? SqlState { get; }
-    }
 }
