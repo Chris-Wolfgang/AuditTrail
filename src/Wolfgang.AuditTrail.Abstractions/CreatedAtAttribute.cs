@@ -10,7 +10,9 @@ namespace Wolfgang.AuditTrail;
 /// <para>
 /// The property must be a mapped <see cref="DateTimeOffset"/> (set with offset zero) or
 /// <see cref="DateTime"/> (set with <see cref="DateTimeKind.Utc"/>), or the nullable form of
-/// either, on the entity itself. Any other use fails the context's first save.
+/// either, on the entity itself. Any other mapped property fails the context's first save.
+/// A property EF Core does not map (<c>[NotMapped]</c>, or ignored in the model) is not
+/// checked and is never set.
 /// </para>
 /// <para>
 /// A value the application has already set on a new entity is kept, so imports and backfills can
