@@ -77,4 +77,22 @@ public sealed class ExistingLocalTimeArbitraryTests
 
         Assert.All(samples, value => Assert.True(ExistingLocalTimeArbitrary.Exists(value, TimeZoneInfo.Local)));
     }
+
+
+
+    // The test above cannot fail on a UTC machine (no gaps), and rarely anywhere else (the
+    // gap is one hour a year). This one feeds the filter a source that is half gap values.
+    [Fact]
+    public void The_filter_drops_a_local_value_inside_the_gap_and_keeps_the_rest()
+    {
+        var inGap = new DateTime(2057, 3, 11, 2, 57, 31, DateTimeKind.Local);
+        var afterGap = new DateTime(2057, 3, 11, 3, 0, 0, DateTimeKind.Local);
+        var source = FsCheck.Fluent.Arb.From(FsCheck.Fluent.Gen.Elements(inGap, afterGap));
+
+        var arbitrary = ExistingLocalTimeArbitrary.Filtered(source, UsEastern);
+
+        var samples = FsCheck.Fluent.Gen.Sample(arbitrary.Generator, 100);
+        Assert.NotEmpty(samples);
+        Assert.All(samples, value => Assert.Equal(afterGap, value));
+    }
 }
