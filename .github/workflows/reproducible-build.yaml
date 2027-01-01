@@ -42,7 +42,8 @@ jobs:
     outputs:
       has-packable: ${{ steps.discover.outputs.has-packable }}
     env:
-      # Turns on ContinuousIntegrationBuild in Directory.Build.props (deterministic source paths).
+      # Conventional CI marker only. It does not turn on ContinuousIntegrationBuild: the
+      # pack steps below pass -p:ContinuousIntegrationBuild=true themselves.
       CI: 'true'
       DOTNET_NOLOGO: 'true'
       DOTNET_CLI_TELEMETRY_OPTOUT: 'true'

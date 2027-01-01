@@ -7,11 +7,10 @@
 # cross-platform invariants.
 #
 # The integration test csproj sets <IsTestProject> only when RunIntegrationTests=true.
-# Without that env var, `dotnet test` discovers no test framework and the project is
-# a no-op when pr.yaml iterates over ./tests/*. (pr.yaml's discovery enumerates every
-# *.csproj under ./tests and invokes `dotnet test` on each; the project IS visited,
-# it just runs zero tests.) This workflow sets RunIntegrationTests=true so the same
-# project becomes a normal test project here.
+# Without that env var, `dotnet test` discovers no test framework and the project runs
+# zero tests. This workflow sets RunIntegrationTests=true so the project becomes a normal
+# test project here. pr.yaml's Stage 1 (Linux) sets it too, so the suite also runs there
+# and counts toward the coverage gate.
 
 name: Integration Tests
 
