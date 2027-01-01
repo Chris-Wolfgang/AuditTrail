@@ -162,6 +162,19 @@ public sealed class AuditUserProviderTests
 
 
 
+    [Fact]
+    public void CurrentPrincipalAuditUserProvider_uses_the_fallback_for_an_authenticated_identity_with_no_name()
+    {
+        var nameless = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(authenticationType: "test"));
+
+        var user = WithPrincipal(nameless, () => new CurrentPrincipalAuditUserProvider("system").GetCurrentUser());
+
+        Assert.True(nameless.Identity!.IsAuthenticated);
+        Assert.Equal(new AuditUser("system"), user);
+    }
+
+
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
