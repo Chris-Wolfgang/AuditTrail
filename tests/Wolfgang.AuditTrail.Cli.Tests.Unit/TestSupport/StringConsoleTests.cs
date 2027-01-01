@@ -6,8 +6,9 @@ namespace Wolfgang.AuditTrail.Cli.Tests.Unit.TestSupport;
 
 /// <summary>
 /// Covers <see cref="StringConsole"/>'s own behavior — <see cref="MigrateTests"/>
-/// only ever reads <see cref="StringConsole.StdErr"/> (the CLI writes exclusively
-/// to <c>Error</c>, never <c>Out</c>), so the writer round-trip and the two
+/// only ever reads <see cref="StringConsole.StdErr"/> (argument errors go to
+/// <c>Error</c>; the dry-run script and the success line go to <c>Out</c> and are covered
+/// by <see cref="SchemaMigrateRunnerTests"/>), so the writer round-trip and the two
 /// members that exist purely to satisfy the analyzer needed their own coverage.
 /// </summary>
 public class StringConsoleTests
