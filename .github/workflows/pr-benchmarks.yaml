@@ -203,7 +203,20 @@ jobs:
             echo "acknowledged=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # The table always goes to the run summary. A fork's token cannot write the PR
+      # comment, and a failed comment would fail the job before the gate below runs.
+      - name: Write delta table to the run summary
+        env:
+          DELTA_TABLE: ${{ steps.delta.outputs.table }}
+        run: |
+          {
+            echo "### Benchmark delta vs base"
+            echo
+            echo "$DELTA_TABLE"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Comment delta table on PR
+        if: github.event.pull_request.head.repo.full_name == github.repository
         uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: perf-delta
