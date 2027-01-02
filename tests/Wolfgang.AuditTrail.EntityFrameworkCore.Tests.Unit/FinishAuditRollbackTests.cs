@@ -15,7 +15,7 @@ namespace Wolfgang.AuditTrail.Tests.Unit;
 /// <summary>
 /// Pins the failure path of the interceptor's FinishAudit / FinishAuditAsync:
 /// a rollback that throws must not replace the original exception or skip
-/// <c>ChangeTracker.Clear()</c>, and the async rollback must not be handed the
+/// putting the change tracker back (#586), and the async rollback must not be handed the
 /// caller's (possibly cancelled) token.
 /// </summary>
 public class FinishAuditRollbackTests

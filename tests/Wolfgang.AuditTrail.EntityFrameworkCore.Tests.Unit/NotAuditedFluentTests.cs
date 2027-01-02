@@ -204,7 +204,7 @@ public sealed class NotAuditedFluentTests : IDisposable
 #if NET10_0_OR_GREATER
     /// <summary>
     /// <c>dotnet ef dbcontext optimize</c> writes the annotations into the compiled model it
-    /// generates: two entity types (<c>Invoice</c>, <c>Memo</c>, <c>Ledger</c>) and three
+    /// generates: three entity types (<c>Invoice</c>, <c>Memo</c>, <c>Ledger</c>) and three
     /// properties (<c>ChangeSeq</c>, <c>Version</c>, <c>Draft</c>) carry it.
     /// </summary>
     [Fact]
