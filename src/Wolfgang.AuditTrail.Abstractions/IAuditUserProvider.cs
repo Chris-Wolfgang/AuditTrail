@@ -8,7 +8,10 @@ namespace Wolfgang.AuditTrail;
 /// The app decides where the user comes from: implement this, or use a prebuilt provider
 /// (<see cref="EnvironmentAuditUserProvider"/>, <see cref="CurrentPrincipalAuditUserProvider"/>,
 /// <see cref="FixedAuditUserProvider"/>). <see cref="GetCurrentUser"/> is called once per
-/// <c>SaveChanges</c> call, and the result goes on every header row that call writes.
+/// <c>SaveChanges</c> call for the header rows, and the result goes on every header row that
+/// call writes. A save that sets <see cref="CreatedByAttribute"/> or
+/// <see cref="ModifiedByAttribute"/> properties calls it a second time for those, so return
+/// the same user for both calls and keep the lookup cheap.
 /// </para>
 /// <para>
 /// One instance serves every save (the EF Core package registers it as a singleton, so pooled
