@@ -54,6 +54,14 @@ internal class Program
                 })
                 .RunCommandLineApplicationAsync<Program>(args, cancellation.Token).ConfigureAwait(false);
         }
+        catch (CommandParsingException e)
+        {
+            // A mistyped option or argument is the caller's error, not a crash: say what was
+            // wrong and how to see the options, and exit as any other bad input does.
+            await Console.Error.WriteLineAsync(e.Message).ConfigureAwait(false);
+            await Console.Error.WriteLineAsync("Run 'audittrail --help' or 'audittrail migrate --help' for the options.").ConfigureAwait(false);
+            return ExitCode.ApplicationError;
+        }
         catch (Exception e)
         {
             await Console.Error.WriteLineAsync(e.Message).ConfigureAwait(false);
