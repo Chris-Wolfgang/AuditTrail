@@ -214,6 +214,33 @@ public sealed class AuditSchemaMigratorTests : IDisposable
 
 
 
+    [Theory]
+    [InlineData("Audit{0}Header")]
+    [InlineData("Audit{{x}}Header")]
+    public async Task RunAsync_creates_a_table_whose_name_contains_braces_under_that_exact_name(string headerTableName)
+    {
+        _options.HeaderTableName = headerTableName;
+
+        await using (var context = CreateContext())
+        {
+            await AuditSchemaMigrator.RunAsync(context);
+        }
+
+        var tables = await GetSqliteTableNamesAsync();
+
+        Assert.Contains(headerTableName, tables, StringComparer.Ordinal);
+    }
+
+
+
+    [Fact]
+    public void EscapeBraces_rejects_null()
+    {
+        Assert.Throws<ArgumentNullException>(() => RawSqlText.EscapeBraces(null!));
+    }
+
+
+
     [Fact]
     public async Task RunAsync_honors_custom_header_and_detail_table_names()
     {
