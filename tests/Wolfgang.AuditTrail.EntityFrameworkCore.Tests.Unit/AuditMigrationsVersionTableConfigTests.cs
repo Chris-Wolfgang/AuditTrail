@@ -14,9 +14,10 @@ namespace Wolfgang.AuditTrail.Tests.Unit;
 /// <summary>
 /// Pins the <see cref="AuditSchemaVersion"/> version-tracking table configured in
 /// <see cref="AuditMigrationsDbContext"/>'s <c>OnModelCreating</c> — table name,
-/// single-row key, never-generated id, required version. A unique schema per test
-/// forces a fresh model past the schema-aware model-cache key so the config
-/// actually re-executes.
+/// single-row key, never-generated id, required version. On net8.0+ a unique schema
+/// per test forces a fresh model past the schema-aware model-cache key, so the config
+/// re-executes; on net6.0 that key is not registered and the tests share one model,
+/// which the assertions (none depends on the schema) hold for just the same.
 /// </summary>
 public sealed class AuditMigrationsVersionTableConfigTests : IDisposable
 {
@@ -30,7 +31,8 @@ public sealed class AuditMigrationsVersionTableConfigTests : IDisposable
 
     public void Dispose() => _connection.Dispose();
 
-    // Distinct schema (never used elsewhere) → distinct model-cache key → fresh model.
+    // Distinct schema (never used elsewhere) → distinct model-cache key → fresh model
+    // (net8.0+ only; see the class summary). The model outlives the context that built it.
     private IEntityType VersionEntity(string uniqueSchema)
     {
         var options = new AuditOptions
@@ -40,7 +42,7 @@ public sealed class AuditMigrationsVersionTableConfigTests : IDisposable
             EntityKeySerializer = new PipeDelimitedEntityKeySerializer(),
         };
         var builder = new DbContextOptionsBuilder<AuditMigrationsDbContext>().UseSqlite(_connection);
-        var ctx = new AuditMigrationsDbContext(builder.Options, options);
+        using var ctx = new AuditMigrationsDbContext(builder.Options, options);
         return ctx.Model.FindEntityType(typeof(AuditSchemaVersion))!;
     }
 
