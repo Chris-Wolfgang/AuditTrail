@@ -40,8 +40,9 @@ public class ConcurrentSchemaInstallTests
         // SQLite disk I/O, which Coyote can never control (it can only
         // rewrite managed .NET IL, not native P/Invoke calls) — its periodic
         // deadlock-detection heuristic mistakes normal I/O latency for a
-        // hang. Real bugs still fail the test via the try/catch below or an
-        // unhandled exception; this only disables the unreliable heuristic.
+        // hang. A failed install still fails the iteration: its exception comes out of
+        // Task.WhenAll and Coyote counts it as a bug. This only disables the unreliable
+        // heuristic.
         //
         // WithSystematicFuzzingEnabled when not rewritten (every PR run): Coyote then
         // can't control Task.Run and would report a deadlock on the first iteration.
