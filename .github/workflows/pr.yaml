@@ -7,8 +7,8 @@
 #
 # SECURITY NOTE:
 # - Runs on `pull_request`: the PR's own code AND its own copies of this workflow and of every
-#   analyzer/config file are what get built and tested, so a PR is validated exactly as it will
-#   merge. GitHub hands a pull_request run a read-only GITHUB_TOKEN and no secrets for forks;
+#   analyzer/config file are what get built and tested. One input still comes from main:
+#   Stage 2 runs main's copy of scripts/tfm-parity.ps1. GitHub hands a pull_request run a read-only GITHUB_TOKEN and no secrets for forks;
 #   nothing here uses a secret, and `permissions: contents: read` applies to same-repo PRs too.
 #   There is nothing for untrusted code to reach. The previous `pull_request_target` model ran
 #   main's copy of this file but checked out `refs/pull/*/head` in the same job - the pattern
@@ -52,11 +52,9 @@ on:
       - main
 
 concurrency:
-  # The event name is part of the group on purpose: while this repository migrates to
-  # `pull_request`, main's previous `pull_request_target` copy of this workflow still
-  # fires on every PR and carries the REQUIRED check names. In one group the new run
-  # cancels it and the PR is blocked on "cancelled" required checks; in separate
-  # groups both complete.
+  # The event name is part of the group so that a run started by one event never
+  # cancels a run started by another for the same PR or ref: a cancelled run leaves
+  # "cancelled" required checks that block the PR.
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
@@ -76,7 +74,7 @@ jobs:
           fetch-depth: 0
 
       - name: Run gitleaks
-        # gitleaks-action@v2 does not support pull_request_target, so invoke the CLI directly
+        # The gitleaks CLI is invoked directly, not through gitleaks-action@v2
         # Pinned to a specific version with SHA256 checksum verification for supply-chain safety
         run: |
           GITLEAKS_VERSION="8.24.0"
@@ -2283,12 +2281,11 @@ jobs:
     needs: detect-projects
     if: github.repository != 'Chris-Wolfgang/repo-template' && needs.detect-projects.outputs.has-projects == 'true'
     timeout-minutes: 20
-    # contents: read ONLY. This job checks out and builds the untrusted PR
-    # HEAD (see the ref: below) -- under pull_request_target that code does
-    # NOT get GitHub's automatic read-only token downgrade the way plain
-    # pull_request does, so any elevated permission granted here is live
-    # while attacker-controlled MSBuild targets / analyzers / source
-    # generators execute during restore+build. security-events: write (needed
+    # contents: read ONLY. This job checks out and builds the PR's own code.
+    # A fork's pull_request token is read-only, but a same-repository PR gets
+    # whatever this job grants, so any elevated permission granted here would
+    # be live while the PR's MSBuild targets / analyzers / source generators
+    # execute during restore+build. security-events: write (needed
     # to upload the SARIF) is granted ONLY to inspectcode-upload-sarif below,
     # a separate job that never checks out or executes PR code -- it only
     # downloads the SARIF artifact this job produces and uploads it.
