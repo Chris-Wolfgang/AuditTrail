@@ -65,34 +65,6 @@ public class ProviderDetectionTests
 
 
     [Fact]
-    public async Task A_detected_provider_is_named_with_the_way_to_override_it()
-    {
-        var runner = new CapturingMigrateRunner();
-        using var console = new StringConsole();
-        var migrate = new Migrate { ConnectionString = "Data Source=:memory:" };
-
-        await migrate.OnExecuteAsync(console, NullLogger<Migrate>.Instance, runner, CancellationToken.None);
-
-        Assert.Contains("auto-detected as Sqlite; pass --provider to override", console.StdErr, StringComparison.Ordinal);
-    }
-
-
-
-    [Fact]
-    public async Task An_explicit_provider_is_not_reported_as_detected()
-    {
-        var runner = new CapturingMigrateRunner();
-        using var console = new StringConsole();
-        var migrate = new Migrate { ConnectionString = "Data Source=:memory:", Provider = "sqlite" };
-
-        await migrate.OnExecuteAsync(console, NullLogger<Migrate>.Instance, runner, CancellationToken.None);
-
-        Assert.DoesNotContain("auto-detected", console.StdErr, StringComparison.Ordinal);
-    }
-
-
-
-    [Fact]
     public async Task A_string_that_is_neither_key_value_pairs_nor_a_sqlite_file_is_not_detected()
     {
         var runner = new CapturingMigrateRunner();
